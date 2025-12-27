@@ -38,6 +38,8 @@
   filter: drop-shadow(0 3px 5px rgba(0,0,0,0.3));
 }
 
+
+/* nom des pions */
 .pawn-label {
   background: white;
   color: #4D1D82; /* Violet foncé Sopra Steria */
