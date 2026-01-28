@@ -1,42 +1,108 @@
-import React, { useState } from "react";
+// src/components/Board/Plateau.jsx
+import React, { useState, useEffect } from "react";
+import { useParams, useLocation } from "react-router-dom";
+import { socket } from "../../socket";
 import Board from "./Board";
 
-export default function Plateau() {
-  const [teams, setTeams] = useState([
-    { id: 1, name: "Joueur 1", color_type: "vert", currentCell: 0 },
-    { id: 2, name: "Joueur 2", color_type: "rose", currentCell: 0 },
-    { id: 3, name: "Joueur 3", color_type: "jaune", currentCell: 0 },
-    { id: 4, name: "Joueur 4", color_type: "bleu_ciel", currentCell: 0 },
-    { id: 5, name: "Joueur 5", color_type: "bleu", currentCell: 0 },
-  ]);
+export default function Plateau({ isMobileView = false }) {
+  const params = useParams();
+  const gameCode = params.gameCode;
+  const location = useLocation();
 
-  // Fonction pour déplacer un joueur suite à une réponse valide
-  const movePlayer = (playerId, steps) => {
-    setTeams(prev => prev.map(p => {
-      if (p.id === playerId) {
-        let next = p.currentCell + steps;
-        // On s'arrête à la case 29 (fin du plateau)
-        return { ...p, currentCell: next > 29 ? 29 : next };
-      }
-      return p;
-    }));
+  const formatPlayers = (list) => {
+    return list.map(p => ({ ...p, color_type: p.color }));
+  };
+
+  const [teams, setTeams] = useState(
+    location.state?.players ? formatPlayers(location.state.players) : []
+  );
+
+  useEffect(() => {
+    if (teams.length === 0 && gameCode) {
+      socket.emit('get_initial_players', gameCode);
+    }
+    socket.on("update_positions", (updatedPlayers) => {
+      setTeams(formatPlayers(updatedPlayers));
+    });
+    return () => socket.off("update_positions");
+  }, [gameCode, teams.length]);
+
+  const handleMovePlayer = (joueurId, steps) => {
+    socket.emit("move_player", { gameCode, joueurId, steps });
+  };
+
+  const handleAskQuestion = (playerId) => {
+    socket.emit('open_question_for_player', { gameCode, playerId });
+  };
+
+  // --- STYLE DYNAMIQUE ---
+  const containerStyle = {
+    // Si mobile : on suit le flux normal pour permettre le scroll
+    // Si animateur : on bloque l'écran pour une vue "Dashboard"
+    position: isMobileView ? "relative" : "fixed",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: isMobileView ? "auto" : "100vh",
+    background: isMobileView ? "transparent" : "#F5F5F5",
+    margin: 0,
+    padding: isMobileView ? "0" : "20px",
+    boxSizing: "border-box",
+    overflowY: isMobileView ? "visible" : "auto",
+    zIndex: isMobileView ? 1 : 9999,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center"
   };
 
   return (
-    <div style={{ background: "#F5F5F5", minHeight: "100vh", padding: "20px" }}>
-      <h1 style={{ textAlign: "center", fontFamily: "Tahoma" }}>The Sopra Challenge</h1>
+    <div style={containerStyle}>
+      {/* On cache le badge Room sur mobile car il sera dans le footer de MobileGame */}
+      {!isMobileView && (
+        <div style={{ position: "absolute", top: 15, left: 20, color: "#999", fontSize: "12px" }}>
+          Room: <span style={{color: "#4D1D82", fontWeight: "bold"}}>{gameCode}</span>
+        </div>
+      )}
       
-      {/* showDebug={false} pour masquer les zones de placement blanches */}
-      <Board teams={teams} showDebug={false} />
+      {teams.length > 0 ? (
+        <div style={{ 
+          width: "100%", 
+          maxWidth: isMobileView ? "none" : "1100px", 
+          marginTop: isMobileView ? "0" : "20px" 
+        }}>
+          
+          <Board teams={teams} showDebug={false} />
 
-      {/* Interface temporaire de test pour simuler l'avancement */}
-      <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginTop: "30px" }}>
-        {teams.map(p => (
-          <button key={p.id} onClick={() => movePlayer(p.id, 1)}>
-            Avancer {p.name} (+1)
-          </button>
-        ))}
-      </div>
+          {/* Contrôles Animateur : Uniquement si pas mobile */}
+          {!isMobileView && (
+            <div style={{
+                marginTop: "30px",
+                padding: "20px",
+                background: "white",
+                borderRadius: "15px",
+                boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
+                marginBottom: "40px"
+            }}>
+              <h3 style={{textAlign: "center", marginBottom: "20px", color: "#333"}}>🎮 Contrôles Animateur</h3>
+              <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
+                {teams.map(p => (
+                  <div key={p.joueurId} style={{ border: "1px solid #eee", padding: "10px", borderRadius: "10px", textAlign: "center", minWidth: "150px" }}>
+                    <strong style={{display:"block", marginBottom:"8px"}}>{p.name}</strong>
+                    <div style={{ display: "flex", gap: "5px" }}>
+                        <button onClick={() => handleMovePlayer(p.joueurId, 1)} style={{ flex: 1, padding: "8px", background: "#4CAF50", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>+1</button>
+                        <button onClick={() => handleAskQuestion(p.id)} style={{ flex: 1, padding: "8px", background: "#2196F3", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>❓</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div style={{ textAlign: "center", marginTop: "100px", color: "#888" }}>
+          {isMobileView ? "Chargement du plateau..." : "Attente des joueurs..."}
+        </div>
+      )}
     </div>
   );
 }
