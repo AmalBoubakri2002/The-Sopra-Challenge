@@ -3,10 +3,12 @@ import "../../styles/Question/QuestionChoice.css";
 
 export default function QuestionChoice({ theme, onSelectLevel }) {
   const levels = [1, 2, 3, 4, 5];
+  const themeColor = theme?.color || theme?.theme_couleur || theme?.couleur || "#000";
+
 
   return (
     <div className="choice-screen">
-      <div className="bg-shapes" />
+      <div className="bg-shapes" style={{ backgroundColor: themeColor }} />
 
       <div className="choice-container">
         <h2 className="theme-title">
@@ -22,6 +24,7 @@ export default function QuestionChoice({ theme, onSelectLevel }) {
             <button
               key={level}
               className="level-card"
+              style={{ borderColor: themeColor }}
               onClick={() => onSelectLevel(level)}
             >
               {level}
@@ -29,6 +32,17 @@ export default function QuestionChoice({ theme, onSelectLevel }) {
           ))}
         </div>
       </div>
+      {theme.logo && (
+        <div className="theme-logo">
+          <img src={theme.logo} alt={`Logo ${theme.name}`} />
+        </div>
+      )}
+      {theme?.logo && (
+  <div className="theme-logo">
+    <img src={theme.logo} alt={`Logo ${theme.name}`} />
+  </div>
+)}
+
     </div>
   );
 }

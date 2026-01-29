@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
 import QuestionChoice from "./QuestionChoice";
 import QuestionRouter from "./QuestionRouter";
+import { getThemeFromName } from "../../config/themeConfig";
 import TimeUp from "./TimeUp";
 import { API_URL } from "../../config";
+
 export default function GameFlow() {
   const [screen, setScreen] = useState("choice");
   const [selectedLevel, setSelectedLevel] = useState(null);
@@ -15,14 +17,18 @@ export default function GameFlow() {
     fetch(`${API_URL}/cartes/random`)
       .then(res => res.json())
       .then(data => {
-        setCarteId(data.id);
-        setTheme({
-          name: data.theme_nom,
-          subtitle: data.carte_titre,
-          color: data.theme_couleur
-        });
+      setCarteId(data.id);
+      const themeCfg = getThemeFromName(data.theme_nom); // ✅ récup config (logo + color)
+      setTheme({
+      name: data.theme_nom,
+      subtitle: data.carte_titre,
+    // on prend la couleur du config si trouvée, sinon celle du backend
+      color: themeCfg?.color || data.theme_couleur,
+    // ✅ le logo (ou null si pas trouvé)
+      logo: themeCfg?.logo || null
       });
-  }, []);
+      });
+}, []);
 
 if (!theme || !carteId) {
   return <div>Chargement...</div>;

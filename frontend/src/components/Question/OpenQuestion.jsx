@@ -28,7 +28,10 @@ export default function OpenQuestion({ question, onBack, onTimeUp }) {
 
   return (
     <div className="qs-screen">
-      <div className="qs-bg" />
+      <div
+  className="qs-bg"
+  style={{ backgroundColor: question?.theme_couleur || "#000" }}
+/>
       <div className="qs-timer">{formatTime(timeLeft)}</div>
 
       <div className="qs-content">

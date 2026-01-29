@@ -11,9 +11,10 @@ body, html {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: #5b2a93;
+  background: transparent; /* IMPORTANT */
   overflow: hidden;
 }
+
 
 .choice-screen {
   position: fixed;
@@ -23,12 +24,13 @@ body, html {
   bottom: 0;
   width: 100%;
   height: 100%;
-  background: #5b2a93;
+  background: transparent; /* IMPORTANT */
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
+
 
 /* cercle blanc à gauche */
 .choice-screen::before {
@@ -51,15 +53,22 @@ body, html {
   left: 0;
   width: 100%;
   height: 100%;
-  background:
+
+  /* La couleur vient du style inline React (backgroundColor) */
+  background-color: transparent;
+
+  /* Les formes restent en image par-dessus */
+  background-image:
     radial-gradient(circle at 10% 35%, rgba(255,255,255,0.18) 0 220px, transparent 221px),
     radial-gradient(circle at 90% 10%, rgba(255,255,255,0.10) 0 260px, transparent 261px),
     radial-gradient(circle at 30% 90%, rgba(255,255,255,0.12) 0 260px, transparent 261px),
     linear-gradient(115deg, rgba(0,0,0,0.10) 0 25%, transparent 25% 100%),
     linear-gradient(300deg, rgba(0,0,0,0.10) 0 20%, transparent 20% 100%);
+
   pointer-events: none;
   z-index: 0;
 }
+
 
 /* bloc central */
 .choice-container {
@@ -126,6 +135,22 @@ body, html {
   background: #1e1e1e;
   color: white;
 }
+
+/* logo thème */
+/* Logo en haut à droite */
+.theme-logo {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 3; /* au-dessus des formes et du contenu */
+}
+
+.theme-logo img {
+  width: 120px;   /* augmente si tu veux */
+  height: auto;
+  object-fit: contain;
+}
+
 
 /* Responsive Design */
 

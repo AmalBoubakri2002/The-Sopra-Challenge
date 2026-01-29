@@ -11,9 +11,10 @@ body, html {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: #5b2a93;
+  background: transparent; /* IMPORTANT */
   overflow-x: hidden;
 }
+
 
 /* ===== ÉCRAN COMPLET (même background que QuestionChoice) ===== */
 .qs-screen {
@@ -24,13 +25,14 @@ body, html {
   bottom: 0;
   width: 100%;
   height: 100%;
-  background: #5b2a93;
+  background: transparent; /* IMPORTANT */
   overflow-y: auto;
   overflow-x: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 
 /* cercle blanc à gauche */
 .qs-screen::before {
@@ -53,15 +55,22 @@ body, html {
   left: 0;
   width: 100%;
   height: 100%;
-  background:
+
+  /* Couleur dynamique (injectée par React) */
+  background-color: transparent;
+
+  /* Formes décoratives au-dessus */
+  background-image:
     radial-gradient(circle at 10% 35%, rgba(255,255,255,0.18) 0 220px, transparent 221px),
     radial-gradient(circle at 90% 10%, rgba(255,255,255,0.10) 0 260px, transparent 261px),
     radial-gradient(circle at 30% 90%, rgba(255,255,255,0.12) 0 260px, transparent 261px),
     linear-gradient(115deg, rgba(0,0,0,0.10) 0 25%, transparent 25% 100%),
     linear-gradient(300deg, rgba(0,0,0,0.10) 0 20%, transparent 20% 100%);
+
   pointer-events: none;
   z-index: 0;
 }
+
 
 /* ✅ Chrono toujours visible */
 .qs-timer {
@@ -234,6 +243,19 @@ body, html {
 .qs-validate:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/*logo thème*/
+.theme-logo {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 3;
+}
+
+.theme-logo img {
+  width: 120px;
+  height: auto;
 }
 
 /* responsive */
