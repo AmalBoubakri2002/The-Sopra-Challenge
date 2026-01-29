@@ -1,0 +1,52 @@
+/* src/styles/Board/Plateau.css */
+.game-wrapper {
+  min-height: 100vh;
+  background-color: #f4f7f9;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 30px;
+  background: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.brand { font-weight: 900; color: #4D1D82; font-size: 1.2rem; }
+.brand span { color: #4CAF50; }
+
+.game-content {
+  flex: 1;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.board-container-card {
+  background: white;
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.player-card {
+  background: white;
+  padding: 15px;
+  border-radius: 15px;
+  border-bottom: 4px solid #ddd;
+  text-align: center;
+}
+
+.player-btns { display: flex; gap: 10px; margin-top: 10px; }
+.btn-move { background: #4CAF50; flex: 1; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.btn-ask { background: #2196F3; flex: 1; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }

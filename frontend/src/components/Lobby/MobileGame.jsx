@@ -1,33 +1,17 @@
 // src/components/Game/MobileGame.jsx
 import React, { useState, useEffect } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { socket } from '../../socket';
-import Plateau from '../Board/Plateau'; // On réutilise ton composant Plateau
-import GameFlow from '../Question/GameFlow'; // Ton composant Question
-
+import Plateau from '../Board/Plateau'; 
+import GameFlow from '../Question/GameFlow'; 
 
 const MobileGame = () => {
   const { gameCode } = useParams();
-  const location = useLocation();
- 
-  // Par défaut, le joueur voit le "board" (Plateau)
   const [viewMode, setViewMode] = useState('board');
 
-
   useEffect(() => {
-    // Si l'animateur dit "C'est ton tour !"
-    socket.on('your_turn_to_answer', () => {
-      console.log("C'est mon tour !");
-      setViewMode('question');
-    });
-
-
-    // Si l'animateur ou le jeu dit "Retour au plateau"
-    socket.on('back_to_board', () => {
-      console.log("Retour au plateau");
-      setViewMode('board');
-    });
-
+    socket.on('your_turn_to_answer', () => setViewMode('question'));
+    socket.on('back_to_board', () => setViewMode('board'));
 
     return () => {
       socket.off('your_turn_to_answer');
@@ -35,49 +19,74 @@ const MobileGame = () => {
     };
   }, []);
 
-
   return (
-    <div style={{ width: '100vw', height: '100vh', overflow: 'hidden', background: '#333' }}>
-     
+    <div style={{ 
+      width: '100vw', 
+      height: '100vh', 
+      display: 'flex',
+      flexDirection: 'column',
+      background: '#F5F5F5',
+      overflow: 'hidden'
+    }}>
+      
       {viewMode === 'board' && (
-        <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-           {/* On affiche le plateau mais adapté au mobile */}
-           {/* L'astuce ici est de masquer les contrôles animateur via CSS ou une prop,
-               mais pour l'instant on affiche tout en petit */}
-           <div style={{
-               transform: 'scale(0.4)',
-               transformOrigin: 'top left',
-               width: '250%',
-               height: '250%',
-               pointerEvents: 'none' // Empêche le joueur de cliquer sur le plateau
-           }}>
-              {/* On passe isMobileView pour masquer les boutons animateurs dans Plateau.jsx */}
-              <Plateau isMobileView={true} />
-           </div>
-           
-           {/* Overlay d'information */}
-           <div style={{
-               position: 'fixed', bottom: 0, left: 0, width: '100%',
-               background: 'rgba(0,0,0,0.85)', color: 'white',
-               padding: '20px', textAlign: 'center',
-               borderTop: '4px solid #FFEB3B',
-               zIndex: 9999
-           }}>
-               <h3 style={{margin: 0, fontSize: '1.2rem'}}>En attente de ton tour...</h3>
-               <p style={{margin: '5px 0 0 0', opacity: 0.8}}>Regarde le grand écran !</p>
-           </div>
-        </div>
-      )}
+        <>
+          {/* Conteneur principal avec Scroll Autonome */}
+          <div style={{ 
+            flex: 1, 
+            overflowY: 'auto', // Scroll vertical si le contenu est long
+            overflowX: 'hidden',
+            WebkitOverflowScrolling: 'touch',
+            padding: '10px'
+          }}>
+            
+            {/* Wrapper de Plateau : S'adapte à la largeur de l'écran */}
+            <div style={{
+                width: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center'
+            }}>
+                {/* On force le plateau à prendre 100% de la largeur mobile sans scale fixe */}
+                <div style={{ 
+                  width: '100%', 
+                  maxWidth: '500px', // Largeur max pour garder la lisibilité sur mobile
+                  margin: '0 auto'
+                }}>
+                  <Plateau isMobileView={true} />
+                </div>
 
+                {/* Espace vide pour que le footer ne cache pas le bas du plateau */}
+                <div style={{ height: '100px' }}></div>
+            </div>
+          </div>
+          
+          {/* Footer fixe en bas */}
+          <div style={{
+              position: 'fixed',
+              bottom: 0,
+              width: '100%',
+              background: 'linear-gradient(135deg, #4D1D82 0%, #2a0a4d 100%)',
+              color: 'white',
+              padding: '15px 0',
+              textAlign: 'center',
+              boxShadow: '0 -10px 25px rgba(0,0,0,0.15)',
+              borderTop: '3px solid #ef7d00',
+              zIndex: 1000
+          }}>
+              <strong style={{ fontSize: '1rem' }}>SOPRA CHALLENGE</strong>
+              <div style={{ fontSize: '0.8rem', opacity: 0.9 }}>Session : {gameCode}</div>
+          </div>
+        </>
+      )}
 
       {viewMode === 'question' && (
-        <GameFlow />
+        <div style={{ flex: 1, width: '100%', height: '100%' }}>
+          <GameFlow />
+        </div>
       )}
-
-
     </div>
   );
 };
-
 
 export default MobileGame;

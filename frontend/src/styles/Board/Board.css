@@ -1,17 +1,20 @@
+/* src/styles/Board/Board.css */
 .board-wrap {
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
+  /* Sur mobile, on veut que le wrap laisse le plateau prendre sa place */
+  overflow: visible; 
 }
 
 .board-stage {
   position: relative;
-  width: min(1000px, 95vw);
+  /* C'est ici que la magie opère : */
+  width: 100%; 
+  min-width: 600px; /* Force une largeur minimum pour éviter que les cases deviennent minuscules */
   aspect-ratio: 1200 / 700;
-  overflow: visible; /* Permet aux pions de dépasser légèrement en haut */
 }
-
 .board-img {
   position: absolute;
   inset: 0;
@@ -38,6 +41,8 @@
   filter: drop-shadow(0 3px 5px rgba(0,0,0,0.3));
 }
 
+
+/* nom des pions */
 .pawn-label {
   background: white;
   color: #4D1D82; /* Violet foncé Sopra Steria */

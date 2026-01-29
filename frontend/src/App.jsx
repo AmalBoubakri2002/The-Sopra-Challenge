@@ -2,12 +2,13 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
-
+import BoardEditor from "./components/Board/BoardEditor";
 
 // Import des composants
-import CreateGame from './components/Lobby/CreateGame';
-import GameLobby from './components/Lobby/GameLobby';
-import Plateau from './components/Board/Plateau';
+import Board from "./components/Board/Board";
+import Plateau from "./components/Board/Plateau";
+import CreateGame from "./components/Lobby/CreateGame";
+import GameLobby from "./components/Lobby/GameLobby";
 import GameFlow from "./components/Question/GameFlow";
 import MobileJoin from './components/Lobby/MobileJoin';
 import MobileGame from './components/Lobby/MobileGame'; // ✅ Nouveau fichier
@@ -39,6 +40,9 @@ function App() {
 
 
           <Route path="*" element={<Navigate to="/" replace />} />
+
+          <Route path="/editor" element={<BoardEditor />} />
+          
         </Routes>
       </div>
     </Router>
