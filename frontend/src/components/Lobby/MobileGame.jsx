@@ -26,58 +26,53 @@ const MobileGame = () => {
       display: 'flex',
       flexDirection: 'column',
       background: '#F5F5F5',
-      overflow: 'hidden'
+      overflow: 'hidden' 
     }}>
       
       {viewMode === 'board' && (
-        <>
-          {/* Conteneur principal avec Scroll Autonome */}
-          <div style={{ 
-            flex: 1, 
-            overflowY: 'auto', // Scroll vertical si le contenu est long
-            overflowX: 'hidden',
-            WebkitOverflowScrolling: 'touch',
-            padding: '10px'
+        <div style={{ 
+          flex: 1, 
+          overflow: 'auto', // Active le scroll horizontal et vertical
+          WebkitOverflowScrolling: 'touch',
+        }}>
+          
+          {/* ZONE SCROLLABLE : 200% de largeur pour permettre le centrage du plateau */}
+          <div style={{
+              width: '90%', 
+              minHeight: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              position: 'relative'
           }}>
-            
-            {/* Wrapper de Plateau : S'adapte à la largeur de l'écran */}
-            <div style={{
-                width: '100%',
+              
+              {/* 1. BADGE ROOM : Aligné au bord gauche du scroll */}
+              <div style={{ 
+                padding: '20px 0 10px 20px', 
+                color: "#999", 
+                fontSize: "12px",
+                textAlign: 'left'
+              }}>
+                Room: <span style={{color: "#4D1D82", fontWeight: "bold"}}>{gameCode}</span>
+              </div>
+
+              {/* 2. ZONE PLATEAU : Centrée par rapport aux 200% */}
+              <div style={{ 
+                flex: 1,
                 display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center'
-            }}>
-                {/* On force le plateau à prendre 100% de la largeur mobile sans scale fixe */}
-                <div style={{ 
-                  width: '100%', 
-                  maxWidth: '500px', // Largeur max pour garder la lisibilité sur mobile
-                  margin: '0 auto'
-                }}>
+                justifyContent: 'center', // FORCE LE PLATEAU AU CENTRE
+                alignItems: 'flex-start',
+                width: '110%'
+              }}>
+                {/* On limite la largeur du plateau pour qu'il ne s'étale pas trop */}
+                <div style={{ width: '100%', maxWidth: '1000px', padding: '0 50px' }}>
                   <Plateau isMobileView={true} />
                 </div>
+              </div>
 
-                {/* Espace vide pour que le footer ne cache pas le bas du plateau */}
-                <div style={{ height: '100px' }}></div>
-            </div>
+              {/* Espace vide pour le confort de scroll en bas */}
+              <div style={{ height: '100px' }}></div>
           </div>
-          
-          {/* Footer fixe en bas */}
-          <div style={{
-              position: 'fixed',
-              bottom: 0,
-              width: '100%',
-              background: 'linear-gradient(135deg, #4D1D82 0%, #2a0a4d 100%)',
-              color: 'white',
-              padding: '15px 0',
-              textAlign: 'center',
-              boxShadow: '0 -10px 25px rgba(0,0,0,0.15)',
-              borderTop: '3px solid #ef7d00',
-              zIndex: 1000
-          }}>
-              <strong style={{ fontSize: '1rem' }}>SOPRA CHALLENGE</strong>
-              <div style={{ fontSize: '0.8rem', opacity: 0.9 }}>Session : {gameCode}</div>
-          </div>
-        </>
+        </div>
       )}
 
       {viewMode === 'question' && (
