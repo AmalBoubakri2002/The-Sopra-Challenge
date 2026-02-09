@@ -10,7 +10,8 @@ router.get('/random', (req, res) => {
       c.id,
       c.titre AS carte_titre,
       t.nom AS theme_nom,
-      t.couleur AS theme_couleur
+      t.couleur AS theme_couleur,
+      t.logo AS theme_logo
     FROM Cartes c
     JOIN Theme t ON c.id_theme = t.id
     ORDER BY RAND()

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import QuestionChoice from "./QuestionChoice";
 import QuestionRouter from "./QuestionRouter";
-import { getThemeFromName } from "../../config/themeConfig";
 import TimeUp from "./TimeUp";
 import { API_URL } from "../../config";
 
@@ -12,24 +11,23 @@ export default function GameFlow() {
   const [carteId, setCarteId] = useState(null);
   const [theme, setTheme] = useState(null);
 
-  // 🔹 Charger thème + carte UNE SEULE FOIS
-  useEffect(() => {
-    fetch(`${API_URL}/cartes/random`)
-      .then(res => res.json())
-      .then(data => {
+// 🔹 Charger thème + carte UNE SEULE FOIS
+useEffect(() => {
+  fetch(`${API_URL}/cartes/random`)
+    .then(res => res.json())
+    .then(data => {
+      console.log("🔍 Données reçues:", data);  // Debug
+      
       setCarteId(data.id);
-      const themeCfg = getThemeFromName(data.theme_nom); // ✅ récup config (logo + color)
       setTheme({
-      name: data.theme_nom,
-      subtitle: data.carte_titre,
-    // on prend la couleur du config si trouvée, sinon celle du backend
-      color: themeCfg?.color || data.theme_couleur,
-    // ✅ le logo (ou null si pas trouvé)
-      logo: themeCfg?.logo || null
+        name: data.theme_nom,
+        subtitle: data.carte_titre,
+        color: data.theme_couleur || "#000",
+        logo: data.theme_logo || null  // ✅ Simplement ça
       });
-      });
+    })
+    .catch(err => console.error("❌ Erreur:", err));
 }, []);
-
 if (!theme || !carteId) {
   return <div>Chargement...</div>;
 }

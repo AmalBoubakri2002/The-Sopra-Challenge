@@ -32,16 +32,11 @@ export default function QuestionChoice({ theme, onSelectLevel }) {
           ))}
         </div>
       </div>
-      {theme.logo && (
+      {theme?.logo && (
         <div className="theme-logo">
           <img src={theme.logo} alt={`Logo ${theme.name}`} />
         </div>
       )}
-      {theme?.logo && (
-  <div className="theme-logo">
-    <img src={theme.logo} alt={`Logo ${theme.name}`} />
-  </div>
-)}
 
     </div>
   );

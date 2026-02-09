@@ -245,19 +245,21 @@ body, html {
   cursor: not-allowed;
 }
 
-/*logo thème*/
+/* logo thème */
 .theme-logo {
-  position: absolute;
+  position: fixed;  /* ✅ Changé de absolute à fixed */
   top: 20px;
   right: 20px;
-  z-index: 3;
+  z-index: 9999;   /* ✅ Augmenté pour être au-dessus de tout */
+  border-radius: 8px;
 }
 
 .theme-logo img {
   width: 120px;
   height: auto;
+  object-fit: contain;
+  display: block;  /* ✅ Évite les espaces indésirables */
 }
-
 /* responsive */
 @media (max-width: 850px) {
   .qs-toprow {

@@ -137,21 +137,21 @@ body, html {
 }
 
 /* logo thème */
-/* Logo en haut à droite */
+/* logo thème */
 .theme-logo {
-  position: absolute;
+  position: fixed;  /* ✅ Changé de absolute à fixed */
   top: 20px;
   right: 20px;
-  z-index: 3; /* au-dessus des formes et du contenu */
+  z-index: 9999;   /* ✅ Augmenté pour être au-dessus de tout */
+  border-radius: 8px;
 }
 
 .theme-logo img {
-  width: 120px;   /* augmente si tu veux */
+  width: 120px;
   height: auto;
   object-fit: contain;
+  display: block;  /* ✅ Évite les espaces indésirables */
 }
-
-
 /* Responsive Design */
 
 /* Tablettes et petits écrans */
