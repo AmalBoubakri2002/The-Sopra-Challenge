@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import QuestionChoice from "./QuestionChoice";
 import QuestionRouter from "./QuestionRouter";
-import { getThemeFromName } from "../../config/themeConfig";
 import TimeUp from "./TimeUp";
 import { API_URL } from "../../config";
 
