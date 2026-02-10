@@ -14,7 +14,7 @@ const CreateGame = () => {
   const minPlayers = 2;
   const maxPlayers = 5;
 
-  // --- LOGIQUE SOCKET.IO ---
+  // --- LOGIQUE SOCKET.IO -----
 
   const handleCreate = () => {
     // 1. On demande au serveur de créer une salle
