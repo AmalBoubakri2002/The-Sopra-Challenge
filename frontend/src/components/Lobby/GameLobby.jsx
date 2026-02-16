@@ -17,9 +17,17 @@ const GameLobby = () => {
 
   const [players, setPlayers] = useState([]);
   
-  // MODIFICATION : Afficher 5 joueurs sur une seule page
   const PLAYERS_PER_PAGE = 5; 
   const [currentPage, setCurrentPage] = useState(0);
+
+  // ✅ 1. Dictionnaire des couleurs pour l'affichage CSS
+  const colorStyles = {
+    vert: '#2ecc71',
+    bleu: '#3498db',
+    rouge: '#cf022b',
+    jaune: '#f1c40f',
+    violet: '#8b1d82'
+  };
 
   useEffect(() => {
     socket.on('update_player_list', (updatedPlayers) => {
@@ -101,9 +109,13 @@ const GameLobby = () => {
                     <span className="player-number">
                       Joueur {currentPage * PLAYERS_PER_PAGE + index + 1}
                     </span>
+                    
+                    {/* ✅ 2. Utilisation du dictionnaire ici */}
                     <strong
                         className="player-name"
-                        style={{ color: player.color === 'vert' ? '#4CAF50' : player.color }}
+                        style={{ 
+                            color: colorStyles[player.color] || '#ef7d00' // Fallback orange si inconnu
+                        }}
                     >
                       {player.name}
                     </strong>

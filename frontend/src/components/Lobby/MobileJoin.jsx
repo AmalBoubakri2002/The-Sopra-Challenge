@@ -10,7 +10,7 @@ const MobileJoin = () => {
 
   const [step, setStep] = useState(1);
   const [takenColors, setTakenColors] = useState([]);
-  const [takenNicknames, setTakenNicknames] = useState([]); // Liste des noms pris
+  const [takenNicknames, setTakenNicknames] = useState([]); // ✅ Liste des pseudos pris
 
   const [formData, setFormData] = useState({
     gameCode: '',
@@ -26,24 +26,21 @@ const MobileJoin = () => {
       socket.emit('check_room_availability', codeFromUrl);
     }
 
-    // ÉCOUTEURS
+    // --- ÉCOUTEURS ---
     socket.on('join_success', () => setStep(3));
     
     socket.on('error_message', (msg) => alert("Erreur : " + msg));
 
-    // Réception infos initiales
-    socket.on('room_info_update', (data) => {
+    // Réception des infos (Couleurs + Pseudos)
+    const updateInfo = (data) => {
         if (data.takenColors) setTakenColors(data.takenColors);
         if (data.takenNicknames) setTakenNicknames(data.takenNicknames);
-    });
-    
-    // Réception mises à jour temps réel
-    socket.on('room_taken_update', (data) => {
-        if (data.takenColors) setTakenColors(data.takenColors);
-        if (data.takenNicknames) setTakenNicknames(data.takenNicknames);
-    });
+    };
 
-    // Fallback ancien event (au cas où)
+    socket.on('room_info_update', updateInfo);
+    socket.on('room_taken_update', updateInfo);
+    
+    // Fallback compatibilité
     socket.on('room_taken_colors_update', (colors) => setTakenColors(colors));
 
     socket.on('game_started', (data) => {
@@ -71,13 +68,14 @@ const MobileJoin = () => {
       setStep(2);
       socket.emit('check_room_availability', formData.gameCode);
     } else {
-      alert("Le code est trop court.");
+      alert("Le code doit faire au moins 4 caractères");
     }
   };
 
   const handleJoinGame = () => {
+    // Double sécurité côté client
     if (isNicknameTaken) {
-        alert("Ce pseudo est déjà pris, choisis-en un autre !");
+        alert("Ce pseudo est déjà pris !");
         return;
     }
     
@@ -90,7 +88,7 @@ const MobileJoin = () => {
     }
   };
 
-  // Vérification pseudo localement
+  // ✅ Calcul dynamique : Le pseudo est-il pris ?
   const isNicknameTaken = takenNicknames.some(
     name => name.toLowerCase() === formData.nickname.trim().toLowerCase()
   );
@@ -109,7 +107,7 @@ const MobileJoin = () => {
       {/* ÉTAPE 1 */}
       {step === 1 && (
         <div className="step-box fade-in">
-          <label className="input-label">CODE DE LA PARTIE</label>
+          <label className="input-label">ENTRER LE CODE DE LA PARTIE</label>
           <input
             type="text"
             className="game-input pill-shape"
@@ -142,14 +140,22 @@ const MobileJoin = () => {
                 onChange={(e) => setFormData({...formData, nickname: e.target.value})}
                 style={{ 
                     textAlign: 'center', 
-                    // Bordure rouge si pris
+                    // ✅ Bordure ROUGE si le nom est pris, NOIR sinon
                     border: isNicknameTaken ? '4px solid red' : '2px solid #000',
-                    color: isNicknameTaken ? 'red' : 'black'
+                    color: isNicknameTaken ? 'red' : 'black',
+                    backgroundColor: isNicknameTaken ? '#ffe6e6' : 'white'
                 }}
               />
+              {/* Message d'erreur explicite */}
               {isNicknameTaken && (
-                  <div style={{ color: 'white', fontWeight: 'bold', backgroundColor: 'red', padding: '5px', borderRadius: '5px', marginBottom: '10px' }}>
-                      PSEUDO DÉJÀ PRIS
+                  <div style={{ 
+                      color: 'white', fontWeight: 'bold', 
+                      backgroundColor: 'red', padding: '5px 10px', 
+                      borderRadius: '5px', marginBottom: '10px',
+                      textAlign: 'center', fontSize: '0.9rem',
+                      boxShadow: '0 2px 5px rgba(0,0,0,0.3)'
+                  }}>
+                      CE NOM EST DÉJÀ PRIS !
                   </div>
               )}
           </div>
@@ -157,12 +163,15 @@ const MobileJoin = () => {
           <button
             className="action-btn join-btn"
             onClick={handleJoinGame}
+            // ✅ Désactive le bouton si nom pris
             disabled={!formData.nickname || !formData.avatarColor || isNicknameTaken}
             style={{ 
                 position: 'relative', 
                 zIndex: 20, 
                 marginTop: '15px',
-                opacity: (!formData.nickname || !formData.avatarColor || isNicknameTaken) ? 0.5 : 1
+                // Grise le bouton visuellement
+                opacity: (!formData.nickname || !formData.avatarColor || isNicknameTaken) ? 0.5 : 1,
+                cursor: isNicknameTaken ? 'not-allowed' : 'pointer'
             }}
           >
             C'EST PARTI !
@@ -174,9 +183,9 @@ const MobileJoin = () => {
       {step === 3 && (
         <div className="step-box fade-in" style={{ textAlign: "center", color: "white" }}>
             <h2 style={{ fontSize: "2rem", textTransform: "uppercase" }}>Bienvenue {formData.nickname} !</h2>
-            <p style={{ fontSize: "1.2rem", marginBottom: "30px" }}>Connecté à la salle <strong>{formData.gameCode}</strong>.</p>
+            <p style={{ fontSize: "1.2rem", marginBottom: "30px" }}>Tu es connecté à la salle <strong>{formData.gameCode}</strong>.</p>
             <div className="loading-spinner"></div>
-            <p>En attente de l'animateur...</p>
+            <p>L'animateur va lancer la partie...</p>
             <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
         </div>
       )}
