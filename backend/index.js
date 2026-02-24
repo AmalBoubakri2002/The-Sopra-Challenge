@@ -67,8 +67,89 @@ io.on('connection', (socket) => {
   });
 
   socket.on('open_question_for_player', ({ gameCode, playerId }) => {
-    io.to(playerId).emit('your_turn_to_answer');
+  const room = rooms[gameCode];
+  if (!room) return socket.emit('error_message', "Salle introuvable");
+
+  const player = room.players.find(p => p.id === playerId);
+  if (!player) return socket.emit('error_message', "Joueur introuvable");
+
+  const caseNum = player.currentCell;
+
+  // Si départ (0) ou valeur invalide
+  if (!caseNum || caseNum <= 0) {
+    return io.to(playerId).emit('open_gameflow', {
+      ok: false,
+      message: "Pas de question sur la case départ.",
+      reason: "START_CELL",
+      gameCode
+    });
+  }
+
+  const sql = `
+    SELECT
+      cp.num AS case_num,
+      cp.cartes_id AS carte_id,
+      cp.theme_id AS theme_id,
+      c.titre AS carte_titre,
+      t.nom AS theme_nom,
+      t.couleur AS theme_couleur,
+      t.logo AS theme_logo
+    FROM case_plateau cp
+    JOIN cartes c ON cp.cartes_id = c.id
+    JOIN theme t ON cp.theme_id = t.id
+    WHERE cp.num = ?
+    LIMIT 1
+  `;
+
+  db.query(sql, [caseNum], (err, rows) => {
+    if (err) {
+      console.error("DB error:", err);
+      return io.to(playerId).emit('open_gameflow', {
+        ok: false,
+        message: "Erreur base de données.",
+        reason: "DB_ERROR",
+        gameCode
+      });
+    }
+
+    if (!rows || rows.length === 0) {
+      return io.to(playerId).emit('open_gameflow', {
+        ok: false,
+        message: `Aucune correspondance trouvée dans case_plateau pour la case ${caseNum}.`,
+        reason: "NO_MAPPING",
+        gameCode,
+        caseNum
+      });
+    }
+
+    const r = rows[0];
+
+    // ✅ DEBUG utile (tu peux le laisser)
+    console.log("MAPPING CASE→CARTE:", {
+      caseNum: r.case_num,
+      carteId: r.carte_id,
+      carteTitre: r.carte_titre,
+      themeNom: r.theme_nom
+    });
+
+    io.to(playerId).emit('open_gameflow', {
+      ok: true,
+      gameCode,
+      joueurId: player.joueurId,
+      caseNum: r.case_num,
+      carteId: r.carte_id,
+      theme: {
+        id: r.theme_id,
+        name: r.theme_nom,
+        subtitle: r.carte_titre,
+        color: r.theme_couleur,
+        logo: r.theme_logo
+      }
+    });
   });
+});
+
+
 
   socket.on('close_question', ({ gameCode, playerId }) => {
     if(playerId) io.to(playerId).emit('back_to_board');
