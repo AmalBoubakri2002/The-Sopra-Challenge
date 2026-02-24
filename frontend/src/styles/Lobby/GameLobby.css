@@ -1,7 +1,5 @@
-/* src/components/GameLobby.css */
-
 .lobby-container {
-  /* GARANTIE "FIXE" : On force le conteneur à occuper l'écran sans bouger */
+  /* GARANTIE "FIXE" : On force le conteneur à occuper l'écran */
   position: fixed; 
   top: 0;
   left: 0;
@@ -9,7 +7,9 @@
   height: 100vh;
   
   background: var(--bg-gradient);
-  overflow: hidden; /* Coupe impérativement tout ce qui dépasse */
+  
+  /* MODIFICATION MAJEURE ICI : on remplace hidden par auto pour permettre le scroll */
+  overflow-y: auto; 
   
   display: flex;
   flex-direction: column;
@@ -18,9 +18,8 @@
 }
 
 .lobby-header h1 {
-  font-size: 3rem; /* Adaptez si besoin (ex: 4vh) */
+  font-size: 3rem; 
   text-transform: uppercase;
-  /* Marges en % de la hauteur pour s'adapter aux petits écrans */
   margin-top: 0;
   margin-bottom: 3vh; 
   
@@ -36,13 +35,14 @@
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
   border-radius: 20px;
-  padding: 3vh 3vw; /* Padding dynamique */
+  padding: 3vh 3vw; 
   
   /* DIMENSIONS CONTRAINTES */
   width: 90%;
   max-width: 1600px;
-  /* Hauteur max pour ne jamais dépasser l'écran */
-  max-height: 85vh; 
+  /* On enlève la limite de hauteur stricte pour permettre au contenu de grandir */
+  /* max-height: 85vh;  <-- Supprimé ou augmenté pour éviter que ça coupe */
+  height: auto; 
   
   box-shadow: 0 15px 35px rgba(0,0,0,0.3);
   border: 1px solid rgba(255,255,255,0.2);
@@ -52,14 +52,17 @@
   flex-direction: column;
   align-items: center;
   
-  /* Si le contenu intérieur est trop grand, on gère l'intérieur sans toucher à la page */
-  overflow: hidden; 
+  /* Plus besoin d'overflow hidden ici, on veut que ça pousse le conteneur */
+  overflow: visible; 
+  
+  /* Marge de sécurité pour le scroll */
+  margin-bottom: 50px;
 }
 
 .room-title {
   font-size: 2.5rem;
   margin-top: 0;
-  margin-bottom: 4vh; /* Marge dynamique */
+  margin-bottom: 4vh; 
   text-shadow: 2px 2px 0 #000;
   font-weight: 900;
 }
@@ -67,11 +70,11 @@
 .lobby-grid {
   display: flex;
   justify-content: space-around;
-  align-items: stretch; /* Important pour aligner les hauteurs */
+  align-items: stretch; 
   width: 100%;
   gap: 4vw;
-  flex: 1; /* Prend tout l'espace restant dans la carte */
-  min-height: 0; /* Astuce Flexbox pour permettre le scroll interne si besoin */
+  flex: 1; 
+  min-height: 0; 
 }
 
 /* --- COLONNE GAUCHE (QR + CODE) --- */
@@ -85,7 +88,7 @@
   padding: 2vh 2vw;
   border-radius: 15px;
   height: fit-content;
-  align-self: center; /* Centre verticalement dans la grille */
+  align-self: center; 
 }
 
 .info-block {
@@ -152,8 +155,9 @@
   display: flex;
   flex-direction: column;
   gap: 1.5vh;
-  overflow-y: auto; /* Scroll UNIQUEMENT ici si nécessaire */
-  padding-right: 10px; /* Espace pour la barre de scroll éventuelle */
+  /* On enlève l'overflow interne pour laisser la page entière scroller sur mobile */
+  /* overflow-y: auto; */
+  padding-right: 10px; 
 }
 
 /* Masquer la barre de scroll pour chrome/safari/opera pour faire propre */
@@ -173,7 +177,7 @@
   background: rgba(255,255,255,0.1);
   border-radius: 10px;
   font-size: 1.2rem;
-  flex-shrink: 0; /* Empêche les lignes de s'écraser */
+  flex-shrink: 0; 
 }
 
 .player-name {
@@ -187,15 +191,50 @@
   border: 3px dashed rgba(255,255,255,0.2);
 }
 
-/* --- RESPONSIVE --- */
+/* --- DECORATIONS D'ANGLE --- */
+.corner-decoration {
+  position: absolute;
+  width: 20vw;
+  height: 20vw;
+  background: #1a1a1a;
+  transform: rotate(45deg);
+  z-index: 1;
+}
+
+.top-left {
+  top: -12vw;
+  left: -12vw;
+  border: 5px solid rgba(255,255,255,0.1);
+}
+
+.bottom-right {
+  bottom: -12vw;
+  right: -12vw;
+  background: var(--sopra-orange);
+  border: 5px solid rgba(0,0,0,0.1);
+}
+
+/* --- RESPONSIVE MOBILE : Juste une adaptation simple --- */
 @media (max-width: 1000px) {
+  /* Si l'écran est petit, on aligne en haut au lieu de centrer pour pouvoir scroller sans couper le haut */
+  .lobby-container {
+    justify-content: flex-start;
+    padding-top: 50px;
+  }
+
   .lobby-grid {
     flex-direction: column;
     align-items: center;
+    gap: 30px;
   }
-  
+ 
   .info-column {
-    flex-direction: column;
+    flex-direction: column; /* On ré-empile le code et le QR pour que ça prenne moins de largeur */
     width: 100%;
+  }
+
+  /* On cache les triangles sur mobile car ils gênent le scroll */
+  .corner-decoration {
+    display: none;
   }
 }

@@ -1,7 +1,6 @@
-// src/components/CreateGame.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { socket } from '../../socket'; // Assurez-vous d'avoir créé le fichier src/socket.js
+import { socket } from '../../socket'; 
 import "../../styles/Lobby/CreateGame.css";
 
 const CreateGame = () => {
@@ -14,7 +13,7 @@ const CreateGame = () => {
   const minPlayers = 2;
   const maxPlayers = 5;
 
-  // --- LOGIQUE SOCKET.IO -----
+  // --- LOGIQUE SOCKET.IO ----
 
   const handleCreate = () => {
     // 1. On demande au serveur de créer une salle
@@ -76,8 +75,13 @@ const CreateGame = () => {
           
           <div className="number-wheel">
             {/* Chiffre du dessus (précédent) */}
-            <div className="number-faded" onClick={decrease}>
-              {playerCount > minPlayers ? playerCount - 1 : ''}
+            <div 
+              className="number-faded" 
+              onClick={decrease}
+              role="button" // Améliore l'accessibilité mobile
+              tabIndex={0}
+            >
+              {playerCount > minPlayers ? playerCount - 1 : '\u00A0'} {/* \u00A0 = Espace insécable invisible pour garder la hauteur */}
             </div>
 
             {/* Chiffre sélectionné */}
@@ -86,8 +90,13 @@ const CreateGame = () => {
             </div>
 
             {/* Chiffre du dessous (suivant) */}
-            <div className="number-faded" onClick={increase}>
-              {playerCount < maxPlayers ? playerCount + 1 : ''}
+            <div 
+              className="number-faded" 
+              onClick={increase}
+              role="button"
+              tabIndex={0}
+            >
+              {playerCount < maxPlayers ? playerCount + 1 : '\u00A0'}
             </div>
           </div>
 

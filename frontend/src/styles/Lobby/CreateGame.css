@@ -1,30 +1,29 @@
-/* src/components/CreateGame.css */
-
 .create-container {
-  /* MODIFICATION MAJEURE : POSITION FIXED */
-  position: fixed; /* Colle le conteneur à la fenêtre */
+  position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
   
-  background: var(--bg-gradient);
+  /* Utilisation d'un gradient fallback si la variable n'est pas définie */
+  background: var(--bg-gradient, linear-gradient(135deg, #6e45e2 0%, #88d3ce 100%));
   
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   
-  overflow: hidden; /* Coupe tout ce qui dépasse */
-  z-index: 1; /* S'assure d'être au-dessus du body */
+  overflow: hidden;
+  z-index: 1;
+  padding: 20px; /* Padding de sécurité pour petits écrans */
+  box-sizing: border-box;
 }
 
 .main-title {
-  /* Taille relative à la largeur (vw) ou hauteur (vh) pour s'adapter */
-  font-size: 4rem; 
+  /* Clamp permet une taille de police fluide entre 2rem et 4rem */
+  font-size: clamp(2rem, 6vw, 4rem); 
   text-transform: uppercase;
   
-  /* Marges en % de la hauteur (vh) pour éviter de pousser le contenu hors de l'écran */
   margin-top: 0;
   margin-bottom: 8vh; 
   
@@ -36,6 +35,8 @@
      3px  3px 0 #000;
   z-index: 10;
   text-align: center;
+  color: white; /* Assure la lisibilité sur le dégradé */
+  line-height: 1.2;
 }
 
 /* Zone centrale contenant le bouton et le sélecteur */
@@ -43,10 +44,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5vw; /* Écart dynamique en largeur */
+  gap: 5vw;
   z-index: 10;
   width: 100%;
   height: fit-content;
+  max-width: 1200px; /* Évite l'étirement infini sur grands écrans */
 }
 
 /* --- LE BOUTON "CRÉER UNE PARTIE" (Gauche) --- */
@@ -57,18 +59,19 @@
 
 .create-btn {
   background-color: white;
-  color: var(--sopra-violet-dark);
+  color: var(--sopra-violet-dark, #4A148C); /* Couleur par défaut si variable manquante */
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
-  font-size: 2.5rem;
-  padding: 3vh 3vw; /* Padding dynamique */
+  /* Taille fluide pour le texte du bouton */
+  font-size: clamp(1.2rem, 2.5vw, 2.5rem);
+  padding: 3vh 4vw;
   border: none;
   border-radius: 10px;
   box-shadow: 12px 12px 0px #000;
   cursor: pointer;
   text-transform: uppercase;
   transition: transform 0.1s, box-shadow 0.1s;
-  white-space: nowrap; /* Empêche le texte de passer à la ligne */
+  white-space: nowrap;
 }
 
 .create-btn:hover {
@@ -100,10 +103,11 @@
   background: white;
   border: 2px solid rgba(255,255,255,0.5);
   color: black;
-  font-size: 4rem;
+  font-size: clamp(2.5rem, 5vh, 4rem); /* Chiffre adaptatif */
   font-weight: 900;
-  width: 12vh; /* Carré basé sur la hauteur */
-  height: 12vh;
+  /* Taille carrée fluide */
+  width: clamp(80px, 12vh, 120px);
+  height: clamp(80px, 12vh, 120px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -115,16 +119,18 @@
 
 /* Les chiffres au-dessus et en-dessous */
 .number-faded {
-  font-size: 2.5rem;
+  font-size: clamp(1.5rem, 3vh, 2.5rem);
   font-weight: bold;
   color: rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  height: 6vh; /* Hauteur fixe pour la zone de clic */
+  height: 6vh; 
+  min-height: 40px; /* Hauteur minimale pour le tactile */
   display: flex;
   align-items: center;
   justify-content: center;
   user-select: none;
   transition: color 0.2s;
+  width: 100%; /* Zone de clic large */
 }
 
 .number-faded:hover {
@@ -132,7 +138,7 @@
 }
 
 .label-players {
-  font-size: 3.5rem;
+  font-size: clamp(2rem, 4vw, 3.5rem);
   font-weight: 900;
   color: black;
   text-transform: uppercase;
@@ -141,44 +147,79 @@
      1px  1px 0 rgba(255,255,255,0.3);
 }
 
-/* --- DÉCORATIONS D'ANGLE (Triangles noirs) --- */
+/* --- DÉCORATIONS D'ANGLE --- */
 .corner-decoration {
   position: absolute;
-  /* Taille relative pour ne pas manger l'écran sur petit PC */
   width: 20vw; 
   height: 20vw;
+  /* Max width pour éviter que les triangles ne soient énormes sur grand écran */
+  max-width: 300px;
+  max-height: 300px;
   background: #1a1a1a;
   transform: rotate(45deg);
   z-index: 1;
 }
 
 .top-left {
-  top: -12vw;
-  left: -12vw;
+  top: -10vw;
+  left: -10vw;
   border: 5px solid rgba(255,255,255,0.1);
 }
 
 .bottom-right {
-  bottom: -12vw;
-  right: -12vw;
-  background: var(--sopra-orange);
+  bottom: -10vw;
+  right: -10vw;
+  background: var(--sopra-orange, #ff5e13);
   border: 5px solid rgba(0,0,0,0.1);
 }
 
-/* --- RESPONSIVE --- */
-/* Si l'écran est trop étroit (format portrait ou petite fenêtre) */
+/* --- RESPONSIVE : TABLETTES ET MOBILES (Portrait) --- */
 @media (max-width: 1000px) {
   .configuration-area {
-    flex-direction: column;
-    gap: 5vh;
+    flex-direction: column-reverse; /* Met le sélecteur au-dessus du bouton sur mobile */
+    gap: 6vh;
   }
   
   .main-title {
-    font-size: 2.5rem;
-    margin-bottom: 5vh;
+    margin-bottom: 4vh;
+  }
+
+  /* Ajustement des décorations pour mobile */
+  .corner-decoration {
+    width: 30vw;
+    height: 30vw;
+    top: -15vw; left: -15vw; /* Top-left */
+  }
+  .bottom-right {
+    bottom: -15vw; right: -15vw;
   }
   
-  .label-players {
-    font-size: 2.5rem;
+  .create-btn {
+    width: 80vw; /* Bouton large sur mobile */
+    text-align: center;
+    box-shadow: 8px 8px 0px #000;
+  }
+}
+
+/* --- RESPONSIVE : MOBILE PAYSAGE (Hauteur faible) --- */
+@media (max-height: 600px) {
+  .main-title {
+    font-size: 2rem;
+    margin-bottom: 2vh;
+  }
+  
+  .configuration-area {
+    flex-direction: row; /* Garder côte à côte en paysage */
+    gap: 30px;
+    scale: 0.85; /* Réduit un peu tout pour que ça rentre */
+  }
+  
+  .number-selected {
+    width: 80px; height: 80px;
+    font-size: 2rem;
+  }
+  
+  .corner-decoration {
+    display: none; /* Cache les décorations pour gagner de la place */
   }
 }

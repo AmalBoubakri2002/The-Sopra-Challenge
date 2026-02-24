@@ -1,8 +1,7 @@
-/* src/components/PawnSelection.css */
-
 .pawn-selection-container {
   width: 100%;
-  height: 100%;
+  /* Permet au conteneur de s'adapter au contenu, utile sur mobile */
+  min-height: 400px; 
   background-color: white;
   display: flex;
   flex-direction: column;
@@ -11,31 +10,33 @@
   position: relative;
   overflow: hidden;
   border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  padding: 20px 10px; /* Padding pour éviter que ça touche les bords */
 }
 
 /* --- TITRE --- */
 .selection-title {
-  font-family: 'Montserrat', sans-serif; /* Ou Titan One si vous l'avez importée */
+  font-family: 'Montserrat', sans-serif;
   font-weight: 900;
-  font-size: 1.8rem;
+  font-size: clamp(1.2rem, 5vw, 1.8rem); /* Taille adaptative */
   color: black;
   text-transform: uppercase;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   z-index: 10;
   text-align: center;
-  text-shadow: 2px 2px 0 #000; /* Ombre dure style cartoon */
+  text-shadow: 2px 2px 0 #fff;
 }
 
 /* --- DÉCORATIONS D'ANGLES --- */
 .corner-stripe {
   position: absolute;
-  width: 120px;
-  height: 120px;
+  width: 100px;
+  height: 100px;
   background-color: #1a1a1a;
   z-index: 1;
+  pointer-events: none;
 }
 
-/* Les rayures blanches sur les triangles */
 .corner-stripe::after {
   content: '';
   position: absolute;
@@ -51,27 +52,27 @@
 }
 
 .top-left {
-  top: -60px;
-  left: -40px;
+  top: -50px;
+  left: -30px;
   transform: rotate(15deg);
-  clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
 .bottom-right {
-  bottom: -60px;
-  right: -40px;
+  bottom: -50px;
+  right: -30px;
   transform: rotate(15deg);
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
-/* --- GRILLE DES PIONS --- */
+/* --- GRILLE DES PIONS (RESPONSIVE) --- */
 .pawns-row {
   display: flex;
   justify-content: center;
+  align-items: flex-start;
   gap: 15px;
   z-index: 10;
-  flex-wrap: wrap;
+  flex-wrap: wrap; /* ✅ C'est ça qui rend le tout responsive */
   width: 100%;
+  max-width: 600px; /* Largeur max sur PC pour ne pas trop s'étaler */
 }
 
 .pawn-card {
@@ -80,47 +81,102 @@
   align-items: center;
   cursor: pointer;
   transition: transform 0.2s ease;
-  padding: 5px;
+  padding: 10px;
+  border-radius: 10px;
+  /* Largeur fixe pour que la grille soit propre */
+  width: 80px; 
+  position: relative;
 }
 
 /* Effet au clic */
 .pawn-card:active {
-  transform: scale(0.9);
+  transform: scale(0.95);
 }
 
 /* --- IMAGES DES PIONS --- */
 .pawn-image-wrapper {
   margin-bottom: 10px;
   transition: transform 0.3s ease, filter 0.3s ease;
+  position: relative;
 }
 
 .pawn-image {
-  width: 60px;  /* Ajustez selon la taille de vos images */
+  width: 100%; /* Prend la largeur de la card (80px max) */
+  max-width: 60px; /* Taille idéale */
   height: auto; 
   display: block;
-  /* Optionnel : ajoute une ombre portée légère à l'image */
   filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3));
 }
 
 /* --- ÉTAT SÉLECTIONNÉ --- */
+.pawn-card.active {
+  background-color: rgba(239, 125, 0, 0.15); /* Fond orange léger */
+  transform: scale(1.1);
+  border: 2px solid #ef7d00;
+}
+
 .pawn-card.active .pawn-image-wrapper {
-  transform: scale(1.2) translateY(-10px); /* Grossit et monte */
-  filter: drop-shadow(0 10px 10px rgba(0,0,0,0.4)); /* Ombre plus forte */
+  transform: translateY(-5px);
+  filter: drop-shadow(0 8px 8px rgba(0,0,0,0.4));
+}
+
+.pawn-card.active .pawn-label {
+  color: #ef7d00;
+  font-weight: 900;
+}
+
+/* --- ÉTAT DÉSACTIVÉ (PRIS) --- */
+.pawn-card.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none; /* Empêche le clic */
+  filter: grayscale(100%); /* Rend tout gris */
+}
+
+.taken-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3rem;
+  color: red;
+  font-weight: bold;
+  text-shadow: 0 0 5px white;
+  z-index: 20;
 }
 
 /* --- TEXTE SOUS LE PION --- */
 .pawn-label {
   font-family: 'Montserrat', sans-serif;
-  font-weight: 900;
-  font-size: 0.9rem;
+  font-weight: 800;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: black;
-  transition: color 0.2s;
   text-align: center;
+  white-space: nowrap;
 }
 
-/* Le texte change de couleur quand sélectionné */
-.pawn-card.active .pawn-label {
-  color: #ef7d00; /* Orange Sopra */
-  text-shadow: 1px 1px 0 black;
+/* --- RESPONSIVE MOBILE SPÉCIFIQUE --- */
+@media (max-width: 480px) {
+  .pawn-selection-container {
+    padding: 30px 10px;
+  }
+  
+  .pawns-row {
+    gap: 10px;
+  }
+
+  .pawn-card {
+    width: 65px; /* Pions un peu plus petits sur téléphone */
+    padding: 5px;
+  }
+
+  .pawn-image {
+    max-width: 50px;
+  }
+
+  .selection-title {
+    font-size: 1.4rem;
+    margin-bottom: 15px;
+  }
 }

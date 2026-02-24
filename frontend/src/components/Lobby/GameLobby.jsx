@@ -4,40 +4,40 @@ import { QRCodeCanvas } from 'qrcode.react';
 import { socket } from '../../socket';
 import "../../styles/Lobby/GameLobby.css";
 
-
 const GameLobby = () => {
   const location = useLocation();
   const navigate = useNavigate();
-
 
   // Récupération des données
   const maxPlayers = location.state?.maxPlayers || 4;
   const roomId = location.state?.roomId || "----";
 
-
   const joinUrl = `${window.location.protocol}//${window.location.hostname}:5173/join`;
   const qrValue = `${joinUrl}?code=${roomId}`;
 
-
   const [players, setPlayers] = useState([]);
-  const PLAYERS_PER_PAGE = 4;
+  
+  const PLAYERS_PER_PAGE = 5; 
   const [currentPage, setCurrentPage] = useState(0);
 
+  // ✅ 1. Dictionnaire des couleurs pour l'affichage CSS
+  const colorStyles = {
+    vert: '#2ecc71',
+    bleu: '#3498db',
+    rouge: '#cf022b',
+    jaune: '#f1c40f',
+    violet: '#8b1d82'
+  };
 
   useEffect(() => {
-    // 1. Écouter la mise à jour de la liste des joueurs
     socket.on('update_player_list', (updatedPlayers) => {
       setPlayers(updatedPlayers);
     });
 
-
-    // 2. Écouter le signal de départ (envoyé par le backend)
     socket.on('game_started', (data) => {
       console.log("Jeu démarré, redirection vers le plateau...");
-      // ✅ Redirection AVEC le code de la salle dans l'URL
       navigate(`/plateau/${data.gameCode}`, { state: { players: data.players } });
     });
-
 
     return () => {
       socket.off('update_player_list');
@@ -45,42 +45,33 @@ const GameLobby = () => {
     };
   }, [navigate]);
 
-
-  // ✅ Fonction déclenchée par le bouton ROSE
   const handleStartGame = () => {
     if (players.length > 0) {
-      socket.emit('start_game', roomId); // Envoie l'ordre au serveur
+      socket.emit('start_game', roomId); 
     } else {
       alert("Il faut au moins 1 joueur pour lancer !");
     }
   };
 
-
-  // --- LOGIQUE D'AFFICHAGE (PAGINATION) ---
   const currentPlayers = players.slice(
     currentPage * PLAYERS_PER_PAGE,
     (currentPage + 1) * PLAYERS_PER_PAGE
   );
 
-
   const slotsOnThisPage = Math.min(PLAYERS_PER_PAGE, maxPlayers - (currentPage * PLAYERS_PER_PAGE));
   const emptySlotsCount = Math.max(0, slotsOnThisPage - currentPlayers.length);
-
 
   return (
     <div className="lobby-container">
       <div className="corner-decoration top-left"></div>
       <div className="corner-decoration bottom-right"></div>
 
-
       <header className="lobby-header">
         <h1>THE SOPRA CHALLENGE</h1>
       </header>
 
-
       <div className="lobby-card">
         <h2 className="room-title">ROOM #{roomId}</h2>
-
 
         <div className="lobby-grid">
           {/* COLONNE GAUCHE : Codes */}
@@ -89,7 +80,6 @@ const GameLobby = () => {
               <span className="info-label">CODE</span>
               <div className="code-box">{roomId}</div>
             </div>
-
 
             <div className="info-block">
               <span className="info-label">QR CODE</span>
@@ -106,30 +96,31 @@ const GameLobby = () => {
             </div>
           </div>
 
-
           {/* COLONNE DROITE : Liste des joueurs */}
           <div className="players-column">
             <div className="players-header">
               <span>JOUEURS CONNECTÉS</span>
               <span className="counter">{players.length}/{maxPlayers}</span>
             </div>
-           
+            
             <div className="players-list">
                 {currentPlayers.map((player, index) => (
                   <div key={`${player.id}-${index}`} className="player-row">
                     <span className="player-number">
                       Joueur {currentPage * PLAYERS_PER_PAGE + index + 1}
                     </span>
-                    {/* Gestion de la couleur du texte */}
+                    
+                    {/* ✅ 2. Utilisation du dictionnaire ici */}
                     <strong
                         className="player-name"
-                        style={{ color: player.color === 'vert' ? '#4CAF50' : player.color }}
+                        style={{ 
+                            color: colorStyles[player.color] || '#ef7d00' // Fallback orange si inconnu
+                        }}
                     >
                       {player.name}
                     </strong>
                   </div>
                 ))}
-
 
               {/* Places vides */}
               {[...Array(emptySlotsCount)].map((_, i) => (
@@ -142,8 +133,6 @@ const GameLobby = () => {
               ))}
             </div>
 
-
-             {/* ✅ LE BOUTON LANCER LA PARTIE */}
              <div style={{ marginTop: "20px", display: "flex", justifyContent: "center" }}>
                 <button
                     onClick={handleStartGame}
@@ -169,6 +158,5 @@ const GameLobby = () => {
     </div>
   );
 };
-
 
 export default GameLobby;
