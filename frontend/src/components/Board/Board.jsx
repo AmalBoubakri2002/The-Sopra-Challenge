@@ -24,8 +24,8 @@ export default function Board({ teams, onCellClick, showDebug = false }) {
     const playersOnCell = teams.filter(t => t.currentCell === cellId);
     const index = playersOnCell.findIndex(t => t.id === playerId);
     return {
-      x: (index % 3) * 15, // Espacement horizontal
-      y: Math.floor(index / 3) * 15 // Espacement vertical
+      x: (index % 3) * 15, 
+      y: Math.floor(index / 3) * 15 
     };
   };
 
@@ -64,7 +64,7 @@ export default function Board({ teams, onCellClick, showDebug = false }) {
                 left: `${cellPos.x}%`,
                 top: `${cellPos.y}%`,
                 transform: `translate(${offset.x}px, ${offset.y - 30}px)`,
-                transition: "all 0.5s ease-in-out" // Animation fluide
+                transition: "all 0.5s ease-in-out" 
               }}
             >
               <img 

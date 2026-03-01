@@ -35,7 +35,6 @@ export default function Plateau({ isMobileView = false }) {
     socket.emit('open_question_for_player', { gameCode, playerId });
   };
 
-  // --- STYLE DYNAMIQUE ---
   const containerStyle = {
     // Si mobile : on suit le flux normal pour permettre le scroll
     // Si animateur : on bloque l'écran pour une vue "Dashboard"
