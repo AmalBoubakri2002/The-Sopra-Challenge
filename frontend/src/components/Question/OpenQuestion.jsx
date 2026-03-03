@@ -29,8 +29,15 @@ export default function OpenQuestion({ question, onBack, onTimeUp }) {
   return (
     <div className="qs-screen">
       <div
-  className="qs-bg"
-  style={{ backgroundColor: question?.theme_couleur || "#000" }}
+  className="bg-shapes"
+  style={{
+    backgroundImage: question?.theme_background
+      ? `url(${question.theme_background})`
+      : undefined,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundColor: question?.theme_couleur || "#000",
+  }}
 />
       <div className="qs-timer">{formatTime(timeLeft)}</div>
 

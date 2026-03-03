@@ -11,12 +11,10 @@ body, html {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: transparent; /* IMPORTANT */
+  background: transparent;
   overflow-x: hidden;
 }
 
-
-/* ===== ÉCRAN COMPLET (même background que QuestionChoice) ===== */
 .qs-screen {
   position: fixed;
   top: 0;
@@ -25,14 +23,13 @@ body, html {
   bottom: 0;
   width: 100%;
   height: 100%;
-  background: transparent; /* IMPORTANT */
+  background: transparent;
   overflow-y: auto;
   overflow-x: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-
 
 /* cercle blanc à gauche */
 .qs-screen::before {
@@ -48,31 +45,19 @@ body, html {
   z-index: 1;
 }
 
-/* formes */
+/* ✅ background-image: none pour laisser le SVG s'afficher */
 .qs-bg {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-
-  /* Couleur dynamique (injectée par React) */
   background-color: transparent;
-
-  /* Formes décoratives au-dessus */
-  background-image:
-    radial-gradient(circle at 10% 35%, rgba(255,255,255,0.18) 0 220px, transparent 221px),
-    radial-gradient(circle at 90% 10%, rgba(255,255,255,0.10) 0 260px, transparent 261px),
-    radial-gradient(circle at 30% 90%, rgba(255,255,255,0.12) 0 260px, transparent 261px),
-    linear-gradient(115deg, rgba(0,0,0,0.10) 0 25%, transparent 25% 100%),
-    linear-gradient(300deg, rgba(0,0,0,0.10) 0 20%, transparent 20% 100%);
-
+  background-image: none;
   pointer-events: none;
   z-index: 0;
 }
 
-
-/* ✅ Chrono toujours visible */
 .qs-timer {
   position: fixed;
   top: 25px;
@@ -84,7 +69,6 @@ body, html {
   z-index: 9999;
 }
 
-/* contenu */
 .qs-content {
   position: relative;
   z-index: 2;
@@ -92,7 +76,6 @@ body, html {
   padding-top: 90px;
 }
 
-/* top row: niveau + question */
 .qs-toprow {
   display: grid;
   grid-template-columns: 160px 1fr;
@@ -101,7 +84,6 @@ body, html {
   margin-bottom: 26px;
 }
 
-/* niveau */
 .qs-level {
   width: 160px;
   height: 170px;
@@ -117,7 +99,6 @@ body, html {
   color: #1e1e1e;
 }
 
-/* question box */
 .qs-question {
   background: #fff;
   border: 6px solid #1e1e1e;
@@ -132,19 +113,16 @@ body, html {
   color: #1e1e1e;
 }
 
-/* answers grid */
 .qs-answers {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 22px;
 }
 
-/* VF : 2 boutons */
 .qs-answers--tf {
   grid-template-columns: 1fr 1fr;
 }
 
-/* answer button */
 .qs-answer {
   background: #fff;
   border: 6px solid #1e1e1e;
@@ -176,7 +154,6 @@ body, html {
   color: #1e1e1e;
 }
 
-/* selected */
 .qs-answer--selected {
   background: #1e1e1e;
   color: #fff;
@@ -186,7 +163,6 @@ body, html {
   color: #fff;
 }
 
-/* open question */
 .qs-open {
   margin-top: 10px;
 }
@@ -203,7 +179,6 @@ body, html {
   resize: none;
 }
 
-/* footer (open question) */
 .qs-footer {
   display: flex;
   gap: 16px;
@@ -211,7 +186,6 @@ body, html {
   margin-top: 20px;
 }
 
-/* back button */
 .qs-back {
   margin: 22px auto 0;
   display: block;
@@ -230,7 +204,6 @@ body, html {
   box-shadow: 8px 8px 0 #1e1e1e;
 }
 
-/* validate */
 .qs-validate {
   padding: 12px 30px;
   border-radius: 10px;
@@ -245,12 +218,11 @@ body, html {
   cursor: not-allowed;
 }
 
-/* logo thème */
 .theme-logo {
-  position: fixed;  /* ✅ Changé de absolute à fixed */
+  position: fixed;
   top: 20px;
   right: 20px;
-  z-index: 9999;   /* ✅ Augmenté pour être au-dessus de tout */
+  z-index: 9999;
   border-radius: 8px;
 }
 
@@ -258,9 +230,9 @@ body, html {
   width: 120px;
   height: auto;
   object-fit: contain;
-  display: block;  /* ✅ Évite les espaces indésirables */
+  display: block;
 }
-/* responsive */
+
 @media (max-width: 850px) {
   .qs-toprow {
     grid-template-columns: 1fr;

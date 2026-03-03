@@ -9,6 +9,7 @@ router.get('/random', (req, res) => {
     SELECT
       c.id,
       c.titre AS carte_titre,
+      t.id AS theme_id,
       t.nom AS theme_nom,
       t.couleur AS theme_couleur,
       t.logo AS theme_logo

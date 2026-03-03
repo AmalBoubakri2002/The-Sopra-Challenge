@@ -11,6 +11,7 @@ router.get('/cartes/:id', (req, res) => {
   const sql = `
     SELECT
       c.id,
+      t.id AS theme_id,
       c.titre AS carte_titre,
       t.nom AS theme_nom,
       t.couleur AS theme_couleur,
