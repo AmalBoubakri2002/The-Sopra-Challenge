@@ -11,12 +11,12 @@ export default function QuestionChoice({ theme, onSelectLevel }) {
       <div
   className="qs-bg"
   style={{
-    backgroundImage: question?.theme_background
-      ? `url(${question.theme_background})`
+    backgroundImage: theme?.background
+      ? `url(${theme.background})`
       : "none",
     backgroundSize: "cover",
     backgroundPosition: "center",
-    backgroundColor: question?.theme_couleur || "#000",
+    backgroundColor: theme?.color || "#000",
   }}
 />
 
