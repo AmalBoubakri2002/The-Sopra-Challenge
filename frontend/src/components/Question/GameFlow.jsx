@@ -26,61 +26,63 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null }) {
   const [carteId, setCarteId] = useState(null);
   const [theme, setTheme] = useState(null);
 
-// 🔹 Charger thème + carte UNE SEULE FOIS
-useEffect(() => {
-  fetch(`${API_URL}/cartes/random`)
-    .then(res => res.json())
-    .then(data => {
-      console.log("🔍 Données reçues:", data);  // Debug
-      
-      setCarteId(data.id);
-      setTheme({
-        name: data.theme_nom,
-        subtitle: data.carte_titre,
-        color: data.theme_couleur || "#000",
-        logo: data.theme_logo || null  // ✅ Simplement ça
-      });
-    })
-    .catch(err => console.error("❌ Erreur:", err));
-}, []);
-if (!theme || !carteId) {
-  return <div>Chargement...</div>;
-}
+  useEffect(() => {
+    fetch(`${API_URL}/cartes/random`)
+      .then(res => res.json())
+      .then(data => {
+        console.log("🔍 Données reçues:", data);
+        setCarteId(data.id);
+        setTheme({
+          name: data.theme_nom,
+          subtitle: data.carte_titre,
+          color: data.theme_couleur || "#000",
+          logo: data.theme_logo || null,
+          background: THEME_BACKGROUNDS[data.theme_id] || null, // ✅
+        });
+      })
+      .catch(err => console.error("❌ Erreur:", err));
+  }, []);
+
+  if (!theme || !carteId) {
+    return <div>Chargement...</div>;
+  }
 
   const goChoice = () => {
     setScreen("choice");
     setQuestion(null);
   };
 
-const startQuestion = async (level) => {
-  const typesRes = await fetch(
-    `${API_URL}/questions/types?carteId=${carteId}&niveau=${level}`
-  );
+  const startQuestion = async (level) => {
+    const typesRes = await fetch(
+      `${API_URL}/questions/types?carteId=${carteId}&niveau=${level}`
+    );
+    const types = await typesRes.json();
 
-  const types = await typesRes.json();
+    if (types.length === 0) {
+      alert("Aucune question pour ce niveau");
+      return;
+    }
 
-  if (types.length === 0) {
-    alert("Aucune question pour ce niveau");
-    return;
-  }
+    const type = types[Math.floor(Math.random() * types.length)];
 
-  const type = types[Math.floor(Math.random() * types.length)];
+    const res = await fetch(
+      `${API_URL}/questions/random?carteId=${carteId}&niveau=${level}&type=${type}`
+    );
+    const data = await res.json();
 
-  const res = await fetch(
-    `${API_URL}/questions/random?carteId=${carteId}&niveau=${level}&type=${type}`
-  );
-
-  const data = await res.json();
-  setQuestion(data);
-  setScreen("question");
-};
+    setQuestion({
+      ...data,
+      theme_background: theme.background, // ✅
+      theme_couleur: theme.color,         // ✅
+    });
+    setScreen("question");
+  };
 
   return (
     <>
       {screen === "choice" && (
         <QuestionChoice theme={theme} onSelectLevel={startQuestion} />
       )}
-
       {screen === "question" && question && (
         <QuestionRouter
           question={question}
@@ -88,7 +90,6 @@ const startQuestion = async (level) => {
           onTimeUp={() => setScreen("timeup")}
         />
       )}
-
       {screen === "timeup" && <TimeUp onRestart={goChoice} />}
     </>
   );
