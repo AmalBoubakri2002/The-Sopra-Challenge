@@ -29,11 +29,11 @@ export default function OpenQuestion({ question, onBack, onTimeUp }) {
   return (
     <div className="qs-screen">
       <div
-  className="bg-shapes"
+  className="qs-bg"
   style={{
     backgroundImage: question?.theme_background
       ? `url(${question.theme_background})`
-      : undefined,
+      : "none",
     backgroundSize: "cover",
     backgroundPosition: "center",
     backgroundColor: question?.theme_couleur || "#000",
