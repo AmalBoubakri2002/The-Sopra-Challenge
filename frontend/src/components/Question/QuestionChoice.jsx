@@ -9,14 +9,14 @@ export default function QuestionChoice({ theme, onSelectLevel }) {
   return (
     <div className="choice-screen">
       <div
-  className="bg-shapes"
+  className="qs-bg"
   style={{
-    backgroundImage: theme?.background
-      ? `url(${theme.background})`
-      : undefined,
+    backgroundImage: question?.theme_background
+      ? `url(${question.theme_background})`
+      : "none",
     backgroundSize: "cover",
     backgroundPosition: "center",
-    backgroundColor: theme?.color || "#000",
+    backgroundColor: question?.theme_couleur || "#000",
   }}
 />
 

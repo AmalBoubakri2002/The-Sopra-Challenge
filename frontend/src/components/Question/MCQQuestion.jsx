@@ -28,14 +28,14 @@ export default function MCQQuestion({ question, onBack, onTimeUp }) {
   return (
     <div className="qs-screen">
       <div
-  className="bg-shapes"
+  className="qs-bg"
   style={{
-    backgroundImage: theme?.background
-      ? `url(${theme.background})`
-      : undefined,
+    backgroundImage: question?.theme_background
+      ? `url(${question.theme_background})`
+      : "none",
     backgroundSize: "cover",
     backgroundPosition: "center",
-    backgroundColor: theme?.color || "#000",
+    backgroundColor: question?.theme_couleur || "#000",
   }}
 />
       <div className="qs-timer">{formatTime(timeLeft)}</div>
