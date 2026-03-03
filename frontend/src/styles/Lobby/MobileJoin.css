@@ -1,109 +1,92 @@
-/* src/components/MobileJoin.css */
+/* src/styles/Lobby/MobileJoin.css */
 @import url('https://fonts.googleapis.com/css2?family=Titan+One&display=swap'); 
-/* Ou une police similaire épaisse comme "Titan One" ou "Fredoka One" pour le titre */
 
 .mobile-container {
+  /* Le conteneur occupe tout l'écran */
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
-  /* Dégradé exact de l'image : Violet foncé en haut gauche -> Orange en bas droite */
+  width: 100%;
+  height: 100%;
+  
   background: linear-gradient(135deg, #2c0b56 0%, #8b1d82 40%, #ef7d00 100%);
+  
+  /* Flexbox pour gérer le layout */
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center; /* Centre verticalement comme sur l'image */
+  
+  /* Le scroll se fait sur CE conteneur principal */
+  overflow-y: auto; 
+  -webkit-overflow-scrolling: touch; 
+  
   padding: 20px;
   box-sizing: border-box;
-  overflow: hidden;
   font-family: 'Montserrat', sans-serif;
   color: white;
 }
 
-/* --- DÉCORATIONS D'ARRIÈRE-PLAN --- */
+/* --- LE WRAPPER QUI FAIT LA MAGIE --- */
+.scroll-wrapper {
+  /* margin: auto va centrer verticalement et horizontalement si ça rentre.
+     Si ça dépasse (Etape 2), le navigateur bascule naturellement en scroll. */
+  margin: auto; 
+  
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  
+  /* Petites marges de sécurité haut/bas pour quand on scroll */
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+/* --- DÉCORATIONS (Restent fixes derrière) --- */
 .decor {
-  position: absolute;
-  z-index: 0;
+  position: fixed; /* Reste fixe même quand .mobile-container scrolle */
+  z-index: -1; 
   pointer-events: none;
 }
 
+/* ... Styles inchangés pour les triangles ... */
 .triangle-top-left {
-  top: -50px;
-  left: -50px;
-  width: 150px;
-  height: 150px;
-  background: #1a1a1a;
-  transform: rotate(45deg);
+  top: 0; left: 0; width: 150px; height: 150px;
+  background: #1a1a1a; transform: rotate(45deg) translate(-30%, -30%);
   border-bottom: 5px solid #4D1D82;
 }
-
 .sunburst-top-right {
-  top: -50px;
-  right: -50px;
-  width: 200px;
-  height: 200px;
+  top: -50px; right: -50px; width: 200px; height: 200px;
   background: radial-gradient(circle, rgba(255,255,255,0.1) 20%, transparent 20%),
               radial-gradient(circle, rgba(255,255,255,0.1) 20%, transparent 20%);
-  background-size: 30px 30px;
-  opacity: 0.5;
-  border-radius: 50%;
-  /* Ceci est une simulation simplifiée du motif soleil */
+  background-size: 30px 30px; opacity: 0.5; border-radius: 50%;
 }
-
 .spikes-bottom-left {
-  bottom: -30px;
-  left: -30px;
-  width: 150px;
-  height: 150px;
-  background: rgba(255,255,255,0.05);
-  border-radius: 50%;
-  filter: blur(20px);
+  bottom: -30px; left: -30px; width: 150px; height: 150px;
+  background: rgba(255,255,255,0.05); border-radius: 50%; filter: blur(20px);
 }
-
 .center-triangle {
-  top: 55%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(180deg);
-  width: 0; 
-  height: 0; 
-  border-left: 100px solid transparent;
+  top: 55%; left: 50%; transform: translate(-50%, -50%) rotate(180deg);
+  width: 0; height: 0; border-left: 100px solid transparent;
   border-right: 100px solid transparent;
-  border-bottom: 100px solid rgba(255, 100, 150, 0.2); /* Triangle rose transparent */
-  z-index: 0;
+  border-bottom: 100px solid rgba(255, 100, 150, 0.2);
 }
 
-/* --- HEADER & TITRE --- */
+/* --- ELEMENTS UI --- */
 .mobile-header {
-  margin-bottom: 40px;
-  z-index: 10;
+  margin-bottom: 20px;
   text-align: center;
+  flex-shrink: 0;
 }
 
 .mobile-header h1 {
-  /* Police style cartoon */
   font-family: 'Titan One', 'Montserrat', sans-serif; 
   font-size: 2.2rem;
   margin: 0;
   text-transform: uppercase;
   color: white;
-  /* Contour noir épais (Hard Stroke) */
-  text-shadow: 
-    -2px -2px 0 #000,  
-     2px -2px 0 #000,
-    -2px  2px 0 #000,
-     2px  2px 0 #000,
-     4px 4px 0 rgba(0,0,0,0.5);
+  text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 4px 4px 0 rgba(0,0,0,0.5);
   line-height: 1.1;
-}
-
-.mobile-content {
-  width: 100%;
-  max-width: 400px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
 }
 
 .step-box {
@@ -111,34 +94,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* La hauteur est automatique, poussée par le contenu */
 }
 
-/* --- FORMULAIRES ET INPUTS (Style Figure 28) --- */
-
+/* Tailles originales conservées */
 .input-label {
-  font-family: 'Titan One', 'Montserrat', sans-serif; /* Même police que le titre si possible */
+  font-family: 'Titan One', sans-serif;
   font-size: 1.1rem;
   margin-bottom: 15px;
   text-align: center;
   text-transform: uppercase;
-  text-shadow: 2px 2px 0 rgba(0,0,0,1); /* Ombre dure sur le texte */
+  text-shadow: 2px 2px 0 rgba(0,0,0,1);
 }
 
 .game-input.pill-shape {
   width: 100%;
-  height: 60px; /* Input assez haut */
+  height: 60px;
   padding: 0 20px;
-  font-size: 2rem;
+  font-size: 1.8rem;
   font-weight: 900;
   text-align: center;
-  
-  /* Forme Pilule */
   border-radius: 50px; 
   border: none;
-  
-  /* Ombre portée noire dure vers le bas */
-  box-shadow: 0 10px 0 #000; 
-  
+  box-shadow: 0 8px 0 #000; 
   margin-bottom: 20px;
   font-family: 'Montserrat', sans-serif;
   text-transform: uppercase;
@@ -146,14 +124,8 @@
   outline: none;
 }
 
-.game-input:focus {
-  transform: translateY(2px);
-  box-shadow: 0 8px 0 #000;
-}
-
 .action-btn {
-  /* Bouton OK discret ou intégré visuellement */
-  background-color: var(--sopra-violet-dark);
+  background-color: var(--sopra-violet-dark, #4A148C);
   color: white;
   padding: 10px 30px;
   font-weight: 900;
@@ -162,6 +134,22 @@
   box-shadow: 0 5px 0 #000;
   cursor: pointer;
   margin-bottom: 10px;
+}
+
+.join-btn {
+  background: #2ecc71;
+  width: 100%;
+  font-size: 1.5rem;
+  padding: 15px;
+  border-radius: 50px;
+  box-shadow: 0 8px 0 #000;
+}
+
+.join-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 .divider-text {
@@ -174,81 +162,33 @@
 }
 
 .divider-text::after {
-  content: '';
-  display: block;
-  width: 100%;
-  height: 2px;
-  background: white;
-  margin-top: 2px;
-  box-shadow: 0 2px 0 #000;
+  content: ''; display: block; width: 100%; height: 2px;
+  background: white; margin-top: 2px; box-shadow: 0 2px 0 #000;
 }
 
-/* --- LIEN SCANNER (Style Texte Souligné) --- */
 .scan-link {
-  font-family: 'Titan One', 'Montserrat', sans-serif;
-  font-size: 1.3rem;
-  color: white;
-  text-transform: uppercase;
-  cursor: pointer;
-  
-  /* Soulignement épais blanc */
-  border-bottom: 4px solid white;
-  padding-bottom: 2px;
-  
-  text-shadow: 
-    -1.5px -1.5px 0 #000,  
-     1.5px -1.5px 0 #000,
-    -1.5px  1.5px 0 #000,
-     1.5px  1.5px 0 #000; /* Contour noir sur le texte */
-  box-shadow: 0 4px 0 #000; /* Ombre sous la ligne blanche */
-  margin-top: 10px;
+  font-family: 'Titan One', sans-serif;
+  font-size: 1.3rem; color: white; text-transform: uppercase; cursor: pointer;
+  border-bottom: 4px solid white; padding-bottom: 2px;
+  text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+  box-shadow: 0 4px 0 #000; margin-top: 10px;
 }
 
-.scan-link:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #000;
-}
-
-/* --- Styles Etape 2 (Avatar) --- */
+/* Avatar grid style */
 .room-info {
-  background: white;
-  color: black;
-  padding: 10px 20px;
-  border-radius: 50px;
-  font-weight: 900;
-  box-shadow: 0 5px 0 #000;
-  margin-bottom: 20px;
+  background: white; color: black; padding: 10px 20px;
+  border-radius: 50px; font-weight: 900;
+  box-shadow: 0 5px 0 #000; margin-bottom: 20px;
 }
+.avatar-grid { display: flex; gap: 15px; margin-bottom: 30px; }
+.avatar-choice { background: rgba(255,255,255,0.2); padding: 8px; border-radius: 10px; cursor: pointer; }
+.avatar-choice.selected { background: white; box-shadow: 0 0 15px white; }
+.pawn-shape { width: 40px; height: 60px; border-radius: 50% 50% 5px 5px; }
 
-.avatar-grid {
-  display: flex;
-  gap: 15px;
-  margin-bottom: 30px;
-}
-
-.avatar-choice {
-  background: rgba(255,255,255,0.2);
-  padding: 8px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.avatar-choice.selected {
-  background: white;
-  box-shadow: 0 0 15px white;
-}
-
-.pawn-shape {
-  width: 40px;
-  height: 60px;
-  border-radius: 50% 50% 5px 5px;
-}
-
-.join-btn {
-  background: #2ecc71;
-  width: 100%;
-  font-size: 1.5rem;
-  padding: 15px;
-  border-radius: 50px;
-  box-shadow: 0 8px 0 #000;
+/* Responsive tweaks */
+@media (max-width: 600px) {
+  /* Le margin: auto fait déjà tout le travail, mais on peut ajuster l'espace */
+  .scroll-wrapper {
+     max-width: 100%;
+  }
 }

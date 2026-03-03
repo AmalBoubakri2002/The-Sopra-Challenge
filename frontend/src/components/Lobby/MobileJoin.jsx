@@ -1,54 +1,49 @@
-// src/components/Lobby/MobileJoin.jsx
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { socket } from '../../socket';
 import PawnSelection from './PawnSelection';
 import "../../styles/Lobby/MobileJoin.css";
 
-
 const MobileJoin = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-
-  // Étape 1 = Code, Étape 2 = Pseudo + Avatar, Étape 3 = Salle d'attente
   const [step, setStep] = useState(1);
- 
+  const [takenColors, setTakenColors] = useState([]);
+  const [takenNicknames, setTakenNicknames] = useState([]); // ✅ Liste des pseudos pris
+
   const [formData, setFormData] = useState({
     gameCode: '',
     nickname: '',
     avatarColor: ''
   });
 
-
   useEffect(() => {
-    // Si code dans l'URL (via QR)
     const codeFromUrl = searchParams.get('code');
     if (codeFromUrl) {
       setFormData(prev => ({ ...prev, gameCode: codeFromUrl }));
       setStep(2);
+      socket.emit('check_room_availability', codeFromUrl);
     }
 
+    // --- ÉCOUTEURS ---
+    socket.on('join_success', () => setStep(3));
+    
+    socket.on('error_message', (msg) => alert("Erreur : " + msg));
 
-    // --- ÉCOUTEURS SOCKET ---
+    // Réception des infos (Couleurs + Pseudos)
+    const updateInfo = (data) => {
+        if (data.takenColors) setTakenColors(data.takenColors);
+        if (data.takenNicknames) setTakenNicknames(data.takenNicknames);
+    };
 
+    socket.on('room_info_update', updateInfo);
+    socket.on('room_taken_update', updateInfo);
+    
+    // Fallback compatibilité
+    socket.on('room_taken_colors_update', (colors) => setTakenColors(colors));
 
-    // 1. Succès de la connexion : On passe en SALLE D'ATTENTE (Step 3)
-    socket.on('join_success', (data) => {
-        console.log("Rejoint avec succès !");
-        setStep(3); // ✅ On change l'écran pour dire "Attends le chef"
-    });
-
-
-    socket.on('error_message', (msg) => {
-        alert("Oups : " + msg);
-    });
-
-
-    // 2. Le jeu commence : On va vers l'écran de QUESTION (Manette)
-// Dans MobileJoin.jsx
     socket.on('game_started', (data) => {
-      // ⚠️ ATTENTION : On redirige vers /mobile/game/CODE
       navigate(`/mobile/game/${data.gameCode}`, {
         state: {
           gameCode: data.gameCode,
@@ -57,26 +52,34 @@ const MobileJoin = () => {
         }
       });
     });
+
     return () => {
       socket.off('join_success');
       socket.off('error_message');
       socket.off('game_started');
+      socket.off('room_info_update');
+      socket.off('room_taken_update');
+      socket.off('room_taken_colors_update');
     };
   }, [searchParams, navigate, formData.nickname, formData.avatarColor]);
-
 
   const handleEnterCode = () => {
     if (formData.gameCode.length >= 4) {
       setStep(2);
+      socket.emit('check_room_availability', formData.gameCode);
     } else {
       alert("Le code doit faire au moins 4 caractères");
     }
   };
 
-
   const handleJoinGame = () => {
+    // Double sécurité côté client
+    if (isNicknameTaken) {
+        alert("Ce pseudo est déjà pris !");
+        return;
+    }
+    
     if (formData.nickname && formData.avatarColor) {
-      // Envoi au serveur
       socket.emit('join_room', {
         gameCode: formData.gameCode,
         nickname: formData.nickname,
@@ -85,22 +88,23 @@ const MobileJoin = () => {
     }
   };
 
+  // ✅ Calcul dynamique : Le pseudo est-il pris ?
+  const isNicknameTaken = takenNicknames.some(
+    name => name.toLowerCase() === formData.nickname.trim().toLowerCase()
+  );
 
   return (
     <div className="mobile-container">
-      {/* Décorations */}
       <div className="decor sunburst-top-right"></div>
       <div className="decor spikes-bottom-left"></div>
       <div className="decor triangle-top-left"></div>
       <div className="decor center-triangle"></div>
 
-
       <header className="mobile-header">
         <h1>THE SOPRA CHALLENGE</h1>
       </header>
 
-
-      {/* --- ÉTAPE 1 : SAISIE DU CODE --- */}
+      {/* ÉTAPE 1 */}
       {step === 1 && (
         <div className="step-box fade-in">
           <label className="input-label">ENTRER LE CODE DE LA PARTIE</label>
@@ -115,16 +119,16 @@ const MobileJoin = () => {
         </div>
       )}
 
-
-      {/* --- ÉTAPE 2 : CHOIX PSEUDO & PION --- */}
+      {/* ÉTAPE 2 */}
       {step === 2 && (
         <div className="step-box fade-in" style={{ width: '100%', height: '100%' }}>
+          
           <PawnSelection
             playerName={formData.nickname || "JOUEUR"}
             selectedColor={formData.avatarColor}
             onSelect={(color) => setFormData({...formData, avatarColor: color})}
+            takenColors={takenColors}
           />
-
 
           <div style={{ marginTop: '20px', width: '100%', maxWidth: '300px', zIndex: 20 }}>
              <input
@@ -134,58 +138,59 @@ const MobileJoin = () => {
                 maxLength={12}
                 value={formData.nickname}
                 onChange={(e) => setFormData({...formData, nickname: e.target.value})}
-                style={{ textAlign: 'center', border: '2px solid #000' }}
+                style={{ 
+                    textAlign: 'center', 
+                    // ✅ Bordure ROUGE si le nom est pris, NOIR sinon
+                    border: isNicknameTaken ? '4px solid red' : '2px solid #000',
+                    color: isNicknameTaken ? 'red' : 'black',
+                    backgroundColor: isNicknameTaken ? '#ffe6e6' : 'white'
+                }}
               />
+              {/* Message d'erreur explicite */}
+              {isNicknameTaken && (
+                  <div style={{ 
+                      color: 'white', fontWeight: 'bold', 
+                      backgroundColor: 'red', padding: '5px 10px', 
+                      borderRadius: '5px', marginBottom: '10px',
+                      textAlign: 'center', fontSize: '0.9rem',
+                      boxShadow: '0 2px 5px rgba(0,0,0,0.3)'
+                  }}>
+                      CE NOM EST DÉJÀ PRIS !
+                  </div>
+              )}
           </div>
-
 
           <button
             className="action-btn join-btn"
             onClick={handleJoinGame}
-            disabled={!formData.nickname || !formData.avatarColor}
-            style={{ position: 'relative', zIndex: 20, marginTop: '15px' }}
+            // ✅ Désactive le bouton si nom pris
+            disabled={!formData.nickname || !formData.avatarColor || isNicknameTaken}
+            style={{ 
+                position: 'relative', 
+                zIndex: 20, 
+                marginTop: '15px',
+                // Grise le bouton visuellement
+                opacity: (!formData.nickname || !formData.avatarColor || isNicknameTaken) ? 0.5 : 1,
+                cursor: isNicknameTaken ? 'not-allowed' : 'pointer'
+            }}
           >
             C'EST PARTI !
           </button>
         </div>
       )}
 
-
-      {/* --- ✅ ÉTAPE 3 : SALLE D'ATTENTE (NOUVEAU) --- */}
+      {/* ÉTAPE 3 */}
       {step === 3 && (
         <div className="step-box fade-in" style={{ textAlign: "center", color: "white" }}>
-            <h2 style={{ fontSize: "2rem", textTransform: "uppercase", marginBottom: "10px" }}>
-                Bienvenue {formData.nickname} !
-            </h2>
-            <p style={{ fontSize: "1.2rem", marginBottom: "30px" }}>
-                Tu es bien connecté à la salle <strong>{formData.gameCode}</strong>.
-            </p>
-           
-            <div className="loading-spinner" style={{
-                width: "50px", height: "50px",
-                border: "5px solid rgba(255,255,255,0.3)",
-                borderTop: "5px solid white",
-                borderRadius: "50%",
-                margin: "0 auto 20px auto",
-                animation: "spin 1s linear infinite"
-            }}></div>
-
-
+            <h2 style={{ fontSize: "2rem", textTransform: "uppercase" }}>Bienvenue {formData.nickname} !</h2>
+            <p style={{ fontSize: "1.2rem", marginBottom: "30px" }}>Tu es connecté à la salle <strong>{formData.gameCode}</strong>.</p>
+            <div className="loading-spinner"></div>
             <p>L'animateur va lancer la partie...</p>
-            <p style={{ fontSize: "0.9rem", opacity: 0.8, marginTop: "10px" }}>Regarde le grand écran !</p>
-
-
-            <style>{`
-                @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-            `}</style>
+            <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
         </div>
       )}
-
-
     </div>
   );
 };
 
-
 export default MobileJoin;
-
