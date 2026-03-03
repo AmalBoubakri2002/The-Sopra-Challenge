@@ -11,9 +11,11 @@ router.get('/cartes/:id', (req, res) => {
   const sql = `
     SELECT
       c.id,
+      t.id AS theme_id,
       c.titre AS carte_titre,
       t.nom AS theme_nom,
-      t.couleur AS theme_couleur
+      t.couleur AS theme_couleur,
+      t.logo AS theme_logo
     FROM Cartes c 
     JOIN Theme t ON c.id_theme = t.id
     WHERE c.id = ?

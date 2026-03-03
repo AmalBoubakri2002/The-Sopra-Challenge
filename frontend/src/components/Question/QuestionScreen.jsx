@@ -46,8 +46,17 @@ export default function QuestionScreen({ question, onBack, onTimeUp }) {
 
   return (
     <div className="qs-screen">
-      <div className="qs-bg" />
-
+      <div
+        className="qs-bg"
+        style={{
+          backgroundImage: question?.theme_background
+            ? `url(${question.theme_background})`
+            : "none",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundColor: question?.theme_couleur || "#000",
+        }}
+      />
       {/* Timer */}
       <div className="qs-timer">{formatTime(timeLeft)}</div>
 

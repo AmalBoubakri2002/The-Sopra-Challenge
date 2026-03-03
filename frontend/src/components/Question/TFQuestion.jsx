@@ -27,7 +27,18 @@ export default function TFQuestion({ question, onBack, onTimeUp }) {
 
   return (
     <div className="qs-screen">
-      <div className="qs-bg" />
+           <div
+        className="qs-bg"
+        style={{
+          backgroundImage: question?.theme_background
+            ? `url(${question.theme_background})`
+            : "none",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundColor: question?.theme_couleur || "#000",
+        }}
+      />
+
       <div className="qs-timer">{formatTime(timeLeft)}</div>
 
       <div className="qs-content">
