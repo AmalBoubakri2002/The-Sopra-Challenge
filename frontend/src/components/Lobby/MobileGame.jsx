@@ -20,7 +20,7 @@ useEffect(() => {
       alert(data?.message || "Impossible d'ouvrir la question.");
       return;
     }
-    setForcedCarteId(data.carteId);
+    setForcedCarteId(data.caseNum);
     setForcedTheme(data.theme);
     setViewMode('question');
   });

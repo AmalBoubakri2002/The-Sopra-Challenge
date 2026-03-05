@@ -26,27 +26,32 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null }) {
   const [carteId, setCarteId] = useState(null);
   const [theme, setTheme] = useState(null);
 
-  useEffect(() => {
-    fetch(`${API_URL}/cartes/random`)
-      .then(res => res.json())
-      .then(data => {
-        console.log("🔍 Données reçues:", data);
-        setCarteId(data.id);
-        setTheme({
-          name: data.theme_nom,
-          subtitle: data.carte_titre,
-          color: data.theme_couleur || "#000",
-          logo: data.theme_logo || null,
-          background: THEME_BACKGROUNDS[data.theme_id] || null, // ✅
-        });
-      })
-      .catch(err => console.error("❌ Erreur:", err));
-  }, []);
+useEffect(() => {
+  if (!forcedCarteId) return;
+console.log(forcedCarteId)
+  fetch(`${API_URL}/cartes/case/${forcedCarteId}`)
+    .then(res => res.json())
+    .then(data => {
+      console.log("Carte de la case:", data);
+
+      setCarteId(data.id);
+
+      setTheme({
+        id: data.theme_id,
+        name: data.theme_nom,
+        subtitle: data.carte_titre,
+        color: data.theme_couleur || "#000",
+        logo: data.theme_logo || null,
+        background: THEME_BACKGROUNDS[data.theme_id] || null,
+      });
+    })
+    .catch(err => console.error("Erreur:", err));
+}, [forcedCarteId]);
 
   if (!theme || !carteId) {
     return <div>Chargement...</div>;
   }
-
+console.log(theme)
   const goChoice = () => {
     setScreen("choice");
     setQuestion(null);
@@ -80,7 +85,7 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null }) {
 
   return (
     <>
-      {screen === "choice" && (
+      {screen === "choice" && theme.id !== 6 && (
         <QuestionChoice theme={theme} onSelectLevel={startQuestion} />
       )}
       {screen === "question" && question && (
