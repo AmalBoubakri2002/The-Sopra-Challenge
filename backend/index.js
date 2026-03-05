@@ -63,7 +63,7 @@ io.on('connection', (socket) => {
     });
   });
 
-  // ✅ VÉRIFICATION DISPONIBILITÉ (COULEURS + PSEUDOS)
+  // VÉRIFICATION DISPONIBILITÉ (COULEURS + PSEUDOS)
   socket.on('check_room_availability', (gameCode) => {
     const room = rooms[gameCode];
     if (room) {
@@ -79,11 +79,16 @@ io.on('connection', (socket) => {
     
     if (!room) return socket.emit('error_message', "Salle inexistante");
 
+    // ✅ NOUVEAU : On bloque l'accès si la salle est déjà pleine !
+    if (room.players.length >= room.maxPlayers) {
+      return socket.emit('error_message', "La partie est déjà pleine ! Vous ne pouvez plus rejoindre.");
+    }
+
     // 1. Vérification COULEUR
     const isColorTaken = room.players.some(p => p.rawColor === avatarColor);
     if (isColorTaken) return socket.emit('error_message', "Ce pion est déjà pris !");
 
-    // 2. ✅ VÉRIFICATION PSEUDO (insensible à la casse)
+    // 2. VÉRIFICATION PSEUDO (insensible à la casse)
     const isNameTaken = room.players.some(
       p => p.name.trim().toLowerCase() === nickname.trim().toLowerCase()
     );
@@ -130,7 +135,7 @@ io.on('connection', (socket) => {
         // Mises à jour
         io.to(gameCode).emit('update_player_list', room.players);
         
-        // ✅ BROADCAST : On diffuse les couleurs ET les pseudos pris
+        // BROADCAST : On diffuse les couleurs ET les pseudos pris
         const takenColors = room.players.map(p => p.rawColor);
         const takenNicknames = room.players.map(p => p.name);
         io.to(gameCode).emit('room_taken_update', { takenColors, takenNicknames });
@@ -140,7 +145,6 @@ io.on('connection', (socket) => {
     });
   });
 
-  // ... (Reste du code : start_game, move_player, etc. identique au précédent) ...
   socket.on('start_game', (roomId) => {
     const room = rooms[roomId];
     if (room && room.hostId === socket.id) {
