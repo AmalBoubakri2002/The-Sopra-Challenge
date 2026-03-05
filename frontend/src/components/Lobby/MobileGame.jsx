@@ -13,16 +13,16 @@ const MobileGame = () => {
   const [forcedCarteId, setForcedCarteId] = useState(null);
   const [forcedTheme, setForcedTheme] = useState(null);
 
-  useEffect(() => {
-    socket.on('open_gameflow', (data) => {
-      if (!data?.ok) {
-        alert(data?.message || "Impossible d'ouvrir la question.");
-        return;
-      }
-      setForcedCarteId(data.carteId);
-      setForcedTheme(data.theme);
-      setViewMode('question');
-    });
+useEffect(() => {
+  socket.on('open_gameflow', (data) => {
+    if (!data?.ok) {
+      alert(data?.message || "Impossible d'ouvrir la question.");
+      return;
+    }
+    setForcedCarteId(data.caseNum);
+    setForcedTheme(data.theme);
+    setViewMode('question');
+  });
 
     socket.on('back_to_board', () => {
       setViewMode('board');
