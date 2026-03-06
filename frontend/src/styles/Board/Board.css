@@ -64,3 +64,73 @@
   border: none;
   z-index: 5;
 }
+/* ===== MOBILE ONLY ===== */
+.board-wrap-mobile {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.board-stage-mobile {
+  position: relative;
+  margin: 0;
+  max-width: none;
+  aspect-ratio: 1200 / 700;
+}
+
+.board-img-mobile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ===== MOBILE LANDSCAPE ===== */
+@media screen and (max-width: 1024px) and (orientation: landscape) {
+  .board-stage-mobile {
+    width: min(100vw, calc(100dvh * 1200 / 700));
+    height: min(100dvh, calc(100vw * 700 / 1200));
+  }
+
+  .pawn {
+    width: 4.8%;
+    min-width: 18px;
+    max-width: 38px;
+  }
+
+  .pawn-label {
+    font-size: clamp(6px, 1vw, 9px);
+  }
+}
+
+/* ===== MOBILE PORTRAIT ===== */
+@media screen and (max-width: 1024px) and (orientation: portrait) {
+  .board-stage-mobile {
+    width: 100vw;
+    max-width: 100vw;
+  }
+}
+/* ===== PC / TABLET : le plateau doit toujours être visible en entier ===== */
+@media screen and (min-width: 769px) {
+  /* ne coupe plus le plateau */
+  .board-wrap {
+    overflow: visible;
+  }
+
+  /* on dimensionne le plateau par la HAUTEUR disponible */
+  .board-stage {
+    /* Ajuste 180px si tu as plus/moins de header + padding */
+    --boardH: min(calc(100vh - 100px), calc(1100px * 700 / 1200));
+
+    height: var(--boardH);
+    width: calc(var(--boardH) * 1200 / 700);
+
+    max-width: none; /* sinon ça bloque le calcul */
+  }
+}

@@ -36,23 +36,22 @@ export default function Plateau({ isMobileView = false }) {
   };
 
   const containerStyle = {
-    // Si mobile : on suit le flux normal pour permettre le scroll
-    // Si animateur : on bloque l'écran pour une vue "Dashboard"
-    position: isMobileView ? "relative" : "fixed",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: isMobileView ? "auto" : "100vh",
-    background: isMobileView ? "transparent" : "#F5F5F5",
-    margin: 0,
-    padding: isMobileView ? "0" : "20px",
-    boxSizing: "border-box",
-    overflowY: isMobileView ? "visible" : "auto",
-    zIndex: isMobileView ? 1 : 9999,
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center"
-  };
+  position: isMobileView ? "relative" : "fixed",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: isMobileView ? "100%" : "100vh",
+  background: isMobileView ? "transparent" : "#F5F5F5",
+  margin: 0,
+  padding: isMobileView ? "0" : "20px",
+  boxSizing: "border-box",
+  overflow: isMobileView ? "hidden" : "auto",
+  zIndex: isMobileView ? 1 : 9999,
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: isMobileView ? "center" : "flex-start"
+};
 
   return (
     <div style={containerStyle}>
@@ -64,13 +63,14 @@ export default function Plateau({ isMobileView = false }) {
       )}
       
       {teams.length > 0 ? (
-        <div style={{ 
-          width: "100%", 
-          maxWidth: isMobileView ? "none" : "1100px", 
-          marginTop: isMobileView ? "0" : "20px" 
-        }}>
+       <div style={{ 
+  width: "100%",
+  height: isMobileView ? "100%" : "auto",
+  maxWidth: isMobileView ? "none" : "1100px",
+  marginTop: isMobileView ? "0" : "20px"
+}}>
           
-          <Board teams={teams} showDebug={false} />
+          <Board teams={teams} showDebug={false} isMobileView={isMobileView} />
 
           {/* Contrôles Animateur : Uniquement si pas mobile */}
           {!isMobileView && (

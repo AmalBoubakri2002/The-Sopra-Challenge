@@ -18,7 +18,7 @@ const PLAYER_ASSETS = {
   bleu: pionBleu
 };
 
-export default function Board({ teams, onCellClick, showDebug = false }) {
+export default function Board({ teams, onCellClick, showDebug = false, isMobileView = false }) {
   
   const getPositionOffset = (playerId, cellId) => {
     const playersOnCell = teams.filter(t => t.currentCell === cellId);
@@ -30,53 +30,53 @@ export default function Board({ teams, onCellClick, showDebug = false }) {
   };
 
   return (
-    <div className="board-wrap">
-      <div className="board-stage">
-        <img className="board-img" src={boardSvg} alt="Plateau" />
+  <div className={`board-wrap ${isMobileView ? "board-wrap-mobile" : ""}`}>
+    <div className={`board-stage ${isMobileView ? "board-stage-mobile" : ""}`}>
+      <img className={`board-img ${isMobileView ? "board-img-mobile" : ""}`} src={boardSvg} alt="Plateau" />
 
-        {boardCells.map((cell) => (
-          <button
-            key={cell.id}
-            className={`board-cell ${showDebug ? "board-cell--debug" : ""}`}
+      {boardCells.map((cell) => (
+        <button
+          key={cell.id}
+          className={`board-cell ${showDebug ? "board-cell--debug" : ""}`}
+          style={{
+            left: `${cell.x}%`,
+            top: `${cell.y}%`,
+            width: `${cell.w}%`,
+            height: `${cell.h}%`,
+          }}
+          onClick={() => onCellClick?.(cell.id)}
+        >
+          {showDebug && <span className="debug-id">{cell.id}</span>}
+        </button>
+      ))}
+
+      {teams.map((player) => {
+        const cellPos = boardCells.find(c => c.id === player.currentCell);
+        if (!cellPos) return null;
+
+        const offset = getPositionOffset(player.id, player.currentCell);
+
+        return (
+          <div
+            key={player.id}
+            className="pawn"
             style={{
-              left: `${cell.x}%`,
-              top: `${cell.y}%`,
-              width: `${cell.w}%`,
-              height: `${cell.h}%`,
+              left: `${cellPos.x}%`,
+              top: `${cellPos.y}%`,
+              transform: `translate(${offset.x}px, ${offset.y - 30}px)`,
+              transition: "all 0.5s ease-in-out"
             }}
-            onClick={() => onCellClick?.(cell.id)}
           >
-            {showDebug && <span className="debug-id">{cell.id}</span>}
-          </button>
-        ))}
-
-        {teams.map((player) => {
-          const cellPos = boardCells.find(c => c.id === player.currentCell);
-          if (!cellPos) return null;
-
-          const offset = getPositionOffset(player.id, player.currentCell);
-
-          return (
-            <div
-              key={player.id}
-              className="pawn"
-              style={{
-                left: `${cellPos.x}%`,
-                top: `${cellPos.y}%`,
-                transform: `translate(${offset.x}px, ${offset.y - 30}px)`,
-                transition: "all 0.5s ease-in-out" 
-              }}
-            >
-              <img 
-                src={PLAYER_ASSETS[player.color_type] || pionVert} 
-                className="pawn-img" 
-                alt={player.name} 
-              />
-              <span className="pawn-label">{player.name}</span>
-            </div>
-          );
-        })}
-      </div>
+            <img
+              src={PLAYER_ASSETS[player.color_type] || pionVert}
+              className="pawn-img"
+              alt={player.name}
+            />
+            <span className="pawn-label">{player.name}</span>
+          </div>
+        );
+      })}
     </div>
-  );
+  </div>
+);
 }
