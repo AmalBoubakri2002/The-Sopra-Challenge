@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { socket } from "../../socket";
+
 import QuestionChoice from "./QuestionChoice";
 import QuestionRouter from "./QuestionRouter";
 import TimeUp from "./TimeUp";
@@ -26,35 +29,42 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null }) {
   const [carteId, setCarteId] = useState(null);
   const [theme, setTheme] = useState(null);
 
-useEffect(() => {
-  if (!forcedCarteId) return;
-console.log(forcedCarteId)
-  fetch(`${API_URL}/cartes/case/${forcedCarteId}`)
-    .then(res => res.json())
-    .then(data => {
-      console.log("Carte de la case:", data);
+  const { gameCode } = useParams();
 
-      setCarteId(data.id);
+  useEffect(() => {
+    if (!forcedCarteId) return;
 
-      setTheme({
-        id: data.theme_id,
-        name: data.theme_nom,
-        subtitle: data.carte_titre,
-        color: data.theme_couleur || "#000",
-        logo: data.theme_logo || null,
-        background: THEME_BACKGROUNDS[data.theme_id] || null,
-      });
-    })
-    .catch(err => console.error("Erreur:", err));
-}, [forcedCarteId]);
+    fetch(`${API_URL}/cartes/case/${forcedCarteId}`)
+      .then(res => res.json())
+      .then(data => {
+        setCarteId(data.id);
+        setTheme({
+          id: data.theme_id,
+          name: data.theme_nom,
+          subtitle: data.carte_titre,
+          color: data.theme_couleur || "#000",
+          logo: data.theme_logo || null,
+          background: THEME_BACKGROUNDS[data.theme_id] || null,
+        });
+      })
+      .catch(err => console.error("Erreur:", err));
+  }, [forcedCarteId]);
+
+  // ✅ Logique Boost : Si le thème est Boost (id 6), on saute l'écran de choix et on lance direct
+  useEffect(() => {
+    if (theme && theme.id === 6 && screen === "choice") {
+      startQuestion(1); // Le niveau importe peu pour le boost, on force le niveau 1
+    }
+  }, [theme, screen]);
 
   if (!theme || !carteId) {
     return <div>Chargement...</div>;
   }
-console.log(theme)
+
   const goChoice = () => {
     setScreen("choice");
     setQuestion(null);
+    if (gameCode) socket.emit("question_closed", { gameCode });
   };
 
   const startQuestion = async (level) => {
@@ -64,7 +74,7 @@ console.log(theme)
     const types = await typesRes.json();
 
     if (types.length === 0) {
-      alert("Aucune question pour ce niveau");
+      alert("Aucune question pour cette carte");
       return;
     }
 
@@ -75,12 +85,22 @@ console.log(theme)
     );
     const data = await res.json();
 
-    setQuestion({
+    const newQuestion = {
       ...data,
-      theme_background: theme.background, // ✅
-      theme_couleur: theme.color,         // ✅
-    });
+      theme_background: theme.background, 
+      theme_couleur: theme.color,         
+    };
+
+    setQuestion(newQuestion);
     setScreen("question");
+
+    // ✅ Envoi de la question au serveur pour l'animateur
+    if (gameCode) {
+      socket.emit("question_selected", { 
+        gameCode, 
+        question: newQuestion 
+      });
+    }
   };
 
   return (
@@ -92,7 +112,10 @@ console.log(theme)
         <QuestionRouter
           question={question}
           onBack={goChoice}
-          onTimeUp={() => setScreen("timeup")}
+          onTimeUp={() => {
+            setScreen("timeup");
+            if (gameCode) socket.emit("question_closed", { gameCode });
+          }}
         />
       )}
       {screen === "timeup" && <TimeUp onRestart={goChoice} />}

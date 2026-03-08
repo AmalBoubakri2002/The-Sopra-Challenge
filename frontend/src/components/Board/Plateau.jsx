@@ -4,6 +4,9 @@ import { useParams, useLocation } from "react-router-dom";
 import { socket } from "../../socket";
 import Board from "./Board";
 
+// ✅ 1. NOUVEAU : On importe le composant qu'on vient de créer
+import AnimatorQuestionDisplay from "../Question/AnimatorQuestionDisplay"; 
+
 export default function Plateau({ isMobileView = false }) {
   const params = useParams();
   const gameCode = params.gameCode;
@@ -37,8 +40,6 @@ export default function Plateau({ isMobileView = false }) {
 
   // --- STYLE DYNAMIQUE ---
   const containerStyle = {
-    // Si mobile : on suit le flux normal pour permettre le scroll
-    // Si animateur : on bloque l'écran pour une vue "Dashboard"
     position: isMobileView ? "relative" : "fixed",
     top: 0,
     left: 0,
@@ -57,7 +58,6 @@ export default function Plateau({ isMobileView = false }) {
 
   return (
     <div style={containerStyle}>
-      {/* On cache le badge Room sur mobile car il sera dans le footer de MobileGame */}
       {!isMobileView && (
         <div style={{ position: "absolute", top: 15, left: 20, color: "#999", fontSize: "12px" }}>
           Room: <span style={{color: "#4D1D82", fontWeight: "bold"}}>{gameCode}</span>
@@ -72,6 +72,9 @@ export default function Plateau({ isMobileView = false }) {
         }}>
           
           <Board teams={teams} showDebug={false} />
+
+          {/* ✅ 2. NOUVEAU : On affiche le panneau de question UNIQUEMENT pour l'animateur */}
+          {!isMobileView && <AnimatorQuestionDisplay gameCode={gameCode} />}
 
           {/* Contrôles Animateur : Uniquement si pas mobile */}
           {!isMobileView && (
