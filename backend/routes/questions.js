@@ -39,7 +39,7 @@ router.get('/random', (req, res) => {
       q.type,
       q.niveau,
       q.reponse,
-
+      q.options,  
       c.titre AS carte_titre,
 
       t.nom AS theme_nom,

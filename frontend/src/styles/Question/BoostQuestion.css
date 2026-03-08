@@ -1,0 +1,161 @@
+/* Reset général */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* écran boost */
+.boost-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* background */
+.boost-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Logo en haut à droite */
+.boost-logo {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+.boost-logo img {
+  width: 120px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* zone centrale */
+.boost-content {
+  position: relative;
+  z-index: 2;
+  width: min(900px, 92%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+/* ── BADGE "CARTE BOOST" style titre encadré comme la photo ── */
+.boost-badge-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+/* On supprime les lignes décoratives latérales */
+.boost-badge-line {
+  display: none;
+}
+
+/* badge principal : cadre blanc + ombre noire décalée */
+.boost-badge {
+  background: #ffffff;
+  border: 4px solid #1e1e1e;
+  border-radius: 6px;
+  padding: 14px 48px;
+  box-shadow: 8px 8px 0 #1e1e1e;
+
+  /* reset gradient */
+  background-image: none;
+}
+
+.boost-badge-text {
+  color: #1e1e1e;
+  font-weight: 900;
+  font-size: 1.5rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* ── CARTE QUESTION style encadré identique ── */
+.boost-question-card {
+  background: #ffffff;
+  border: 4px solid #1e1e1e;
+  border-radius: 6px;
+  box-shadow: 8px 8px 0 #1e1e1e;
+  width: 100%;
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.boost-question-card--revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* texte question : gras, centré, grand */
+.boost-question-text {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #1e1e1e;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* note animateur */
+.boost-animator-note {
+  font-size: 0.9rem;
+  color: #9a9a9a;
+  font-style: italic;
+  text-align: center;
+}
+
+/* responsive */
+@media (max-width: 850px) {
+  .boost-badge-text {
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    padding: 10px 28px;
+  }
+
+  .boost-question-text {
+    font-size: 1.1rem;
+  }
+
+  .boost-question-card {
+    padding: 24px 20px;
+  }
+}

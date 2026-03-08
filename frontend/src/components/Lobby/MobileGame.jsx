@@ -10,6 +10,7 @@ const MobileGame = () => {
   const [viewMode, setViewMode] = useState('board');
   const [forcedCarteId, setForcedCarteId] = useState(null);
   const [forcedTheme, setForcedTheme] = useState(null);
+  const [joueurId, setJoueurId] = useState(null); // ← ajout
 
   const getLandscape = () =>
     window.matchMedia('(orientation: landscape)').matches;
@@ -46,9 +47,9 @@ const MobileGame = () => {
         alert(data?.message || "Impossible d'ouvrir la question.");
         return;
       }
-
       setForcedCarteId(data.caseNum);
       setForcedTheme(data.theme);
+      setJoueurId(data.joueurId); // ← ajout
       setViewMode('question');
     });
 
@@ -63,6 +64,16 @@ const MobileGame = () => {
       socket.off('back_to_board');
     };
   }, []);
+
+    // ← fonction qui reçoit les cases et émet move_player
+  const handleAnswered = (steps) => {
+    if (steps > 0) {
+      socket.emit("move_player", { gameCode, joueurId, steps });
+    }
+    setViewMode('board');
+    setForcedCarteId(null);
+    setForcedTheme(null);
+  };
 
   if (viewMode === 'question') {
     return (
@@ -158,6 +169,15 @@ const MobileGame = () => {
           >
             <Plateau isMobileView={true} />
           </div>
+        </div>
+      )}
+            {viewMode === 'question' && (
+        <div style={{ flex: 1, width: '100%', height: '100%' }}>
+          <GameFlow 
+            forcedCarteId={forcedCarteId} 
+            forcedTheme={forcedTheme}
+            onAnswered={handleAnswered} // ← ajout
+          />
         </div>
       )}
     </div>

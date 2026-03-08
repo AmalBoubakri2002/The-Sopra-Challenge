@@ -20,41 +20,62 @@ const THEME_BACKGROUNDS = {
   6: boostBg,
 };
 
-export default function GameFlow({ forcedCarteId = null, forcedTheme = null }) {
-  const [screen, setScreen] = useState("choice");
+export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onAnswered }) {
+  const [screen, setScreen] = useState(null);
   const [question, setQuestion] = useState(null);
   const [carteId, setCarteId] = useState(null);
   const [theme, setTheme] = useState(null);
 
-useEffect(() => {
-  if (!forcedCarteId) return;
-console.log(forcedCarteId)
-  fetch(`${API_URL}/cartes/case/${forcedCarteId}`)
-    .then(res => res.json())
-    .then(data => {
-      console.log("Carte de la case:", data);
+  useEffect(() => {
+    if (!forcedCarteId) return;
 
-      setCarteId(data.id);
+    fetch(`${API_URL}/cartes/case/${forcedCarteId}`)
+      .then(res => res.json())
+      .then(data => {
+        console.log("Carte de la case:", data);
+        setCarteId(data.id);
 
-      setTheme({
-        id: data.theme_id,
-        name: data.theme_nom,
-        subtitle: data.carte_titre,
-        color: data.theme_couleur || "#000",
-        logo: data.theme_logo || null,
-        background: THEME_BACKGROUNDS[data.theme_id] || null,
-      });
-    })
-    .catch(err => console.error("Erreur:", err));
-}, [forcedCarteId]);
+        const builtTheme = {
+          id: data.theme_id,
+          name: data.theme_nom,
+          subtitle: data.carte_titre,
+          color: data.theme_couleur || "#000",
+          logo: data.theme_logo || null,
+          background: THEME_BACKGROUNDS[data.theme_id] || null,
+        };
+        setTheme(builtTheme);
 
-  if (!theme || !carteId) {
+        if (data.theme_id === 6) {
+          fetch(`${API_URL}/questions/random?carteId=${data.id}&niveau=1&type=Boost`)
+            .then(r => r.json())
+            .then(q => {
+              setQuestion({
+                ...q,
+                theme_background: THEME_BACKGROUNDS[data.theme_id] || null,
+                theme_couleur: data.theme_couleur || "#000",
+                theme_logo: data.theme_logo || null,
+              });
+              setScreen("question");
+            })
+            .catch(err => console.error("❌ Erreur question BOOST:", err));
+        } else {
+          setScreen("choice");
+        }
+      })
+      .catch(err => console.error("Erreur:", err));
+  }, [forcedCarteId]);
+
+  if (!theme || !carteId || screen === null) {
     return <div>Chargement...</div>;
   }
-console.log(theme)
-  const goChoice = () => {
-    setScreen("choice");
-    setQuestion(null);
+
+  const goChoice = (steps = 0) => {
+    if (onAnswered) {
+      onAnswered(steps);
+    } else {
+      setScreen("choice");
+      setQuestion(null);
+    }
   };
 
   const startQuestion = async (level) => {
@@ -77,25 +98,26 @@ console.log(theme)
 
     setQuestion({
       ...data,
-      theme_background: theme.background, // ✅
-      theme_couleur: theme.color,         // ✅
+      theme_background: theme.background,
+      theme_couleur: theme.color,
+      theme_logo: theme.logo,
     });
     setScreen("question");
   };
 
   return (
     <>
-      {screen === "choice" && theme.id !== 6 && (
+      {screen === "choice" && (
         <QuestionChoice theme={theme} onSelectLevel={startQuestion} />
       )}
       {screen === "question" && question && (
         <QuestionRouter
           question={question}
           onBack={goChoice}
-          onTimeUp={() => setScreen("timeup")}
+          onTimeUp={() => goChoice(0)}
         />
       )}
-      {screen === "timeup" && <TimeUp onRestart={goChoice} />}
+      {screen === "timeup" && <TimeUp onRestart={() => goChoice(0)} />}
     </>
   );
 }

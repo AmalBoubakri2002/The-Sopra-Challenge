@@ -38,7 +38,11 @@ export default function TFQuestion({ question, onBack, onTimeUp }) {
           backgroundColor: question?.theme_couleur || "#000",
         }}
       />
-
+{question?.theme_logo && (
+  <div className="theme-logo">
+    <img src={question.theme_logo} alt="logo" />
+  </div>
+)}
       <div className="qs-timer">{formatTime(timeLeft)}</div>
 
       <div className="qs-content">
@@ -63,9 +67,7 @@ export default function TFQuestion({ question, onBack, onTimeUp }) {
           </button>
         </div>
 
-        <button className="qs-back" onClick={onBack}>
-          Retour
-        </button>
+        
       </div>
     </div>
   );
