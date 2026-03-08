@@ -1,3 +1,4 @@
+// src/components/Question/GameFlow.jsx
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { socket } from "../../socket";
@@ -84,14 +85,17 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
   }
 
   const goChoice = (steps = 0) => {
+    // Si 'steps' n'est pas un nombre (par exemple l'event d'un clic "Retour"), on le force à 0
+    const stepsToMove = typeof steps === "number" ? steps : 0;
+
     // Prévenir l'animateur que la question est terminée
     if (gameCode) {
       socket.emit("question_closed", { gameCode });
     }
 
-    // Retourner au plateau ou au choix
+    // Retourner au plateau ou au choix en passant le bon nombre de cases
     if (onAnswered) {
-      onAnswered(steps);
+      onAnswered(stepsToMove);
     } else {
       setScreen("choice");
       setQuestion(null);
@@ -143,11 +147,8 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
       {screen === "question" && question && (
         <QuestionRouter
           question={question}
-          onBack={() => goChoice(0)}
-          onTimeUp={() => {
-            setScreen("timeup");
-            if (gameCode) socket.emit("question_closed", { gameCode });
-          }}
+          onBack={goChoice} // ✅ CORRECTION : on passe directement la fonction pour qu'elle reçoive le bon nombre de "steps"
+          onTimeUp={() => goChoice(0)}
         />
       )}
       {screen === "timeup" && <TimeUp onRestart={() => goChoice(0)} />}

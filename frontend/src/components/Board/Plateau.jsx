@@ -4,8 +4,8 @@ import { useParams, useLocation } from "react-router-dom";
 import { socket } from "../../socket";
 import Board from "./Board";
 
-// ✅ 1. NOUVEAU : On importe le composant qu'on vient de créer
-import AnimatorQuestionDisplay from "../Question/AnimatorQuestionDisplay"; 
+// ✅ Import du composant pour afficher la question chez l'animateur
+import AnimatorQuestionDisplay from "../Question/AnimatorQuestionDisplay";
 
 export default function Plateau({ isMobileView = false }) {
   const params = useParams();
@@ -65,7 +65,7 @@ export default function Plateau({ isMobileView = false }) {
       )}
       
       {teams.length > 0 ? (
-        <div style={{ 
+       <div style={{ 
           width: "100%",
           height: isMobileView ? "100%" : "auto",
           maxWidth: isMobileView ? "none" : "1100px",
@@ -74,7 +74,7 @@ export default function Plateau({ isMobileView = false }) {
           
           <Board teams={teams} showDebug={false} isMobileView={isMobileView} />
 
-          {/* ✅ 2. NOUVEAU : On affiche le panneau de question UNIQUEMENT pour l'animateur */}
+          {/* ✅ Affichage de la question UNIQUEMENT pour l'animateur */}
           {!isMobileView && <AnimatorQuestionDisplay gameCode={gameCode} />}
 
           {/* Contrôles Animateur : Uniquement si pas mobile */}
