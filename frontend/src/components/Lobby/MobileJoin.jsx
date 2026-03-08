@@ -93,13 +93,14 @@ const MobileJoin = () => {
     name => name.toLowerCase() === formData.nickname.trim().toLowerCase()
   );
 
-  return (
-    <div className="mobile-container">
-      <div className="decor sunburst-top-right"></div>
-      <div className="decor spikes-bottom-left"></div>
-      <div className="decor triangle-top-left"></div>
-      <div className="decor center-triangle"></div>
+ return (
+  <div className="mobile-container">
+    <div className="decor sunburst-top-right"></div>
+    <div className="decor spikes-bottom-left"></div>
+    <div className="decor triangle-top-left"></div>
+    <div className="decor center-triangle"></div>
 
+    <div className="scroll-wrapper">
       <header className="mobile-header">
         <h1>THE SOPRA CHALLENGE</h1>
       </header>
@@ -121,8 +122,7 @@ const MobileJoin = () => {
 
       {/* ÉTAPE 2 */}
       {step === 2 && (
-        <div className="step-box fade-in" style={{ width: '100%', height: '100%' }}>
-          
+        <div className="step-box fade-in" style={{ width: '100%' }}>
           <PawnSelection
             playerName={formData.nickname || "JOUEUR"}
             selectedColor={formData.avatarColor}
@@ -131,47 +131,48 @@ const MobileJoin = () => {
           />
 
           <div style={{ marginTop: '20px', width: '100%', maxWidth: '300px', zIndex: 20 }}>
-             <input
-                type="text"
-                className="game-input pill-shape"
-                placeholder="TON PSEUDO"
-                maxLength={12}
-                value={formData.nickname}
-                onChange={(e) => setFormData({...formData, nickname: e.target.value})}
-                style={{ 
-                    textAlign: 'center', 
-                    // ✅ Bordure ROUGE si le nom est pris, NOIR sinon
-                    border: isNicknameTaken ? '4px solid red' : '2px solid #000',
-                    color: isNicknameTaken ? 'red' : 'black',
-                    backgroundColor: isNicknameTaken ? '#ffe6e6' : 'white'
-                }}
-              />
-              {/* Message d'erreur explicite */}
-              {isNicknameTaken && (
-                  <div style={{ 
-                      color: 'white', fontWeight: 'bold', 
-                      backgroundColor: 'red', padding: '5px 10px', 
-                      borderRadius: '5px', marginBottom: '10px',
-                      textAlign: 'center', fontSize: '0.9rem',
-                      boxShadow: '0 2px 5px rgba(0,0,0,0.3)'
-                  }}>
-                      CE NOM EST DÉJÀ PRIS !
-                  </div>
-              )}
+            <input
+              type="text"
+              className="game-input pill-shape"
+              placeholder="TON PSEUDO"
+              maxLength={12}
+              value={formData.nickname}
+              onChange={(e) => setFormData({...formData, nickname: e.target.value})}
+              style={{ 
+                textAlign: 'center',
+                border: isNicknameTaken ? '4px solid red' : '2px solid #000',
+                color: isNicknameTaken ? 'red' : 'black',
+                backgroundColor: isNicknameTaken ? '#ffe6e6' : 'white'
+              }}
+            />
+
+            {isNicknameTaken && (
+              <div style={{ 
+                color: 'white',
+                fontWeight: 'bold',
+                backgroundColor: 'red',
+                padding: '5px 10px',
+                borderRadius: '5px',
+                marginBottom: '10px',
+                textAlign: 'center',
+                fontSize: '0.9rem',
+                boxShadow: '0 2px 5px rgba(0,0,0,0.3)'
+              }}>
+                CE NOM EST DÉJÀ PRIS !
+              </div>
+            )}
           </div>
 
           <button
             className="action-btn join-btn"
             onClick={handleJoinGame}
-            // ✅ Désactive le bouton si nom pris
             disabled={!formData.nickname || !formData.avatarColor || isNicknameTaken}
             style={{ 
-                position: 'relative', 
-                zIndex: 20, 
-                marginTop: '15px',
-                // Grise le bouton visuellement
-                opacity: (!formData.nickname || !formData.avatarColor || isNicknameTaken) ? 0.5 : 1,
-                cursor: isNicknameTaken ? 'not-allowed' : 'pointer'
+              position: 'relative',
+              zIndex: 20,
+              marginTop: '15px',
+              opacity: (!formData.nickname || !formData.avatarColor || isNicknameTaken) ? 0.5 : 1,
+              cursor: isNicknameTaken ? 'not-allowed' : 'pointer'
             }}
           >
             C'EST PARTI !
@@ -182,15 +183,20 @@ const MobileJoin = () => {
       {/* ÉTAPE 3 */}
       {step === 3 && (
         <div className="step-box fade-in" style={{ textAlign: "center", color: "white" }}>
-            <h2 style={{ fontSize: "2rem", textTransform: "uppercase" }}>Bienvenue {formData.nickname} !</h2>
-            <p style={{ fontSize: "1.2rem", marginBottom: "30px" }}>Tu es connecté à la salle <strong>{formData.gameCode}</strong>.</p>
-            <div className="loading-spinner"></div>
-            <p>L'animateur va lancer la partie...</p>
-            <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
+          <h2 style={{ fontSize: "2rem", textTransform: "uppercase" }}>
+            Bienvenue {formData.nickname} !
+          </h2>
+          <p style={{ fontSize: "1.2rem", marginBottom: "30px" }}>
+            Tu es connecté à la salle <strong>{formData.gameCode}</strong>.
+          </p>
+          <div className="loading-spinner"></div>
+          <p>L'animateur va lancer la partie...</p>
+          <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
         </div>
       )}
     </div>
-  );
+  </div>
+);
 };
 
 export default MobileJoin;

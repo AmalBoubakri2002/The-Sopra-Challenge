@@ -1,15 +1,45 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { socket } from '../../socket';
-import Plateau from '../Board/Plateau'; 
-import GameFlow from '../Question/GameFlow'; 
+import Plateau from '../Board/Plateau';
+import GameFlow from '../Question/GameFlow';
 
 const MobileGame = () => {
   const { gameCode } = useParams();
+
   const [viewMode, setViewMode] = useState('board');
   const [forcedCarteId, setForcedCarteId] = useState(null);
   const [forcedTheme, setForcedTheme] = useState(null);
   const [joueurId, setJoueurId] = useState(null); // ← ajout
+
+  const getLandscape = () =>
+    window.matchMedia('(orientation: landscape)').matches;
+
+  const [isLandscape, setIsLandscape] = useState(getLandscape());
+
+  useEffect(() => {
+    const media = window.matchMedia('(orientation: landscape)');
+
+    const handleOrientationChange = (e) => {
+      setIsLandscape(e.matches);
+    };
+
+    setIsLandscape(media.matches);
+
+    if (media.addEventListener) {
+      media.addEventListener('change', handleOrientationChange);
+    } else {
+      media.addListener(handleOrientationChange);
+    }
+
+    return () => {
+      if (media.removeEventListener) {
+        media.removeEventListener('change', handleOrientationChange);
+      } else {
+        media.removeListener(handleOrientationChange);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     socket.on('open_gameflow', (data) => {
@@ -35,7 +65,7 @@ const MobileGame = () => {
     };
   }, []);
 
-  // ← fonction qui reçoit les cases et émet move_player
+    // ← fonction qui reçoit les cases et émet move_player
   const handleAnswered = (steps) => {
     if (steps > 0) {
       socket.emit("move_player", { gameCode, joueurId, steps });
@@ -45,56 +75,103 @@ const MobileGame = () => {
     setForcedTheme(null);
   };
 
+  if (viewMode === 'question') {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          inset: 0,
+          width: '100vw',
+          height: '100dvh',
+          background: '#fff',
+          overflow: 'hidden',
+        }}
+      >
+        <GameFlow forcedCarteId={forcedCarteId} forcedTheme={forcedTheme} />
+      </div>
+    );
+  }
+
   return (
-    <div style={{ 
-      width: '100vw', 
-      height: '100vh', 
-      display: 'flex',
-      flexDirection: 'column',
-      background: '#F5F5F5',
-      overflow: 'hidden' 
-    }}>
-      
-      {viewMode === 'board' && (
-        <div style={{ 
-          flex: 1, 
-          overflow: 'auto',
-          WebkitOverflowScrolling: 'touch',
-        }}>
-          <div style={{
-            width: '90%', 
-            minHeight: '100%',
+    <div
+      className="mobile-game-screen"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        width: '100vw',
+        height: '100dvh',
+        background: '#fff',
+        overflow: 'hidden',
+      }}
+    >
+      {!isLandscape ? (
+        <div
+          className="rotate-phone-message"
+          style={{
+            width: '100%',
+            height: '100%',
             display: 'flex',
             flexDirection: 'column',
-            position: 'relative'
-          }}>
-            <div style={{ 
-              padding: '20px 0 10px 20px', 
-              color: "#999", 
-              fontSize: "12px",
-              textAlign: 'left'
-            }}>
-              Room: <span style={{color: "#4D1D82", fontWeight: "bold"}}>{gameCode}</span>
-            </div>
+            justifyContent: 'center',
+            alignItems: 'center',
+            textAlign: 'center',
+            padding: '24px',
+            boxSizing: 'border-box',
+            color: '#4D1D82',
+            fontFamily: 'sans-serif',
+          }}
+        >
+          <div style={{ fontSize: '54px', marginBottom: '16px' }}>📱↻</div>
+          <h2 style={{ margin: 0, fontSize: '22px' }}>Tournez votre téléphone</h2>
+          <p style={{ marginTop: '10px', color: '#666', fontSize: '15px' }}>
+            Le plateau est optimisé pour l’affichage en mode paysage.
+          </p>
+          <div style={{ marginTop: '16px', fontSize: '12px', color: '#999' }}>
+            Room: <strong style={{ color: '#4D1D82' }}>{gameCode}</strong>
+          </div>
+        </div>
+      ) : (
+        <div
+          className="mobile-board-landscape"
+          style={{
+            position: 'relative',
+            width: '100vw',
+            height: '100dvh',
+            overflow: 'hidden',
+            background: '#fff',
+          }}
+        >
+          <div
+            style={{
+              position: 'absolute',
+              top: '8px',
+              left: '10px',
+              zIndex: 20,
+              fontSize: '12px',
+              color: '#999',
+              background: 'rgba(255,255,255,0.92)',
+              padding: '4px 8px',
+              borderRadius: '8px',
+            }}
+          >
+            Room: <strong style={{ color: '#4D1D82' }}>{gameCode}</strong>
+          </div>
 
-            <div style={{ 
-              flex: 1,
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
               display: 'flex',
               justifyContent: 'center',
-              alignItems: 'flex-start',
-              width: '110%'
-            }}>
-              <div style={{ width: '100%', maxWidth: '1000px', padding: '0 50px' }}>
-                <Plateau isMobileView={true} />
-              </div>
-            </div>
-
-            <div style={{ height: '100px' }}></div>
+              alignItems: 'center',
+              overflow: 'hidden',
+            }}
+          >
+            <Plateau isMobileView={true} />
           </div>
         </div>
       )}
-
-      {viewMode === 'question' && (
+            {viewMode === 'question' && (
         <div style={{ flex: 1, width: '100%', height: '100%' }}>
           <GameFlow 
             forcedCarteId={forcedCarteId} 
