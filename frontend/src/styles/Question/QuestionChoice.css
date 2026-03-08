@@ -120,19 +120,20 @@ body, html {
 }
 
 .theme-logo {
-  position: fixed;
-  top: 20px;
-  right: 20px;
+  position: absolute;
+  top: 12px;
+  right: 12px;
   z-index: 9999;
-  border-radius: 8px;
+  
 }
 
 .theme-logo img {
-  width: 120px;
+  width: clamp(60px, 8vw, 100px);
   height: auto;
   object-fit: contain;
   display: block;
 }
+
 
 /* ── TABLETTE ── */
 @media (max-width: 1024px) {
@@ -295,44 +296,55 @@ body, html {
     min-width: 50px; /* Assurer une taille minimale */
   }
 }
+/* ── ORIENTATION: LANDSCAPE (FIX MOBILE) ── */
+@media (orientation: landscape) and (max-width: 900px) {
 
-/* ── ORIENTATION: LANDSCAPE ── */
-@media (orientation: landscape) {
-  /* Ajustements pour le mode paysage sur mobile/tablette */
-  .choice-screen::before {
-    left: 20px;
-    top: 20px;
-    width: 50px;
-    height: 50px;
+  .choice-screen {
+    align-items: center;
+    justify-content: center;
   }
 
   .choice-container {
-    padding: 60px 20px 20px 80px; /* Plus de padding à gauche pour éviter le cercle */
+    padding: 40px 20px 20px 20px;
+    min-height: auto;
   }
 
   .theme-title {
-    font-size: 1.5rem;
-    padding: 12px 30px;
-    max-width: none;
+    font-size: 1.4rem;
+    padding: 10px 20px;
+    box-shadow: 6px 5px 0 #1e1e1e;
   }
 
   .theme-subtitle {
-    font-size: 2rem;
-    margin: 20px 0 25px;
+    font-size: 1.6rem;
+    margin: 15px 0 20px;
   }
 
   .levels-grid {
-    gap: 15px;
-    flex-wrap: wrap; /* Permettre le wrapping si nécessaire */
+    display: flex;
+    flex-wrap: wrap; /* permet de passer à la ligne */
+    justify-content: center;
+    gap: 12px;
   }
 
   .level-card {
-    width: 100px;
-    height: 120px;
-    font-size: 2rem;
+    width: 70px;
+    height: 90px;
+    font-size: 1.5rem;
+    border-width: 4px;
+    box-shadow: 5px 5px 0 #1e1e1e;
   }
 
   .theme-logo img {
-    width: 100px;
+    width: 70px;
   }
+
+  .choice-screen::before {
+    left: 10px;
+    top: 10px;
+    width: 40px;
+    height: 40px;
+    border-width: 3px;
+  }
+
 }

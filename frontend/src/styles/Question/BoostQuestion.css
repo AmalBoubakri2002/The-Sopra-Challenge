@@ -206,3 +206,45 @@ body, html {
     padding: 26px 28px;
   }
 }
+/* ── LANDSCAPE MOBILE FIX ── */
+@media (orientation: landscape) and (max-width: 900px) {
+
+  .boost-screen {
+    align-items: flex-start;
+  }
+
+  .boost-content {
+    width: 90%;
+    padding: 40px 0 20px 0;
+    gap: 18px;
+  }
+
+  .boost-badge {
+    padding: 8px 18px;
+    box-shadow: 4px 4px 0 #1e1e1e;
+  }
+
+  .boost-badge-text {
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+  }
+
+  .boost-question-card {
+    padding: 16px 18px;
+    box-shadow: 4px 4px 0 #1e1e1e;
+  }
+
+  .boost-question-text {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .boost-animator-note {
+    font-size: 0.75rem;
+  }
+
+  .boost-logo img {
+    width: 60px;
+  }
+
+}

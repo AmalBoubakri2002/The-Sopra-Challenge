@@ -119,3 +119,34 @@
     width: 100%;
   }
 }
+/* ─── LANDSCAPE MOBILE FIX ─── */
+@media (orientation: landscape) and (max-width: 900px) {
+
+  .result-screen {
+    align-items: flex-start;
+    padding-top: 40px;
+  }
+
+  .result-content {
+    gap: 12px;
+    max-width: 500px;
+  }
+
+  .result-icon {
+    font-size: 3rem;
+  }
+
+  .result-label {
+    font-size: 1.4rem;
+    padding: 10px 20px;
+    border-width: 4px;
+    box-shadow: 4px 4px 0 #1e1e1e;
+  }
+
+  .result-points {
+    font-size: 1.8rem;
+    padding: 8px 20px;
+    box-shadow: 4px 4px 0 #ef7d00;
+  }
+
+}
