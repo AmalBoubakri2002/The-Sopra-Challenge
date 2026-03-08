@@ -8,17 +8,7 @@ export default function QuestionChoice({ theme, onSelectLevel }) {
 
   return (
     <div className="choice-screen">
-      <div
-  className="qs-bg"
-  style={{
-    backgroundImage: theme?.background
-      ? `url(${theme.background})`
-      : "none",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundColor: theme?.color || "#000",
-  }}
-/>
+      <div className="qs-bg" style={{ "--theme-bg": `url(${theme.background})` }} />
 
       <div className="choice-container">
         <h2 className="theme-title">

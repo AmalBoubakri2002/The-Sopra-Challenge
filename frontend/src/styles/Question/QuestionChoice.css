@@ -5,14 +5,12 @@
   box-sizing: border-box;
 }
 
-/* écran complet sans aucun espace */
 body, html {
   margin: 0;
   padding: 0;
   width: 100%;
   height: 100%;
   background: transparent;
-  overflow: hidden;
 }
 
 .choice-screen {
@@ -27,13 +25,14 @@ body, html {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* cercle blanc à gauche */
 .choice-screen::before {
   content: "";
-  position: absolute;
+  position: fixed;
   left: 40px;
   top: 110px;
   width: 85px;
@@ -44,24 +43,28 @@ body, html {
   z-index: 1;
 }
 
-/* ✅ background-image: none pour laisser le SVG s'afficher */
 .qs-bg {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
+  background-image: var(--theme-bg);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
   background-color: transparent;
-  background-image: none;
   pointer-events: none;
   z-index: 0;
 }
+
 .choice-container {
   position: relative;
   z-index: 2;
   text-align: center;
-  padding: 60px 30px;
+  padding: 60px 30px 40px 30px;
   width: 100%;
+  min-height: min-content;
 }
 
 .theme-title {
@@ -131,6 +134,7 @@ body, html {
   display: block;
 }
 
+/* ── TABLETTE ── */
 @media (max-width: 1024px) {
   .choice-screen::before {
     left: 20px;
@@ -141,7 +145,7 @@ body, html {
   }
 
   .choice-container {
-    padding: 40px 20px;
+    padding: 40px 20px 30px 20px;
   }
 
   .theme-title {
@@ -169,69 +173,166 @@ body, html {
   }
 }
 
+/* ── MOBILE ── */
 @media (max-width: 768px) {
+
+  .choice-screen {
+    align-items: flex-start;
+    justify-content: center;
+  }
+
   .choice-screen::before {
-    left: 15px;
-    top: 40px;
-    width: 50px;
-    height: 50px;
+    left: 12px;
+    top: 16px;
+    width: 44px;
+    height: 44px;
     border-width: 3px;
   }
 
   .choice-container {
-    padding: 30px 15px;
-  }
-
-  .theme-title {
-    padding: 10px 20px;
-    font-size: 1.6rem;
-    border-width: 3px;
-    box-shadow: 8px 6px 0 #1e1e1e;
-  }
-
-  .theme-subtitle {
-    margin: 20px 0 25px;
-    font-size: 2.2rem;
-  }
-
-  .levels-grid {
-    gap: 15px;
-    flex-wrap: wrap;
+    padding: 100px 15px 40px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    min-height: 100vh;
   }
 
-  .level-card {
+  .theme-logo img {
     width: 80px;
-    height: 115px;
-    font-size: 2rem;
-    border-width: 4px;
-    box-shadow: 8px 8px 0 #1e1e1e;
   }
 
-  .level-card:hover {
-    transform: translateY(-5px);
-  }
-}
-
-@media (max-width: 480px) {
   .theme-title {
-    font-size: 1.4rem;
-    padding: 8px 15px;
+    padding: 10px 16px;
+    font-size: 1.3rem;
+    border-width: 3px;
+    box-shadow: 6px 5px 0 #1e1e1e;
+    max-width: 75vw;
+    white-space: normal;
+    word-break: break-word;
+    text-align: center;
+    margin-top: 0;
   }
 
   .theme-subtitle {
+    margin: 18px 0 22px;
     font-size: 1.8rem;
-    margin: 15px 0 20px;
   }
 
   .levels-grid {
     gap: 10px;
+    flex-wrap: nowrap;
+    justify-content: center;
   }
 
   .level-card {
-    width: 70px;
-    height: 100px;
+    width: calc((100vw - 80px) / 5);
+    max-width: 80px;
+    height: 110px;
     font-size: 1.8rem;
+    border-width: 4px;
     box-shadow: 6px 6px 0 #1e1e1e;
+  }
+
+  .level-card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* ── TRÈS PETIT MOBILE ── */
+@media (max-width: 400px) {
+
+  .choice-container {
+    padding: 90px 12px 30px 12px;
+  }
+
+  .theme-title {
+    font-size: 1.1rem;
+    padding: 8px 12px;
+    max-width: 72vw;
+  }
+
+  .theme-subtitle {
+    font-size: 1.5rem;
+    margin: 14px 0 18px;
+  }
+
+  .level-card {
+    width: calc((100vw - 60px) / 5);
+    height: 90px;
+    font-size: 1.5rem;
+    box-shadow: 4px 4px 0 #1e1e1e;
+  }
+}
+
+/* ── ORIENTATION: PORTRAIT ── */
+@media (orientation: portrait) {
+  /* Ajustements pour le mode portrait sur mobile */
+  .choice-container {
+    padding: 100px 20px 40px 20px; /* Augmenter le padding latéral pour éviter les bords */
+  }
+
+  .theme-title {
+    font-size: 1.3rem;
+    padding: 10px 16px;
+  }
+
+  .theme-subtitle {
+    font-size: 1.8rem;
+    margin: 18px 0 22px;
+  }
+
+  .levels-grid {
+    gap: 15px; /* Augmenter l'écart entre les cartes */
+    flex-wrap: wrap; /* Permettre le wrapping si nécessaire */
+    justify-content: center;
+  }
+
+  .level-card {
+    width: calc((100vw - 120px) / 5); /* Réduire la largeur pour laisser plus de marge */
+    height: 110px;
+    font-size: 1.8rem;
+    min-width: 50px; /* Assurer une taille minimale */
+  }
+}
+
+/* ── ORIENTATION: LANDSCAPE ── */
+@media (orientation: landscape) {
+  /* Ajustements pour le mode paysage sur mobile/tablette */
+  .choice-screen::before {
+    left: 20px;
+    top: 20px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .choice-container {
+    padding: 60px 20px 20px 80px; /* Plus de padding à gauche pour éviter le cercle */
+  }
+
+  .theme-title {
+    font-size: 1.5rem;
+    padding: 12px 30px;
+    max-width: none;
+  }
+
+  .theme-subtitle {
+    font-size: 2rem;
+    margin: 20px 0 25px;
+  }
+
+  .levels-grid {
+    gap: 15px;
+    flex-wrap: wrap; /* Permettre le wrapping si nécessaire */
+  }
+
+  .level-card {
+    width: 100px;
+    height: 120px;
+    font-size: 2rem;
+  }
+
+  .theme-logo img {
+    width: 100px;
   }
 }

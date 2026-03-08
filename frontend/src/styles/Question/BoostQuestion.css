@@ -11,8 +11,8 @@ body, html {
   width: 100%;
   height: 100%;
   background: transparent;
-  overflow: hidden;
   font-family: Arial, Helvetica, sans-serif;
+  /* SUPPRIME overflow: hidden sur mobile */
 }
 
 /* écran boost */
@@ -28,34 +28,36 @@ body, html {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  /* Permet le scroll si contenu dépasse */
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* background */
 .boost-bg {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: transparent;
+  background-image: var(--theme-bg);
   background-size: cover;
-  background-position: center;
+  background-position: center center;
   background-repeat: no-repeat;
+  background-color: transparent;
   pointer-events: none;
   z-index: 0;
 }
-
 /* Logo en haut à droite */
 .boost-logo {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  top: 16px;
+  right: 16px;
   z-index: 9999;
 }
 
 .boost-logo img {
-  width: 120px;
+  width: 90px;
   height: auto;
   object-fit: contain;
   display: block;
@@ -65,14 +67,23 @@ body, html {
 .boost-content {
   position: relative;
   z-index: 2;
+
   width: min(900px, 92%);
+
+  /* padding vertical pour ne pas coller aux bords */
+  padding: 80px 0 40px 0;
+
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
+
+  gap: 30px;
+
+  /* s'assure que ça prend la hauteur nécessaire */
+  min-height: min-content;
 }
 
-/* ── BADGE "CARTE BOOST" style titre encadré comme la photo ── */
+/* ── BADGE "CARTE BOOST" ── */
 .boost-badge-wrapper {
   display: flex;
   align-items: center;
@@ -80,20 +91,16 @@ body, html {
   width: 100%;
 }
 
-/* On supprime les lignes décoratives latérales */
 .boost-badge-line {
   display: none;
 }
 
-/* badge principal : cadre blanc + ombre noire décalée */
 .boost-badge {
   background: #ffffff;
   border: 4px solid #1e1e1e;
   border-radius: 6px;
   padding: 14px 48px;
   box-shadow: 8px 8px 0 #1e1e1e;
-
-  /* reset gradient */
   background-image: none;
 }
 
@@ -105,7 +112,7 @@ body, html {
   text-transform: uppercase;
 }
 
-/* ── CARTE QUESTION style encadré identique ── */
+/* ── CARTE QUESTION ── */
 .boost-question-card {
   background: #ffffff;
   border: 4px solid #1e1e1e;
@@ -126,7 +133,6 @@ body, html {
   transform: translateY(0);
 }
 
-/* texte question : gras, centré, grand */
 .boost-question-text {
   font-size: 1.4rem;
   font-weight: 800;
@@ -135,7 +141,6 @@ body, html {
   line-height: 1.4;
 }
 
-/* note animateur */
 .boost-animator-note {
   font-size: 0.9rem;
   color: #9a9a9a;
@@ -143,19 +148,61 @@ body, html {
   text-align: center;
 }
 
-/* responsive */
-@media (max-width: 850px) {
-  .boost-badge-text {
-    font-size: 1.1rem;
-    letter-spacing: 2px;
-    padding: 10px 28px;
+/* ── RESPONSIVE MOBILE ── */
+@media (max-width: 600px) {
+
+  .boost-screen {
+    /* Sur petit écran : scroll vertical activé, alignement en haut */
+    align-items: flex-start;
+    justify-content: center;
   }
 
-  .boost-question-text {
-    font-size: 1.1rem;
+  .boost-content {
+    width: 92%;
+    padding: 70px 0 30px 0;
+    gap: 24px;
+  }
+
+  .boost-badge {
+    padding: 10px 20px;
+    box-shadow: 5px 5px 0 #1e1e1e;
+  }
+
+  .boost-badge-text {
+    font-size: 1rem;
+    letter-spacing: 1.5px;
   }
 
   .boost-question-card {
-    padding: 24px 20px;
+    padding: 20px 18px;
+    box-shadow: 5px 5px 0 #1e1e1e;
+  }
+
+  .boost-question-text {
+    font-size: 1.05rem;
+  }
+
+  .boost-animator-note {
+    font-size: 0.82rem;
+  }
+
+  .boost-logo img {
+    width: 70px;
+  }
+}
+
+/* ── RESPONSIVE TABLETTE ── */
+@media (min-width: 601px) and (max-width: 850px) {
+
+  .boost-badge-text {
+    font-size: 1.2rem;
+  }
+
+  .boost-question-text {
+    font-size: 1.15rem;
+  }
+
+  .boost-question-card {
+    padding: 26px 28px;
   }
 }
