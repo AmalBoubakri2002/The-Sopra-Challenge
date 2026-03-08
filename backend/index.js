@@ -70,7 +70,7 @@ io.on('connection', (socket) => {
     });
   });
 
-  // ✅ NOUVEAU : VERIFIER DISPONIBILITÉS (Permet de griser les pions)
+  // VERIFIER DISPONIBILITÉS (Permet de griser les pions)
   socket.on('check_room_availability', (gameCode) => {
     const room = rooms[gameCode];
     if (room) {
@@ -238,6 +238,18 @@ io.on('connection', (socket) => {
   socket.on('close_question', ({ gameCode, playerId }) => {
     if(playerId) io.to(playerId).emit('back_to_board');
     else io.to(gameCode).emit('back_to_board');
+  });
+
+  // ✅ NOUVEAU : Relais de la question sélectionnée vers l'animateur
+  socket.on('question_selected', (data) => {
+    io.to(data.gameCode).emit('question_selected', data);
+  });
+
+  // ✅ NOUVEAU : Relais de la fermeture de la question vers l'animateur
+  socket.on('question_closed', (data) => {
+    if(data && data.gameCode) {
+      io.to(data.gameCode).emit('question_closed');
+    }
   });
 
   socket.on('get_initial_players', (gameCode) => {
