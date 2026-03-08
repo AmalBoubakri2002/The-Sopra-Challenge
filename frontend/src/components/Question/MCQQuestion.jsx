@@ -1,10 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
+import ResultScreen from "./ResultScreen";
 import "../../styles/Question/QuestionScreen.css";
 
 export default function MCQQuestion({ question, onBack, onTimeUp }) {
   const [timeLeft, setTimeLeft] = useState(30);
   const [selected, setSelected] = useState(null);
+  const [showResult, setShowResult] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
   const intervalRef = useRef(null);
+
+  const options = Array.isArray(question.options) ? question.options : [];
+  const letters = ["A", "B", "C", "D", "E"];
 
   useEffect(() => {
     intervalRef.current = setInterval(() => setTimeLeft((t) => t - 1), 1000);
@@ -14,30 +20,54 @@ export default function MCQQuestion({ question, onBack, onTimeUp }) {
   useEffect(() => {
     if (timeLeft <= 0) {
       clearInterval(intervalRef.current);
-      if (!selected) onTimeUp?.();
+      if (selected === null) {
+        setIsCorrect(false);
+        setShowResult(true);
+      }
     }
-  }, [timeLeft, selected, onTimeUp]);
+  }, [timeLeft, selected]);
 
   const formatTime = (t) => `00:${String(Math.max(0, t)).padStart(2, "0")}`;
 
-  const choose = (k) => {
-    setSelected(k);
+  const choose = (i) => {
+    if (selected !== null) return;
+    setSelected(i);
     clearInterval(intervalRef.current);
+    const correct = options[i] === question.reponse;
+    setIsCorrect(correct);
+    setTimeout(() => setShowResult(true), 600);
   };
+
+  if (showResult) {
+    return (
+      <ResultScreen
+        isCorrect={isCorrect}
+        niveau={question.niveau}
+        onContinue={onBack}
+      />
+    );
+  }
 
   return (
     <div className="qs-screen">
       <div
-  className="qs-bg"
-  style={{
-    backgroundImage: question?.theme_background
-      ? `url(${question.theme_background})`
-      : "none",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundColor: question?.theme_couleur || "#000",
-  }}
-/>
+        className="qs-bg"
+        style={{
+          backgroundImage: question?.theme_background
+            ? `url(${question.theme_background})`
+            : "none",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundColor: question?.theme_couleur || "#000",
+        }}
+      />
+
+      {question?.theme_logo && (
+        <div className="theme-logo">
+          <img src={question.theme_logo} alt="logo" />
+        </div>
+      )}
+
       <div className="qs-timer">{formatTime(timeLeft)}</div>
 
       <div className="qs-content">
@@ -47,21 +77,17 @@ export default function MCQQuestion({ question, onBack, onTimeUp }) {
         </div>
 
         <div className="qs-answers">
-          {["A", "B", "C", "D"].map((k) => (
+          {options.map((opt, i) => (
             <button
-              key={k}
-              className={`qs-answer ${selected === k ? "qs-answer--selected" : ""}`}
-              onClick={() => choose(k)}
+              key={i}
+              className={`qs-answer ${selected === i ? "qs-answer--selected" : ""}`}
+              onClick={() => choose(i)}
             >
-              <span className="qs-letter">{k}.</span>
-              <span className="qs-text"></span>
+              <span className="qs-letter">{letters[i]}.</span>
+              <span className="qs-text">{opt}</span>
             </button>
           ))}
         </div>
-
-        <button className="qs-back" onClick={onBack}>
-          Retour
-        </button>
       </div>
     </div>
   );

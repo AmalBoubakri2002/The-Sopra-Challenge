@@ -1,57 +1,53 @@
-import React, { useEffect, useRef, useState } from "react";
-import "../../styles/Question/QuestionScreen.css";
+import React, { useEffect, useState } from "react";
+import "../../styles/Question/BoostQuestion.css";
 
-export default function BoostQuestion({ question, onBack, onTimeUp }) {
-  const [timeLeft, setTimeLeft] = useState(60);
-  const intervalRef = useRef(null);
+export default function BoostQuestion({ question, onBack }) {
+  const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
-    intervalRef.current = setInterval(() => {
-      setTimeLeft((t) => t - 1);
-    }, 1000);
-
-    return () => clearInterval(intervalRef.current);
+    const revealTimer = setTimeout(() => setRevealed(true), 800);
+    return () => clearTimeout(revealTimer);
   }, []);
 
-  useEffect(() => {
-    if (timeLeft <= 0) {
-      clearInterval(intervalRef.current);
-      onTimeUp?.();
-    }
-  }, [timeLeft, onTimeUp]);
-
-  const formatTime = (t) => `00:${String(Math.max(0, t)).padStart(2, "0")}`;
-
   return (
-    <div className="qs-screen">
+    <div className="boost-screen">
 
       <div
-        className="qs-bg"
-        style={{
-          backgroundImage: question?.theme_background
-            ? `url(${question.theme_background})`
-            : "none",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundColor: question?.theme_couleur || "#000",
-        }}
-      />
+  className="boost-bg"
+  style={{
+    backgroundImage: question?.theme_background
+      ? `url(${question.theme_background})`
+      : "none",
+  }}
+/>
 
-      <div className="qs-timer">{formatTime(timeLeft)}</div>
+      {/* Logo */}
+      {question?.theme_logo && (
+        <div className="boost-logo">
+          <img src={question.theme_logo} alt="logo thème" />
+        </div>
+      )}
 
-      <div className="qs-content">
+      <div className="boost-content">
 
-        <div className="qs-toprow">
-          <div className="qs-level">BOOST</div>
+        {/* Badge CARTE BOOST centré au dessus */}
+        <div className="boost-badge-wrapper">
+          <div className="boost-badge-line" />
+          <div className="boost-badge">
+            <span>⚡</span>
+            <span className="boost-badge-text">CARTE BOOST</span>
+            <span>⚡</span>
+          </div>
+          <div className="boost-badge-line boost-badge-line--right" />
         </div>
 
-        <div className="qs-question" style={{ fontSize: "26px", textAlign: "center" }}>
-          {question.texte}
+        {/* Question */}
+        <div className={`boost-question-card ${revealed ? "boost-question-card--revealed" : ""}`}>
+          <p className="boost-question-text">{question?.texte}</p>
+          <p className="boost-animator-note">🎙 L'animateur évalue et valide la réponse</p>
         </div>
 
-        <button className="qs-back" onClick={onBack}>
-          Retour
-        </button>
+        
 
       </div>
     </div>

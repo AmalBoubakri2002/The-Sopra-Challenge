@@ -1,0 +1,208 @@
+/* Reset général */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  font-family: Arial, Helvetica, sans-serif;
+  /* SUPPRIME overflow: hidden sur mobile */
+}
+
+/* écran boost */
+.boost-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Permet le scroll si contenu dépasse */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* background */
+.boost-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: var(--theme-bg);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-color: transparent;
+  pointer-events: none;
+  z-index: 0;
+}
+/* Logo en haut à droite */
+.boost-logo {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9999;
+}
+
+.boost-logo img {
+  width: 90px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* zone centrale */
+.boost-content {
+  position: relative;
+  z-index: 2;
+
+  width: min(900px, 92%);
+
+  /* padding vertical pour ne pas coller aux bords */
+  padding: 80px 0 40px 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 30px;
+
+  /* s'assure que ça prend la hauteur nécessaire */
+  min-height: min-content;
+}
+
+/* ── BADGE "CARTE BOOST" ── */
+.boost-badge-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.boost-badge-line {
+  display: none;
+}
+
+.boost-badge {
+  background: #ffffff;
+  border: 4px solid #1e1e1e;
+  border-radius: 6px;
+  padding: 14px 48px;
+  box-shadow: 8px 8px 0 #1e1e1e;
+  background-image: none;
+}
+
+.boost-badge-text {
+  color: #1e1e1e;
+  font-weight: 900;
+  font-size: 1.5rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* ── CARTE QUESTION ── */
+.boost-question-card {
+  background: #ffffff;
+  border: 4px solid #1e1e1e;
+  border-radius: 6px;
+  box-shadow: 8px 8px 0 #1e1e1e;
+  width: 100%;
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.boost-question-card--revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.boost-question-text {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #1e1e1e;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.boost-animator-note {
+  font-size: 0.9rem;
+  color: #9a9a9a;
+  font-style: italic;
+  text-align: center;
+}
+
+/* ── RESPONSIVE MOBILE ── */
+@media (max-width: 600px) {
+
+  .boost-screen {
+    /* Sur petit écran : scroll vertical activé, alignement en haut */
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .boost-content {
+    width: 92%;
+    padding: 70px 0 30px 0;
+    gap: 24px;
+  }
+
+  .boost-badge {
+    padding: 10px 20px;
+    box-shadow: 5px 5px 0 #1e1e1e;
+  }
+
+  .boost-badge-text {
+    font-size: 1rem;
+    letter-spacing: 1.5px;
+  }
+
+  .boost-question-card {
+    padding: 20px 18px;
+    box-shadow: 5px 5px 0 #1e1e1e;
+  }
+
+  .boost-question-text {
+    font-size: 1.05rem;
+  }
+
+  .boost-animator-note {
+    font-size: 0.82rem;
+  }
+
+  .boost-logo img {
+    width: 70px;
+  }
+}
+
+/* ── RESPONSIVE TABLETTE ── */
+@media (min-width: 601px) and (max-width: 850px) {
+
+  .boost-badge-text {
+    font-size: 1.2rem;
+  }
+
+  .boost-question-text {
+    font-size: 1.15rem;
+  }
+
+  .boost-question-card {
+    padding: 26px 28px;
+  }
+}
