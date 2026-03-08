@@ -45,11 +45,14 @@ const GameLobby = () => {
     };
   }, [navigate]);
 
+  // ✅ Nouvelle condition : le lobby est plein uniquement si on a atteint maxPlayers
+  const isLobbyFull = players.length === maxPlayers;
+
   const handleStartGame = () => {
-    if (players.length > 0) {
+    if (isLobbyFull) {
       socket.emit('start_game', roomId); 
     } else {
-      alert("Il faut au moins 1 joueur pour lancer !");
+      alert(`Il faut que les ${maxPlayers} joueurs soient connectés pour lancer la partie !`);
     }
   };
 
@@ -141,13 +144,15 @@ const GameLobby = () => {
                         fontSize: "1.2rem",
                         fontWeight: "bold",
                         color: "white",
-                        background: players.length > 0 ? "#E91E63" : "#ccc",
+                        // ✅ Le bouton devient rose uniquement quand tous les joueurs sont là
+                        background: isLobbyFull ? "#E91E63" : "#ccc",
                         border: "none",
                         borderRadius: "50px",
-                        cursor: players.length > 0 ? "pointer" : "not-allowed",
+                        cursor: isLobbyFull ? "pointer" : "not-allowed",
                         boxShadow: "0 4px 10px rgba(0,0,0,0.3)"
                     }}
-                    disabled={players.length === 0}
+                    // ✅ Désactivé tant que ce n'est pas plein
+                    disabled={!isLobbyFull}
                 >
                   LANCER LA PARTIE 🚀
                 </button>

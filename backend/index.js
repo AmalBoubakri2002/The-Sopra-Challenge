@@ -14,7 +14,7 @@ app.use(express.static('public'));
 const db = mysql.createConnection({
   host: 'localhost',
   user: 'root',
-  password: 'root', // Vérifiez votre mot de passe
+  password: 'root',
   database: 'sopra_challenge'
 });
 
@@ -32,6 +32,7 @@ cartesRoute.setDB(db);
 app.use('/cartes', cartesRoute.router);
 
 const server = http.createServer(app);
+
 const io = new Server(server, {
   cors: { origin: "*", methods: ["GET", "POST"] }
 });
@@ -43,15 +44,23 @@ function generateRoomCode() {
 }
 
 io.on('connection', (socket) => {
+
   console.log(`Nouvelle connexion : ${socket.id}`);
 
-  // --- GESTION DE LA SALLE ---
-
+  // CREATION SALLE
   socket.on('create_room', (data) => {
+
     const roomCode = generateRoomCode();
-    const sql = `INSERT INTO Partie (animateur_id, contexte_id) VALUES (?, ?)`;
+
+    const sql = `INSERT INTO partie (manager_id, contexte_id) VALUES (?, ?)`;
+
     db.query(sql, [1, 1], (err, result) => {
-      if (err) return socket.emit('error_message', "Erreur création partie");
+
+      if (err) {
+        console.error(err);
+        return socket.emit('error_message', "Erreur création partie");
+      }
+
       rooms[roomCode] = {
         partieId: result.insertId,
         players: [],
@@ -59,107 +68,160 @@ io.on('connection', (socket) => {
         status: 'waiting',
         hostId: socket.id
       };
+
       socket.join(roomCode);
+
       socket.emit('room_created', { roomId: roomCode });
+
     });
+
   });
 
-  // ✅ VÉRIFICATION DISPONIBILITÉ (COULEURS + PSEUDOS)
-  socket.on('check_room_availability', (gameCode) => {
-    const room = rooms[gameCode];
-    if (room) {
-      const takenColors = room.players.map(p => p.rawColor);
-      const takenNicknames = room.players.map(p => p.name); // Liste des pseudos pris
-      socket.emit('room_info_update', { takenColors, takenNicknames });
-    }
-  });
 
+  // REJOINDRE SALLE
   socket.on('join_room', (data) => {
+
     const { gameCode, nickname, avatarColor } = data;
+
     const room = rooms[gameCode];
-    
-    if (!room) return socket.emit('error_message', "Salle inexistante");
 
-    // 1. Vérification COULEUR
+    if (!room)
+      return socket.emit('error_message', "Salle inexistante");
+
+    if (room.players.length >= room.maxPlayers)
+      return socket.emit('error_message', "La partie est pleine");
+
     const isColorTaken = room.players.some(p => p.rawColor === avatarColor);
-    if (isColorTaken) return socket.emit('error_message', "Ce pion est déjà pris !");
 
-    // 2. ✅ VÉRIFICATION PSEUDO (insensible à la casse)
+    if (isColorTaken)
+      return socket.emit('error_message', "Ce pion est déjà pris");
+
     const isNameTaken = room.players.some(
       p => p.name.trim().toLowerCase() === nickname.trim().toLowerCase()
     );
-    if (isNameTaken) return socket.emit('error_message', "Ce pseudo est déjà utilisé !");
 
-    // 3. Insertion Joueur en BDD
-    const insertJoueurSql = `INSERT INTO Joueur (nom, score, position) VALUES (?, 0, 0)`;
-    db.query(insertJoueurSql, [nickname], (err, result) => {
+    if (isNameTaken)
+      return socket.emit('error_message', "Pseudo déjà utilisé");
+
+
+    // COULEUR
+    const colorMap = {
+      '#2ecc71': "vert",
+      '#3498db': "bleu",
+      '#cf022b': "rouge",
+      '#f1c40f': "jaune",
+      '#8b1d82': "violet"
+    };
+
+    const colorName = colorMap[avatarColor] || "vert";
+
+
+    // 1️⃣ INSERT UTILISATEUR
+    const sqlUser = `INSERT INTO utilisateur (nom) VALUES (?)`;
+
+    db.query(sqlUser, [nickname], (err, userResult) => {
+
       if (err) {
         console.error(err);
-        return socket.emit('error_message', "Erreur création joueur");
+        return socket.emit('error_message', "Erreur création utilisateur");
       }
-      
-      const joueurId = result.insertId;
-      const partieId = room.partieId;
 
-      const colorMap = { 
-        '#2ecc71': "vert", 
-        '#3498db': "bleu", 
-        '#cf022b': "rouge", 
-        '#f1c40f': "jaune", 
-        '#8b1d82': "violet" 
-      };
-      const colorName = colorMap[avatarColor] || "vert";
+      const userId = userResult.insertId;
 
-      // 4. Insertion dans la table de liaison JOUEUR_PARTIE
-      const insertLinkSql = `INSERT INTO joueur_partie (joueur_id, partie_id, couleur) VALUES (?, ?, ?)`;
-      
-      db.query(insertLinkSql, [joueurId, partieId, colorName], (errLink) => {
-        if (errLink) console.error("Erreur liaison joueur-partie:", errLink);
 
-        const newPlayer = {
-          id: socket.id,
-          joueurId,
-          name: nickname,
-          color: colorName,
-          rawColor: avatarColor,
-          currentCell: 0
-        };
+      // 2️⃣ INSERT JOUEUR
+      const sqlJoueur = `INSERT INTO joueur (id, nom) VALUES (?, ?)`;
 
-        room.players.push(newPlayer);
-        socket.join(gameCode);
+      db.query(sqlJoueur, [userId, nickname], (err2) => {
 
-        // Mises à jour
-        io.to(gameCode).emit('update_player_list', room.players);
-        
-        // ✅ BROADCAST : On diffuse les couleurs ET les pseudos pris
-        const takenColors = room.players.map(p => p.rawColor);
-        const takenNicknames = room.players.map(p => p.name);
-        io.to(gameCode).emit('room_taken_update', { takenColors, takenNicknames });
+        if (err2) {
+          console.error(err2);
+          return socket.emit('error_message', "Erreur création joueur");
+        }
 
-        socket.emit('join_success', { gameCode });
+        const joueurId = userId;
+        const partieId = room.partieId;
+
+
+        // 3️⃣ INSERT JOUEUR_PARTIE
+        const sqlLink = `
+          INSERT INTO joueur_partie
+          (joueur_id, partie_id, couleur, score, position)
+          VALUES (?, ?, ?, 0, 0)
+        `;
+
+        db.query(sqlLink, [joueurId, partieId, colorName], (err3) => {
+
+          if (err3)
+            console.error("Erreur liaison joueur-partie:", err3);
+
+
+          const newPlayer = {
+            id: socket.id,
+            joueurId,
+            name: nickname,
+            color: colorName,
+            rawColor: avatarColor,
+            currentCell: 0
+          };
+
+          room.players.push(newPlayer);
+
+          socket.join(gameCode);
+
+          io.to(gameCode).emit('update_player_list', room.players);
+
+          const takenColors = room.players.map(p => p.rawColor);
+          const takenNicknames = room.players.map(p => p.name);
+
+          io.to(gameCode).emit('room_taken_update', { takenColors, takenNicknames });
+
+          socket.emit('join_success', { gameCode });
+
+        });
+
       });
+
     });
+
   });
 
-  // ... (Reste du code : start_game, move_player, etc. identique au précédent) ...
+
+  // START GAME
   socket.on('start_game', (roomId) => {
+
     const room = rooms[roomId];
+
     if (room && room.hostId === socket.id) {
+
       room.status = 'playing';
-      io.to(roomId).emit('game_started', { gameCode: roomId, players: room.players });
+
+      io.to(roomId).emit('game_started', {
+        gameCode: roomId,
+        players: room.players
+      });
+
     }
+
   });
 
+
+  // DEPLACEMENT
   socket.on("move_player", ({ gameCode, joueurId, steps }) => {
+
     const room = rooms[gameCode];
+
     if (!room) return;
+
     const player = room.players.find(p => p.joueurId === joueurId);
+
     if (!player) return;
 
     player.currentCell = Math.min(player.currentCell + steps, 31);
-    io.to(gameCode).emit("update_positions", room.players);
-  });
 
+    io.to(gameCode).emit("update_positions", room.players);
+
+  });
   socket.on('open_question_for_player', ({ gameCode, playerId }) => {
     const room = rooms[gameCode];
     if (!room) return socket.emit('error_message', "Salle introuvable");
