@@ -4,6 +4,9 @@ import { useParams, useLocation } from "react-router-dom";
 import { socket } from "../../socket";
 import Board from "./Board";
 
+// ✅ 1. NOUVEAU : On importe le composant qu'on vient de créer
+import AnimatorQuestionDisplay from "../Question/AnimatorQuestionDisplay"; 
+
 export default function Plateau({ isMobileView = false }) {
   const params = useParams();
   const gameCode = params.gameCode;
@@ -36,26 +39,25 @@ export default function Plateau({ isMobileView = false }) {
   };
 
   const containerStyle = {
-  position: isMobileView ? "relative" : "fixed",
-  top: 0,
-  left: 0,
-  width: "100%",
-  height: isMobileView ? "100%" : "100vh",
-  background: isMobileView ? "transparent" : "#F5F5F5",
-  margin: 0,
-  padding: isMobileView ? "0" : "20px",
-  boxSizing: "border-box",
-  overflow: isMobileView ? "hidden" : "auto",
-  zIndex: isMobileView ? 1 : 9999,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  justifyContent: isMobileView ? "center" : "flex-start"
-};
+    position: isMobileView ? "relative" : "fixed",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: isMobileView ? "100%" : "100vh",
+    background: isMobileView ? "transparent" : "#F5F5F5",
+    margin: 0,
+    padding: isMobileView ? "0" : "20px",
+    boxSizing: "border-box",
+    overflow: isMobileView ? "hidden" : "auto",
+    zIndex: isMobileView ? 1 : 9999,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: isMobileView ? "center" : "flex-start"
+  };
 
   return (
     <div style={containerStyle}>
-      {/* On cache le badge Room sur mobile car il sera dans le footer de MobileGame */}
       {!isMobileView && (
         <div style={{ position: "absolute", top: 15, left: 20, color: "#999", fontSize: "12px" }}>
           Room: <span style={{color: "#4D1D82", fontWeight: "bold"}}>{gameCode}</span>
@@ -63,14 +65,17 @@ export default function Plateau({ isMobileView = false }) {
       )}
       
       {teams.length > 0 ? (
-       <div style={{ 
-  width: "100%",
-  height: isMobileView ? "100%" : "auto",
-  maxWidth: isMobileView ? "none" : "1100px",
-  marginTop: isMobileView ? "0" : "20px"
-}}>
+        <div style={{ 
+          width: "100%",
+          height: isMobileView ? "100%" : "auto",
+          maxWidth: isMobileView ? "none" : "1100px",
+          marginTop: isMobileView ? "0" : "20px"
+        }}>
           
           <Board teams={teams} showDebug={false} isMobileView={isMobileView} />
+
+          {/* ✅ 2. NOUVEAU : On affiche le panneau de question UNIQUEMENT pour l'animateur */}
+          {!isMobileView && <AnimatorQuestionDisplay gameCode={gameCode} />}
 
           {/* Contrôles Animateur : Uniquement si pas mobile */}
           {!isMobileView && (
