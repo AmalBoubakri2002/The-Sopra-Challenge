@@ -31,19 +31,7 @@ body, html {
   justify-content: center;
 }
 
-/* cercle blanc à gauche */
-.qs-screen::before {
-  content: "";
-  position: absolute;
-  left: 40px;
-  top: 110px;
-  width: 75px;
-  height: 75px;
-  background: white;
-  border-radius: 50%;
-  border: 6px solid #1e1e1e;
-  z-index: 1;
-}
+
 
 .qs-bg {
   position: fixed;
@@ -220,20 +208,21 @@ body, html {
   cursor: not-allowed;
 }
 
+
 .theme-logo {
-  position: fixed;
-  top: 20px;
-  right: 20px;
+  position: absolute;
+  top: 12px;
+  right: 12px;
   z-index: 9999;
-  border-radius: 8px;
 }
 
 .theme-logo img {
-  width: 120px;
+  width: clamp(60px, 8vw, 100px);
   height: auto;
   object-fit: contain;
   display: block;
 }
+
 
 /* ─── Tablette (≤ 850px) ─── */
 @media (max-width: 850px) {
@@ -390,5 +379,103 @@ body, html {
     padding: 12px;
     border-width: 4px;
     box-shadow: 4px 4px 0 #1e1e1e;
+  }
+}
+
+/* ─── LANDSCAPE MOBILE FIX ─── */
+@media (orientation: landscape) and (max-width: 900px) {
+
+  .qs-screen {
+    align-items: flex-start;
+  }
+
+  .qs-content {
+    width: 94%;
+    padding-top: 60px;
+    padding-bottom: 10px;
+  }
+
+  .qs-toprow {
+    grid-template-columns: 120px 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .qs-level {
+    width: 100px;
+    height: 100px;
+    font-size: 2.6rem;
+    border-width: 4px;
+    box-shadow: 5px 5px 0 #1e1e1e;
+  }
+
+  .qs-question {
+    font-size: 1rem;
+    padding: 12px 14px;
+    min-height: auto;
+    border-width: 4px;
+    box-shadow: 5px 5px 0 #1e1e1e;
+  }
+
+  .qs-answers {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .qs-answer {
+    min-height: 55px;
+    padding: 10px 12px;
+    border-width: 4px;
+    box-shadow: 5px 5px 0 #1e1e1e;
+  }
+
+  .qs-letter {
+    font-size: 1rem;
+  }
+
+  .qs-text {
+    font-size: 0.95rem;
+  }
+
+  .qs-timer {
+    font-size: 1.8rem;
+    top: 10px;
+  }
+
+  .theme-logo img {
+    width: 70px;
+  }
+
+}
+
+/* ── ORIENTATION: PORTRAIT ── */
+@media (orientation: portrait) {
+  .theme-logo {
+    top: 10px;
+    right: 10px;
+  }
+
+  .theme-logo img {
+    width: 70px;
+  }
+
+  .qs-content {
+    padding-right: 0; /* Pas d'espace en portrait pour éviter la compression */
+  }
+}
+
+/* ── ORIENTATION: LANDSCAPE ── */
+@media (orientation: landscape) {
+  .theme-logo {
+    top: 10px;
+    right: 10px;
+  }
+
+  .theme-logo img {
+    width: 80px; /* Légèrement plus grand en paysage pour profiter de l'espace */
+  }
+
+  .qs-content {
+    padding-right: 100px; /* Espace pour le logo plus grand */
   }
 }
