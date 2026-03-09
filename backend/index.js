@@ -43,6 +43,12 @@ function generateRoomCode() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
+// Returns a shuffled array of unique steps [1–5], one per player
+function assignUniqueStartingSteps(playerCount) {
+  const shuffled = [1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, playerCount);
+}
+
 io.on('connection', (socket) => {
 
   console.log(`Nouvelle connexion : ${socket.id}`);
@@ -183,15 +189,30 @@ io.on('connection', (socket) => {
   // START GAME
   socket.on('start_game', (roomId) => {
     const room = rooms[roomId];
-    if (room && room.hostId === socket.id) {
-      room.status = 'playing';
-      io.to(roomId).emit('game_started', {
-        gameCode: roomId,
-        players: room.players
-      });
-    }
-  });
+    if (!room || room.hostId !== socket.id) return;
 
+    room.status = 'playing';
+
+    const startingSteps = assignUniqueStartingSteps(room.players.length);
+
+    room.players.forEach((player, index) => {
+      player.currentCell = startingSteps[index];
+    });
+
+    const startingRolls = room.players.map((player, index) => ({
+      joueurId: player.joueurId,
+      name: player.name,
+      steps: startingSteps[index]
+    }));
+
+    io.to(roomId).emit('game_started', {
+      gameCode: roomId,
+      players: room.players,
+      startingRolls
+    });
+
+    io.to(roomId).emit('update_positions', room.players);
+  });
 
   // DEPLACEMENT
   socket.on("move_player", ({ gameCode, joueurId, steps }) => {
