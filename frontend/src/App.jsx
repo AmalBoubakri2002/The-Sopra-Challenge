@@ -5,13 +5,14 @@ import './App.css';
 import BoardEditor from "./components/Board/BoardEditor";
 
 // Import des composants
+import Login from "./components/Lobby/Login";
 import Board from "./components/Board/Board";
 import Plateau from "./components/Board/Plateau";
 import CreateGame from "./components/Lobby/CreateGame";
 import GameLobby from "./components/Lobby/GameLobby";
 import GameFlow from "./components/Question/GameFlow";
 import MobileJoin from './components/Lobby/MobileJoin';
-import MobileGame from './components/Lobby/MobileGame'; // ✅ Nouveau fichier
+import MobileGame from './components/Lobby/MobileGame';
 
 
 function App() {
@@ -19,35 +20,30 @@ function App() {
     <Router>
       <div className="App">
         <Routes>
-          {/* Écran Hôte */}
-          <Route path="/" element={<CreateGame />} />
+          {/* ── Animateur : Login en point d'entrée ── */}
+          <Route path="/" element={<Login />} />
+          <Route path="/create" element={<CreateGame />} />
           <Route path="/lobby" element={<GameLobby />} />
-         
-          {/* Écran Joueur : Connexion */}
+
+          {/* ── Joueur : Connexion mobile ── */}
           <Route path="/join" element={<MobileJoin />} />
 
-
-          {/* Écran Joueur : Le jeu unifié (Plateau <-> Question) */}
+          {/* ── Joueur : Le jeu unifié (Plateau <-> Question) ── */}
           <Route path="/mobile/game/:gameCode" element={<MobileGame />} />
 
-
-          {/* Écran Animateur : Le Plateau Géant */}
+          {/* ── Animateur : Le Plateau Géant ── */}
           <Route path="/plateau/:gameCode" element={<Plateau />} />
 
-
-          {/* Route technique si besoin de tester les questions seules */}
+          {/* ── Route de test questions ── */}
           <Route path="/question" element={<GameFlow />} />
 
+          <Route path="/editor" element={<BoardEditor />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
-
-          <Route path="/editor" element={<BoardEditor />} />
-          
         </Routes>
       </div>
     </Router>
   );
 }
-
 
 export default App;

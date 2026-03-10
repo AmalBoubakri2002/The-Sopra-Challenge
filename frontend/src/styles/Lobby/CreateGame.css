@@ -31,6 +31,24 @@
   line-height: 1.2;
 }
 
+/* ===== MANAGER BADGE ===== */
+.manager-badge {
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.85rem;
+  color: white;
+  letter-spacing: 0.04em;
+}
+
+.manager-badge strong {
+  font-weight: 800;
+  color: white;
+}
+
 /* ===== FORMULAIRE CONTEXTE ===== */
 .contexte-form {
   z-index: 10;

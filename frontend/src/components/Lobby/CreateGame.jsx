@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { socket } from '../../socket';
 import "../../styles/Lobby/CreateGame.css";
 
@@ -7,6 +7,18 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 const CreateGame = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Manager identifié à l'étape précédente
+  const managerId = location.state?.managerId;
+  const managerName = location.state?.managerName;
+
+  // Redirection vers le login si l'animateur arrive sans s'être identifié
+  useEffect(() => {
+    if (!managerId) {
+      navigate('/', { replace: true });
+    }
+  }, [managerId, navigate]);
 
   // Nombre de joueurs
   const [playerCount, setPlayerCount] = useState(4);
@@ -56,10 +68,11 @@ const CreateGame = () => {
 
       const contexte = await res.json();
 
-      // 2️⃣ Créer la salle avec l'id du contexte fraîchement créé
+      // 2️⃣ Créer la salle avec l'id du contexte et du manager
       socket.emit('create_room', {
         maxPlayers: playerCount,
-        contexteId: contexte.id
+        contexteId: contexte.id,
+        managerId: managerId
       });
 
     } catch {
@@ -92,6 +105,12 @@ const CreateGame = () => {
       <div className="corner-decoration bottom-right"></div>
 
       <h1 className="main-title">THE SOPRA CHALLENGE</h1>
+
+      {managerName && (
+        <div className="manager-badge">
+          👤 Animateur : <strong>{managerName}</strong>
+        </div>
+      )}
 
       {/* ── Formulaire contexte ── */}
       <div className="contexte-form">
