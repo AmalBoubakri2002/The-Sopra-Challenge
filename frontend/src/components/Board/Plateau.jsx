@@ -6,7 +6,6 @@ import Board from "./Board";
 
 // ✅ Import du composant pour afficher la question chez l'animateur
 import AnimatorQuestionDisplay from "../Question/AnimatorQuestionDisplay";
-import TipsMenu from "../Game/TipsMenu";
 import RollAnimation from "../Game/RollAnimation";
 
 export default function Plateau({ isMobileView = false }) {
@@ -21,7 +20,6 @@ export default function Plateau({ isMobileView = false }) {
   const [teams, setTeams] = useState(
     location.state?.players ? formatPlayers(location.state.players) : []
   );
-  const [showTipsMenu, setShowTipsMenu] = useState(location.state?.showTips || false);
   const [showRollAnimation, setShowRollAnimation] = useState(false);
   const [currentRollPlayer, setCurrentRollPlayer] = useState(null);
 
@@ -34,12 +32,7 @@ export default function Plateau({ isMobileView = false }) {
       setTeams(formatPlayers(updatedPlayers));
     });
 
-    socket.on("game_started", (data) => {
-      // Show tips menu if indicated in the event
-      if (data.showTips) {
-        setShowTipsMenu(true);
-      }
-    });
+
 
     socket.on("player_rolling", (data) => {
       console.log("player_rolling data:", data);
@@ -54,7 +47,6 @@ export default function Plateau({ isMobileView = false }) {
 
     return () => {
       socket.off("update_positions");
-      socket.off("game_started");
       socket.off("player_rolling");
       socket.off("starting_sequence_complete");
     };
@@ -88,10 +80,6 @@ export default function Plateau({ isMobileView = false }) {
 
   return (
     <div style={containerStyle}>
-      {showTipsMenu && (
-        <TipsMenu onComplete={() => setShowTipsMenu(false)} />
-      )}
-
       {showRollAnimation && currentRollPlayer && (
       <RollAnimation 
         playerName={currentRollPlayer.playerName}

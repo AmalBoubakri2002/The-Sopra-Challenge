@@ -198,11 +198,10 @@ io.on('connection', (socket) => {
       player.currentCell = 0;
     });
 
-    // Emit initial game started event with tips menu trigger
+    // Emit initial game started event
     io.to(roomId).emit('game_started', {
       gameCode: roomId,
-      players: room.players,
-      showTips: true
+      players: room.players
     });
 
     io.to(roomId).emit('update_positions', room.players);
@@ -276,7 +275,7 @@ io.on('connection', (socket) => {
 
       // Start the sequential roll sequence
       executeRollSequence(0);
-    }, 11500); // Wait for tips to show (10s) + fade out (1.5s)
+    }, 0); // Start immediately
   });
 
   // DEPLACEMENT
