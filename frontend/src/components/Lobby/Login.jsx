@@ -30,6 +30,7 @@ const Login = () => {
       });
 
       const data = await res.json();
+      console.log('[Login] status:', res.status, 'data:', data);
 
       if (!res.ok) {
         setError(data.error || 'Erreur de connexion.');
@@ -37,7 +38,10 @@ const Login = () => {
         return;
       }
 
-      // Naviguer vers la création de partie en passant les infos du manager
+      // Stocker le manager en session pour qu'il survive à la navigation
+      sessionStorage.setItem('managerId', data.id);
+      sessionStorage.setItem('managerName', data.identifiant);
+
       navigate('/create', {
         state: { managerId: data.id, managerName: data.identifiant }
       });

@@ -8,19 +8,20 @@ const GameLobby = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Récupération des données
   const maxPlayers = location.state?.maxPlayers || 4;
   const roomId = location.state?.roomId || "----";
+  const managerId = location.state?.managerId || Number(sessionStorage.getItem('managerId'));
+  const managerName = location.state?.managerName || sessionStorage.getItem('managerName');
 
   const joinUrl = `${window.location.protocol}//${window.location.hostname}:5173/join`;
   const qrValue = `${joinUrl}?code=${roomId}`;
 
   const [players, setPlayers] = useState([]);
-  
-  const PLAYERS_PER_PAGE = 5; 
+  const [confirmCancel, setConfirmCancel] = useState(false);
+
+  const PLAYERS_PER_PAGE = 5;
   const [currentPage, setCurrentPage] = useState(0);
 
-  // ✅ 1. Dictionnaire des couleurs pour l'affichage CSS
   const colorStyles = {
     vert: '#2ecc71',
     bleu: '#3498db',
@@ -29,21 +30,33 @@ const GameLobby = () => {
     violet: '#8b1d82'
   };
 
+  const handleCancelGame = () => {
+    if (!confirmCancel) {
+      setConfirmCancel(true);
+      return;
+    }
+    socket.emit('cancel_game', roomId);
+  };
+
   useEffect(() => {
     socket.on('update_player_list', (updatedPlayers) => {
       setPlayers(updatedPlayers);
     });
 
     socket.on('game_started', (data) => {
-      console.log("Jeu démarré, redirection vers le plateau...");
-      navigate(`/plateau/${data.gameCode}`, { state: { players: data.players } });
+      navigate(`/plateau/${data.gameCode}`, { state: { players: data.players, managerId, managerName } });
+    });
+
+    socket.on('game_cancelled', () => {
+      navigate('/create', { replace: true, state: { managerId, managerName } });
     });
 
     return () => {
       socket.off('update_player_list');
       socket.off('game_started');
+      socket.off('game_cancelled');
     };
-  }, [navigate]);
+  }, [navigate, managerId, managerName]);
 
   // ✅ Nouvelle condition : le lobby est plein uniquement si on a atteint maxPlayers
   const isLobbyFull = players.length === maxPlayers;
@@ -136,7 +149,7 @@ const GameLobby = () => {
               ))}
             </div>
 
-             <div style={{ marginTop: "20px", display: "flex", justifyContent: "center" }}>
+             <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
                 <button
                     onClick={handleStartGame}
                     style={{
@@ -144,18 +157,53 @@ const GameLobby = () => {
                         fontSize: "1.2rem",
                         fontWeight: "bold",
                         color: "white",
-                        // ✅ Le bouton devient rose uniquement quand tous les joueurs sont là
                         background: isLobbyFull ? "#E91E63" : "#ccc",
                         border: "none",
                         borderRadius: "50px",
                         cursor: isLobbyFull ? "pointer" : "not-allowed",
                         boxShadow: "0 4px 10px rgba(0,0,0,0.3)"
                     }}
-                    // ✅ Désactivé tant que ce n'est pas plein
                     disabled={!isLobbyFull}
                 >
                   LANCER LA PARTIE 🚀
                 </button>
+
+                {/* Bouton annuler la partie */}
+                <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                  <button
+                    onClick={handleCancelGame}
+                    style={{
+                      padding: "10px 28px",
+                      fontSize: "0.9rem",
+                      fontWeight: "bold",
+                      color: "white",
+                      background: confirmCancel ? "#c0392b" : "#e74c3c",
+                      border: "none",
+                      borderRadius: "50px",
+                      cursor: "pointer",
+                      boxShadow: "0 3px 8px rgba(0,0,0,0.2)"
+                    }}
+                  >
+                    {confirmCancel ? "⚠️ Confirmer l'annulation ?" : "❌ Annuler la partie"}
+                  </button>
+                  {confirmCancel && (
+                    <button
+                      onClick={() => setConfirmCancel(false)}
+                      style={{
+                        padding: "10px 20px",
+                        fontSize: "0.9rem",
+                        fontWeight: "bold",
+                        background: "#95a5a6",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "50px",
+                        cursor: "pointer"
+                      }}
+                    >
+                      Retour
+                    </button>
+                  )}
+                </div>
              </div>
           </div>
         </div>

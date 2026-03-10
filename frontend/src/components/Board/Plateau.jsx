@@ -1,16 +1,35 @@
 // src/components/Board/Plateau.jsx
 import React, { useState, useEffect } from "react";
-import { useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { socket } from "../../socket";
 import Board from "./Board";
-
-// ✅ Import du composant pour afficher la question chez l'animateur
 import AnimatorQuestionDisplay from "../Question/AnimatorQuestionDisplay";
 
 export default function Plateau({ isMobileView = false }) {
   const params = useParams();
   const gameCode = params.gameCode;
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const managerId = location.state?.managerId || Number(sessionStorage.getItem('managerId'));
+  const managerName = location.state?.managerName || sessionStorage.getItem('managerName');
+
+  const [confirmEnd, setConfirmEnd] = useState(false);
+
+  const handleEndGame = () => {
+    if (!confirmEnd) {
+      setConfirmEnd(true);
+      return;
+    }
+    socket.emit('end_game', gameCode);
+  };
+
+  useEffect(() => {
+    socket.on('game_ended', () => {
+      navigate('/create', { replace: true, state: { managerId, managerName } });
+    });
+    return () => socket.off('game_ended');
+  }, [navigate, managerId, managerName]);
 
   const formatPlayers = (list) => {
     return list.map(p => ({ ...p, color_type: p.color }));
@@ -85,7 +104,6 @@ export default function Plateau({ isMobileView = false }) {
                 background: "white",
                 borderRadius: "15px",
                 boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
-                marginBottom: "40px"
             }}>
               <h3 style={{textAlign: "center", marginBottom: "20px", color: "#333"}}>🎮 Contrôles Animateur</h3>
               <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
@@ -98,6 +116,60 @@ export default function Plateau({ isMobileView = false }) {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Bouton terminer — bloc séparé, bien distinct des contrôles joueurs */}
+          {!isMobileView && (
+            <div style={{
+              marginTop: "16px",
+              marginBottom: "40px",
+              padding: "20px",
+              background: "#fff5f5",
+              border: "2px solid #fecaca",
+              borderRadius: "15px",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.06)",
+              textAlign: "center"
+            }}>
+              <p style={{ margin: "0 0 12px 0", color: "#991b1b", fontWeight: "700", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                Zone de fin de partie
+              </p>
+              <div style={{ display: "flex", gap: "10px", justifyContent: "center", alignItems: "center" }}>
+                <button
+                  onClick={handleEndGame}
+                  style={{
+                    padding: "12px 32px",
+                    fontSize: "0.95rem",
+                    fontWeight: "bold",
+                    background: confirmEnd ? "#c0392b" : "#e74c3c",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "8px",
+                    cursor: "pointer",
+                    boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
+                    transition: "background 0.2s"
+                  }}
+                >
+                  {confirmEnd ? "⚠️ Confirmer la fin de partie ?" : "🏁 Terminer la partie"}
+                </button>
+                {confirmEnd && (
+                  <button
+                    onClick={() => setConfirmEnd(false)}
+                    style={{
+                      padding: "12px 20px",
+                      fontSize: "0.95rem",
+                      fontWeight: "bold",
+                      background: "#95a5a6",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "8px",
+                      cursor: "pointer"
+                    }}
+                  >
+                    Annuler
+                  </button>
+                )}
               </div>
             </div>
           )}

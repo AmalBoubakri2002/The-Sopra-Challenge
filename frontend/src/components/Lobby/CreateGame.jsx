@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { socket } from '../../socket';
 import "../../styles/Lobby/CreateGame.css";
 
@@ -7,11 +7,10 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 const CreateGame = () => {
   const navigate = useNavigate();
-  const location = useLocation();
 
-  // Manager identifié à l'étape précédente
-  const managerId = location.state?.managerId;
-  const managerName = location.state?.managerName;
+  // Manager identifié à l'étape précédente — lu depuis sessionStorage (résiste au refresh)
+  const managerId = Number(sessionStorage.getItem('managerId'));
+  const managerName = sessionStorage.getItem('managerName');
 
   // Redirection vers le login si l'animateur arrive sans s'être identifié
   useEffect(() => {
@@ -87,14 +86,16 @@ const CreateGame = () => {
         state: {
           roomId: data.roomId,
           maxPlayers: playerCount,
-          contexteId: data.contexteId
+          contexteId: data.contexteId,
+          managerId: managerId,
+          managerName: managerName
         }
       });
     };
 
     socket.on('room_created', onRoomCreated);
     return () => { socket.off('room_created', onRoomCreated); };
-  }, [navigate, playerCount]);
+  }, [navigate, playerCount, managerId, managerName]);
 
   const increase = () => { if (playerCount < maxPlayers) setPlayerCount(p => p + 1); };
   const decrease = () => { if (playerCount > minPlayers) setPlayerCount(p => p - 1); };
