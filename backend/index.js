@@ -268,6 +268,38 @@ io.on('connection', (socket) => {
     if (room) socket.emit('update_positions', room.players);
   });
 
+  // FIN DE PARTIE — l'animateur termine la partie en cours
+  socket.on('end_game', (gameCode) => {
+    const room = rooms[gameCode];
+    if (!room) return socket.emit('error_message', 'Salle introuvable');
+
+    const sql = `UPDATE partie SET etat = 'termine' WHERE id = ?`;
+    db.query(sql, [room.partieId], (err) => {
+      if (err) console.error('Erreur end_game:', err);
+      else console.log(`[end_game] Partie ${room.partieId} terminée`);
+    });
+
+    room.status = 'termine';
+    io.to(gameCode).emit('game_ended', { gameCode });
+    delete rooms[gameCode];
+  });
+
+  // ANNULATION — l'animateur annule avant le lancement
+  socket.on('cancel_game', (gameCode) => {
+    const room = rooms[gameCode];
+    if (!room) return socket.emit('error_message', 'Salle introuvable');
+
+    const sql = `UPDATE partie SET etat = 'annule' WHERE id = ?`;
+    db.query(sql, [room.partieId], (err) => {
+      if (err) console.error('Erreur cancel_game:', err);
+      else console.log(`[cancel_game] Partie ${room.partieId} annulée`);
+    });
+
+    room.status = 'annule';
+    io.to(gameCode).emit('game_cancelled', { gameCode });
+    delete rooms[gameCode];
+  });
+
   socket.on('disconnect', () => { console.log(`Déconnexion : ${socket.id}`); });
 });
 
