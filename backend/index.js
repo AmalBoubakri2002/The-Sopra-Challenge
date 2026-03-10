@@ -36,6 +36,11 @@ const contexteRoute = require('./routes/contexte');
 contexteRoute.setDB(db);
 app.use('/contexte', contexteRoute.router);
 
+// ✅ NOUVEAU : Route manager (login animateur)
+const managerRoute = require('./routes/manager');
+managerRoute.setDB(db);
+app.use('/manager', managerRoute.router);
+
 const server = http.createServer(app);
 
 const io = new Server(server, {
@@ -56,10 +61,18 @@ io.on('connection', (socket) => {
   // ✅ MODIFIÉ : on utilise désormais data.contexteId (envoyé par l'animateur)
   socket.on('create_room', (data) => {
     const roomCode = generateRoomCode();
-    const contexteId = data.contexteId || 1; // Fallback sur le contexte par défaut
+    const contexteId = data.contexteId;
+    const managerId = data.managerId;
+
+    console.log(`[create_room] managerId=${managerId} contexteId=${contexteId} maxPlayers=${data.maxPlayers}`);
+
+    if (!managerId || !contexteId) {
+      return socket.emit('error_message', 'Données manquantes pour créer la partie (managerId ou contexteId absent).');
+    }
+
     const sql = `INSERT INTO partie (manager_id, contexte_id) VALUES (?, ?)`;
 
-    db.query(sql, [1, contexteId], (err, result) => {
+    db.query(sql, [managerId, contexteId], (err, result) => {
       if (err) {
         console.error(err);
         return socket.emit('error_message', "Erreur création partie");
