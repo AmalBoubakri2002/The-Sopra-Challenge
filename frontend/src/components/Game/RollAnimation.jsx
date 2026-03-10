@@ -35,7 +35,7 @@ const RollAnimation = ({ playerName, playerColor, finalValue, onComplete, rollDu
       const updateInterval = 50 + easeOut * 450;
 
       if (timeElapsed - lastUpdateTime > updateInterval) {
-        setDiceValue(Math.floor(Math.random() * 6) + 1);
+        setDiceValue(Math.floor(Math.random() * 5) + 1);
         lastUpdateTime = timeElapsed;
       }
     }, 50);
@@ -75,8 +75,6 @@ const RollAnimation = ({ playerName, playerColor, finalValue, onComplete, rollDu
           <p className="result-text">
             Résultat : <span className="result-value">{finalValue ?? diceValue}</span>
           </p>
-          {(finalValue ?? diceValue) === 6 && <p className="roll-lucky">Excellent !</p>}
-          {(finalValue ?? diceValue) <= 2 && <p className="roll-unlucky">Coup dur...</p>}
         </div>
       )}
       </div>
