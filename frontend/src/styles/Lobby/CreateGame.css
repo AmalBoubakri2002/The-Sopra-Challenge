@@ -1,45 +1,130 @@
+/* ===== BASE ===== */
 .create-container {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  
-  /* Utilisation d'un gradient fallback si la variable n'est pas définie */
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
   background: var(--bg-gradient, linear-gradient(135deg, #6e45e2 0%, #88d3ce 100%));
-  
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  
   overflow: hidden;
   z-index: 1;
-  padding: 20px; /* Padding de sécurité pour petits écrans */
+  padding: 20px;
   box-sizing: border-box;
+  gap: 3vh;
 }
 
 .main-title {
-  /* Clamp permet une taille de police fluide entre 2rem et 4rem */
-  font-size: clamp(2rem, 6vw, 4rem); 
+  font-size: clamp(2rem, 6vw, 4rem);
   text-transform: uppercase;
-  
-  margin-top: 0;
-  margin-bottom: 8vh; 
-  
+  margin: 0;
   font-weight: 900;
-  text-shadow: 
-    -3px -3px 0 #000,  
+  text-shadow:
+    -3px -3px 0 #000,
      3px -3px 0 #000,
     -3px  3px 0 #000,
      3px  3px 0 #000;
   z-index: 10;
   text-align: center;
-  color: white; /* Assure la lisibilité sur le dégradé */
+  color: white;
   line-height: 1.2;
 }
 
-/* Zone centrale contenant le bouton et le sélecteur */
+/* ===== FORMULAIRE CONTEXTE ===== */
+.contexte-form {
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+  padding: 20px 28px;
+  width: 100%;
+  max-width: 680px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.contexte-form__title {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: clamp(0.8rem, 1.4vw, 1rem);
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.85);
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.contexte-form__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.contexte-field {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.contexte-field--full {
+  flex: 1 1 100%;
+}
+
+.contexte-field__label {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.75);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.required {
+  color: #ff8a80;
+  margin-left: 2px;
+}
+
+.contexte-field__input {
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.9rem;
+  color: white;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  resize: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.contexte-field__input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.contexte-field__input:focus {
+  border-color: white;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.contexte-field__textarea {
+  line-height: 1.5;
+}
+
+.contexte-form__error {
+  margin: 0;
+  color: #ff8a80;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ===== CONFIGURATION AREA ===== */
 .configuration-area {
   display: flex;
   align-items: center;
@@ -47,11 +132,9 @@
   gap: 5vw;
   z-index: 10;
   width: 100%;
-  height: fit-content;
-  max-width: 1200px; /* Évite l'étirement infini sur grands écrans */
+  max-width: 1200px;
 }
 
-/* --- LE BOUTON "CRÉER UNE PARTIE" (Gauche) --- */
 .action-side {
   display: flex;
   justify-content: center;
@@ -59,10 +142,9 @@
 
 .create-btn {
   background-color: white;
-  color: var(--sopra-violet-dark, #4A148C); /* Couleur par défaut si variable manquante */
+  color: var(--sopra-violet-dark, #4A148C);
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
-  /* Taille fluide pour le texte du bouton */
   font-size: clamp(1.2rem, 2.5vw, 2.5rem);
   padding: 3vh 4vw;
   border: none;
@@ -70,21 +152,27 @@
   box-shadow: 12px 12px 0px #000;
   cursor: pointer;
   text-transform: uppercase;
-  transition: transform 0.1s, box-shadow 0.1s;
+  transition: transform 0.1s, box-shadow 0.1s, opacity 0.2s;
   white-space: nowrap;
 }
 
-.create-btn:hover {
+.create-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: 6px 6px 0px #000;
+}
+
+.create-btn:not(:disabled):hover {
   transform: translate(-2px, -2px);
   box-shadow: 14px 14px 0px #000;
 }
 
-.create-btn:active {
+.create-btn:not(:disabled):active {
   transform: translate(6px, 6px);
   box-shadow: 6px 6px 0px #000;
 }
 
-/* --- LE SÉLECTEUR DE JOUEURS (Droite) --- */
+/* ===== SÉLECTEUR JOUEURS ===== */
 .selector-side {
   display: flex;
   align-items: center;
@@ -98,128 +186,91 @@
   justify-content: center;
 }
 
-/* Le chiffre sélectionné au milieu */
 .number-selected {
   background: white;
-  border: 2px solid rgba(255,255,255,0.5);
+  border: 2px solid rgba(255, 255, 255, 0.5);
   color: black;
-  font-size: clamp(2.5rem, 5vh, 4rem); /* Chiffre adaptatif */
+  font-size: clamp(2.5rem, 5vh, 4rem);
   font-weight: 900;
-  /* Taille carrée fluide */
   width: clamp(80px, 12vh, 120px);
   height: clamp(80px, 12vh, 120px);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 15px;
-  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
   margin: 1vh 0;
   z-index: 2;
 }
 
-/* Les chiffres au-dessus et en-dessous */
 .number-faded {
   font-size: clamp(1.5rem, 3vh, 2.5rem);
   font-weight: bold;
   color: rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  height: 6vh; 
-  min-height: 40px; /* Hauteur minimale pour le tactile */
+  height: 6vh;
+  min-height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   user-select: none;
   transition: color 0.2s;
-  width: 100%; /* Zone de clic large */
+  width: 100%;
 }
 
-.number-faded:hover {
-  color: rgba(0, 0, 0, 0.8);
-}
+.number-faded:hover { color: rgba(0, 0, 0, 0.8); }
 
 .label-players {
   font-size: clamp(2rem, 4vw, 3.5rem);
   font-weight: 900;
   color: black;
   text-transform: uppercase;
-  text-shadow: 
-    -1px -1px 0 rgba(255,255,255,0.3),  
+  text-shadow:
+    -1px -1px 0 rgba(255,255,255,0.3),
      1px  1px 0 rgba(255,255,255,0.3);
 }
 
-/* --- DÉCORATIONS D'ANGLE --- */
+/* ===== DÉCORATIONS ===== */
 .corner-decoration {
   position: absolute;
-  width: 20vw; 
-  height: 20vw;
-  /* Max width pour éviter que les triangles ne soient énormes sur grand écran */
-  max-width: 300px;
-  max-height: 300px;
+  width: 20vw; height: 20vw;
+  max-width: 300px; max-height: 300px;
   background: #1a1a1a;
   transform: rotate(45deg);
   z-index: 1;
 }
 
-.top-left {
-  top: -10vw;
-  left: -10vw;
-  border: 5px solid rgba(255,255,255,0.1);
-}
-
+.top-left { top: -10vw; left: -10vw; border: 5px solid rgba(255,255,255,0.1); }
 .bottom-right {
-  bottom: -10vw;
-  right: -10vw;
+  bottom: -10vw; right: -10vw;
   background: var(--sopra-orange, #ff5e13);
   border: 5px solid rgba(0,0,0,0.1);
 }
 
-/* --- RESPONSIVE : TABLETTES ET MOBILES (Portrait) --- */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 1000px) {
   .configuration-area {
-    flex-direction: column-reverse; /* Met le sélecteur au-dessus du bouton sur mobile */
-    gap: 6vh;
-  }
-  
-  .main-title {
-    margin-bottom: 4vh;
+    flex-direction: column-reverse;
+    gap: 4vh;
   }
 
-  /* Ajustement des décorations pour mobile */
-  .corner-decoration {
-    width: 30vw;
-    height: 30vw;
-    top: -15vw; left: -15vw; /* Top-left */
-  }
-  .bottom-right {
-    bottom: -15vw; right: -15vw;
-  }
-  
   .create-btn {
-    width: 80vw; /* Bouton large sur mobile */
+    width: 80vw;
     text-align: center;
     box-shadow: 8px 8px 0px #000;
   }
+
+  .contexte-form { padding: 16px 18px; }
+
+  .corner-decoration { width: 30vw; height: 30vw; top: -15vw; left: -15vw; }
+  .bottom-right { bottom: -15vw; right: -15vw; }
 }
 
-/* --- RESPONSIVE : MOBILE PAYSAGE (Hauteur faible) --- */
 @media (max-height: 600px) {
-  .main-title {
-    font-size: 2rem;
-    margin-bottom: 2vh;
-  }
-  
-  .configuration-area {
-    flex-direction: row; /* Garder côte à côte en paysage */
-    gap: 30px;
-    scale: 0.85; /* Réduit un peu tout pour que ça rentre */
-  }
-  
-  .number-selected {
-    width: 80px; height: 80px;
-    font-size: 2rem;
-  }
-  
-  .corner-decoration {
-    display: none; /* Cache les décorations pour gagner de la place */
-  }
+  .main-title { font-size: 1.6rem; }
+  .contexte-form { padding: 12px 16px; gap: 8px; }
+  .contexte-field__input { padding: 7px 10px; font-size: 0.82rem; }
+  .configuration-area { flex-direction: row; gap: 30px; scale: 0.85; }
+  .number-selected { width: 80px; height: 80px; font-size: 2rem; }
+  .corner-decoration { display: none; }
 }

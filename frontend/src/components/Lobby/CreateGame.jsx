@@ -1,105 +1,170 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { socket } from '../../socket'; 
+import { socket } from '../../socket';
 import "../../styles/Lobby/CreateGame.css";
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 const CreateGame = () => {
   const navigate = useNavigate();
-  
-  // Par défaut sur 4 (comme sur la maquette Figure 27)
+
+  // Nombre de joueurs
   const [playerCount, setPlayerCount] = useState(4);
-  
-  // Limites du jeu (Section 4.1 du rapport)
   const minPlayers = 2;
   const maxPlayers = 5;
 
-  // --- LOGIQUE SOCKET.IO ----
+  // Formulaire contexte
+  const [contexteNom, setContexteNom] = useState('');
+  const [contexteLieu, setContexteLieu] = useState('');
+  const [contexteDesc, setContexteDesc] = useState('');
+  const [contexteError, setContexteError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleCreate = () => {
-    // 1. On demande au serveur de créer une salle
-    // On envoie aussi le nombre de joueurs max pour que le serveur le sache
-    socket.emit('create_room', { maxPlayers: playerCount });
+  const handleCreate = async () => {
+    setContexteError('');
+
+    if (!contexteNom.trim()) {
+      setContexteError('Le nom du contexte est obligatoire.');
+      return;
+    }
+
+    if (!contexteLieu.trim()) {
+      setContexteError('Le lieu du contexte est obligatoire.');
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      // 1️⃣ Créer le contexte en base via l'API REST
+      const res = await fetch(`${API_URL}/contexte`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nom: contexteNom.trim(),
+          lieu: contexteLieu.trim(),
+          description: contexteDesc.trim()
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        setContexteError(err.error || 'Erreur lors de la création du contexte.');
+        setSubmitting(false);
+        return;
+      }
+
+      const contexte = await res.json();
+
+      // 2️⃣ Créer la salle avec l'id du contexte fraîchement créé
+      socket.emit('create_room', {
+        maxPlayers: playerCount,
+        contexteId: contexte.id
+      });
+
+    } catch {
+      setContexteError('Impossible de contacter le serveur.');
+      setSubmitting(false);
+    }
   };
 
   useEffect(() => {
-    // 2. On attend la confirmation du serveur avec le code de la salle
     const onRoomCreated = (data) => {
-      console.log("Salle créée :", data.roomId);
-      
-      // 3. On navigue vers le Lobby en passant le Code et le Nb de joueurs
-      navigate('/lobby', { 
-        state: { 
-          roomId: data.roomId, 
-          maxPlayers: playerCount 
-        } 
+      navigate('/lobby', {
+        state: {
+          roomId: data.roomId,
+          maxPlayers: playerCount,
+          contexteId: data.contexteId
+        }
       });
     };
 
     socket.on('room_created', onRoomCreated);
-
-    // Nettoyage de l'écouteur si le composant est démonté
-    return () => {
-      socket.off('room_created', onRoomCreated);
-    };
+    return () => { socket.off('room_created', onRoomCreated); };
   }, [navigate, playerCount]);
 
-  // --- LOGIQUE INTERFACE ---
-
-  const increase = () => {
-    if (playerCount < maxPlayers) setPlayerCount(playerCount + 1);
-  };
-
-  const decrease = () => {
-    if (playerCount > minPlayers) setPlayerCount(playerCount - 1);
-  };
+  const increase = () => { if (playerCount < maxPlayers) setPlayerCount(p => p + 1); };
+  const decrease = () => { if (playerCount > minPlayers) setPlayerCount(p => p - 1); };
 
   return (
     <div className="create-container">
-      {/* Décorations de coins */}
       <div className="corner-decoration top-left"></div>
       <div className="corner-decoration bottom-right"></div>
 
       <h1 className="main-title">THE SOPRA CHALLENGE</h1>
 
+      {/* ── Formulaire contexte ── */}
+      <div className="contexte-form">
+        <p className="contexte-form__title">CONTEXTE DE LA PARTIE</p>
+
+        <div className="contexte-form__fields">
+          <div className="contexte-field">
+            <label className="contexte-field__label">
+              Nom <span className="required">*</span>
+            </label>
+            <input
+              className="contexte-field__input"
+              type="text"
+              placeholder="ex : Recrutement Sopra 2025"
+              value={contexteNom}
+              onChange={e => setContexteNom(e.target.value)}
+              maxLength={100}
+            />
+          </div>
+
+          <div className="contexte-field">
+            <label className="contexte-field__label">
+              Lieu <span className="required">*</span>
+            </label>
+            <input
+              className="contexte-field__input"
+              type="text"
+              placeholder="ex : Siège Lyon"
+              value={contexteLieu}
+              onChange={e => setContexteLieu(e.target.value)}
+              maxLength={100}
+            />
+          </div>
+
+          <div className="contexte-field contexte-field--full">
+            <label className="contexte-field__label">Description</label>
+            <textarea
+              className="contexte-field__input contexte-field__textarea"
+              placeholder="ex : Journée d'intégration pour les nouvelles recrues…"
+              value={contexteDesc}
+              onChange={e => setContexteDesc(e.target.value)}
+              maxLength={300}
+              rows={2}
+            />
+          </div>
+        </div>
+
+        {contexteError && <p className="contexte-form__error">{contexteError}</p>}
+      </div>
+
+      {/* ── Bouton + Sélecteur joueurs ── */}
       <div className="configuration-area">
-        
-        {/* Partie Gauche : Le Bouton Créer */}
+
         <div className="action-side">
-          <button onClick={handleCreate} className="create-btn">
-            CRÉER UNE PARTIE
+          <button
+            onClick={handleCreate}
+            className="create-btn"
+            disabled={submitting || !contexteNom.trim() || !contexteLieu.trim()}
+          >
+            {submitting ? 'CRÉATION…' : 'CRÉER UNE PARTIE'}
           </button>
         </div>
 
-        {/* Partie Droite : Le Sélecteur de nombre "Roulette" */}
         <div className="selector-side">
-          
           <div className="number-wheel">
-            {/* Chiffre du dessus (précédent) */}
-            <div 
-              className="number-faded" 
-              onClick={decrease}
-              role="button" // Améliore l'accessibilité mobile
-              tabIndex={0}
-            >
-              {playerCount > minPlayers ? playerCount - 1 : '\u00A0'} {/* \u00A0 = Espace insécable invisible pour garder la hauteur */}
+            <div className="number-faded" onClick={decrease} role="button" tabIndex={0}>
+              {playerCount > minPlayers ? playerCount - 1 : '\u00A0'}
             </div>
-
-            {/* Chiffre sélectionné */}
-            <div className="number-selected">
-              {playerCount}
-            </div>
-
-            {/* Chiffre du dessous (suivant) */}
-            <div 
-              className="number-faded" 
-              onClick={increase}
-              role="button"
-              tabIndex={0}
-            >
+            <div className="number-selected">{playerCount}</div>
+            <div className="number-faded" onClick={increase} role="button" tabIndex={0}>
               {playerCount < maxPlayers ? playerCount + 1 : '\u00A0'}
             </div>
           </div>
-
           <span className="label-players">JOUEURS</span>
         </div>
 
