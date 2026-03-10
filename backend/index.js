@@ -31,6 +31,11 @@ const cartesRoute = require('./routes/cartes');
 cartesRoute.setDB(db);
 app.use('/cartes', cartesRoute.router);
 
+// ✅ NOUVEAU : Route contexte_partie
+const contexteRoute = require('./routes/contexte');
+contexteRoute.setDB(db);
+app.use('/contexte', contexteRoute.router);
+
 const server = http.createServer(app);
 
 const io = new Server(server, {
@@ -48,11 +53,13 @@ io.on('connection', (socket) => {
   console.log(`Nouvelle connexion : ${socket.id}`);
 
   // CREATION SALLE
+  // ✅ MODIFIÉ : on utilise désormais data.contexteId (envoyé par l'animateur)
   socket.on('create_room', (data) => {
     const roomCode = generateRoomCode();
+    const contexteId = data.contexteId || 1; // Fallback sur le contexte par défaut
     const sql = `INSERT INTO partie (manager_id, contexte_id) VALUES (?, ?)`;
 
-    db.query(sql, [1, 1], (err, result) => {
+    db.query(sql, [1, contexteId], (err, result) => {
       if (err) {
         console.error(err);
         return socket.emit('error_message', "Erreur création partie");
@@ -60,6 +67,7 @@ io.on('connection', (socket) => {
 
       rooms[roomCode] = {
         partieId: result.insertId,
+        contexteId,
         players: [],
         maxPlayers: data.maxPlayers,
         status: 'waiting',
@@ -67,7 +75,7 @@ io.on('connection', (socket) => {
       };
 
       socket.join(roomCode);
-      socket.emit('room_created', { roomId: roomCode });
+      socket.emit('room_created', { roomId: roomCode, contexteId });
     });
   });
 
@@ -75,12 +83,9 @@ io.on('connection', (socket) => {
   socket.on('check_room_availability', (gameCode) => {
     const room = rooms[gameCode];
     if (room) {
-      // TRÈS IMPORTANT : On fait rejoindre la salle au socket pour qu'il reçoive les
-      // mises à jour 'room_taken_update' en temps réel pendant qu'il choisit son pion !
-      socket.join(gameCode); 
-
+      socket.join(gameCode);
       const takenColors = room.players.map(p => p.rawColor);
-      const takenNicknames = room.players.map(p => p.name); 
+      const takenNicknames = room.players.map(p => p.name);
       socket.emit('room_info_update', { takenColors, takenNicknames });
     }
   });
@@ -97,7 +102,6 @@ io.on('connection', (socket) => {
     if (room.players.length >= room.maxPlayers)
       return socket.emit('error_message', "La partie est pleine");
 
-    // Vérification en minuscules pour la sécurité
     const isColorTaken = room.players.some(p => p.rawColor.toLowerCase() === avatarColor.toLowerCase());
 
     if (isColorTaken)
@@ -110,7 +114,6 @@ io.on('connection', (socket) => {
     if (isNameTaken)
       return socket.emit('error_message', "Pseudo déjà utilisé");
 
-    // COULEUR
     const colorMap = {
       '#2ecc71': "vert",
       '#3498db': "bleu",
@@ -119,9 +122,8 @@ io.on('connection', (socket) => {
       '#8b1d82': "violet"
     };
 
-    const colorName = colorMap[avatarColor.toLowerCase()] || "vert"; // Gère la casse
+    const colorName = colorMap[avatarColor.toLowerCase()] || "vert";
 
-    // 1️⃣ INSERT UTILISATEUR
     const sqlUser = `INSERT INTO utilisateur (nom) VALUES (?)`;
 
     db.query(sqlUser, [nickname], (err, userResult) => {
@@ -132,7 +134,6 @@ io.on('connection', (socket) => {
 
       const userId = userResult.insertId;
 
-      // 2️⃣ INSERT JOUEUR
       const sqlJoueur = `INSERT INTO joueur (id, nom) VALUES (?, ?)`;
 
       db.query(sqlJoueur, [userId, nickname], (err2) => {
@@ -144,7 +145,6 @@ io.on('connection', (socket) => {
         const joueurId = userId;
         const partieId = room.partieId;
 
-        // 3️⃣ INSERT JOUEUR_PARTIE
         const sqlLink = `
           INSERT INTO joueur_partie
           (joueur_id, partie_id, couleur, score, position)
@@ -168,7 +168,6 @@ io.on('connection', (socket) => {
 
           io.to(gameCode).emit('update_player_list', room.players);
 
-          // Broadcast pour griser le pion sur les écrans des AUTRES joueurs
           const takenColors = room.players.map(p => p.rawColor);
           const takenNicknames = room.players.map(p => p.name);
 
@@ -241,12 +240,10 @@ io.on('connection', (socket) => {
     else io.to(gameCode).emit('back_to_board');
   });
 
-  // ✅ NOUVEAU : Relais de la question sélectionnée vers l'animateur
   socket.on('question_selected', (data) => {
     io.to(data.gameCode).emit('question_selected', data);
   });
 
-  // ✅ NOUVEAU : Relais de la fermeture de la question vers l'animateur
   socket.on('question_closed', (data) => {
     if(data && data.gameCode) {
       io.to(data.gameCode).emit('question_closed');
