@@ -36,7 +36,7 @@ const GameLobby = () => {
 
     socket.on('game_started', (data) => {
       console.log("Jeu démarré, redirection vers le plateau...");
-      navigate(`/plateau/${data.gameCode}`, { state: { players: data.players } });
+      navigate(`/plateau/${data.gameCode}`, { state: { players: data.players, showTips: true } });
     });
 
     return () => {
