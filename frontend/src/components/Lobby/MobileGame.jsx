@@ -76,7 +76,7 @@ const MobileGame = () => {
     });
 
     // 🏁 FIN DE PARTIE
-    socket.on('game_ended', (rankingData) => {
+    socket.on('game_finished', (rankingData) => {
 
       setRanking(rankingData);
       setViewMode('end');
