@@ -98,6 +98,13 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
       setScreen("choice");
       setQuestion(null);
     }
+    if (onAnswered) onAnswered(stepsToMove);
+    else { setScreen("choice"); setQuestion(null); }
+  };
+
+  const handleBack = () => {
+    if (gameCode) socket.emit("question_closed", { gameCode });
+    if (onBack) onBack();
   };
 
   const startQuestion = async (level) => {
@@ -121,9 +128,21 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
 
   return (
     <>
-      {screen === "choice" && <QuestionChoice theme={theme} onSelectLevel={startQuestion} />}
+      {screen === "choice" && (
+        <QuestionChoice
+          theme={theme}
+          onSelectLevel={startQuestion}
+          onBack={handleBack}
+        />
+      )}
       {screen === "question" && question && (
-        <QuestionRouter question={question} onBack={goChoice} onTimeUp={() => goChoice(0)} />
+        <QuestionRouter
+          question={question}
+          onBack={goChoice}
+          gameCode={gameCode}
+          joueurId={joueurId}
+          onTimeUp={() => goChoice(0)}
+        />
       )}
       {/* ✅ AFFICHAGE DU RÉSULTAT POUR TOUT LE MONDE ICI */}
       {screen === "result" && (
