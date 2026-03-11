@@ -201,8 +201,29 @@ io.on('connection', (socket) => {
     if (!player) return;
     player.currentCell = Math.min(player.currentCell + steps, 31);
     io.to(gameCode).emit("update_positions", room.players);
+      // ✅ Ajout : sauvegarde position en base
+  const sql = `UPDATE joueur_partie SET position = ? WHERE joueur_id = ? AND partie_id = ?`;
+  db.query(sql, [player.currentCell, joueurId, room.partieId], (err) => {
+    if (err) console.error("Erreur update position:", err);
   });
-
+  });
+// MISE À JOUR DU SCORE
+  socket.on('update_score', ({ gameCode, joueurId, points }) => {
+    const room = rooms[gameCode];
+    if (!room) return;
+    // Mise à jour en mémoire
+    const player = room.players.find(p => p.joueurId === joueurId);
+    if (player) {
+    player.score = (player.score || 0) + points;
+    }
+    // Mise à jour en base de données
+    const sql = `UPDATE joueur_partie SET score = score + ? WHERE joueur_id = ? AND partie_id = ?`;
+    db.query(sql, [points, joueurId, room.partieId], (err) => {
+    if (err) console.error("Erreur update score:", err);
+  });
+    // Broadcast à toute la salle
+    io.to(gameCode).emit('update_positions', room.players);
+});
   socket.on('open_question_for_player', ({ gameCode, playerId }) => {
     const room = rooms[gameCode];
     if (!room) return socket.emit('error_message', "Salle introuvable");

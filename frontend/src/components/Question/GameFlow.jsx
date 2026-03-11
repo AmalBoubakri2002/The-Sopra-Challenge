@@ -24,7 +24,7 @@ const THEME_BACKGROUNDS = {
   6: boostBg,
 };
 
-export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onAnswered }) {
+export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onAnswered, onBack, joueurId }) {
   const [screen, setScreen] = useState(null);
   const [question, setQuestion] = useState(null);
   const [carteId, setCarteId] = useState(null);
@@ -85,21 +85,15 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
   }
 
   const goChoice = (steps = 0) => {
-    // Si 'steps' n'est pas un nombre (par exemple l'event d'un clic "Retour"), on le force à 0
     const stepsToMove = typeof steps === "number" ? steps : 0;
+    if (gameCode) socket.emit("question_closed", { gameCode });
+    if (onAnswered) onAnswered(stepsToMove);
+    else { setScreen("choice"); setQuestion(null); }
+  };
 
-    // Prévenir l'animateur que la question est terminée
-    if (gameCode) {
-      socket.emit("question_closed", { gameCode });
-    }
-
-    // Retourner au plateau ou au choix en passant le bon nombre de cases
-    if (onAnswered) {
-      onAnswered(stepsToMove);
-    } else {
-      setScreen("choice");
-      setQuestion(null);
-    }
+  const handleBack = () => {
+    if (gameCode) socket.emit("question_closed", { gameCode });
+    if (onBack) onBack();
   };
 
   const startQuestion = async (level) => {
@@ -142,12 +136,18 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
   return (
     <>
       {screen === "choice" && (
-        <QuestionChoice theme={theme} onSelectLevel={startQuestion} />
+        <QuestionChoice
+          theme={theme}
+          onSelectLevel={startQuestion}
+          onBack={handleBack}
+        />
       )}
       {screen === "question" && question && (
         <QuestionRouter
           question={question}
-          onBack={goChoice} // ✅ CORRECTION : on passe directement la fonction pour qu'elle reçoive le bon nombre de "steps"
+          onBack={goChoice}
+          gameCode={gameCode}
+          joueurId={joueurId}
           onTimeUp={() => goChoice(0)}
         />
       )}

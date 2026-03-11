@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import ResultScreen from "./ResultScreen";
 import "../../styles/Question/QuestionScreen.css";
 
-export default function MCQQuestion({ question, onBack, onTimeUp }) {
+export default function MCQQuestion({ question, onBack, onTimeUp, gameCode, joueurId }) {
   const [timeLeft, setTimeLeft] = useState(30);
   const [selected, setSelected] = useState(null);
   const [showResult, setShowResult] = useState(false);
@@ -44,6 +44,8 @@ export default function MCQQuestion({ question, onBack, onTimeUp }) {
         isCorrect={isCorrect}
         niveau={question.niveau}
         onContinue={onBack}
+        gameCode={gameCode}
+        joueurId={joueurId}
       />
     );
   }
