@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../styles/Question/QuestionScreen.css";
 
-export default function MCQQuestion({ question, onBack, onTimeUp }) {
+export default function MCQQuestion({ question, onBack, onTimeUp, gameCode, joueurId }) {
   const [timeLeft, setTimeLeft] = useState(30);
   const [selected, setSelected] = useState(null);
   const intervalRef = useRef(null);
@@ -36,6 +36,18 @@ export default function MCQQuestion({ question, onBack, onTimeUp }) {
         onBack(correct ? question.niveau : 0);
     }, 1000);
   };
+
+  if (showResult) {
+    return (
+      <ResultScreen
+        isCorrect={isCorrect}
+        niveau={question.niveau}
+        onContinue={onBack}
+        gameCode={gameCode}
+        joueurId={joueurId}
+      />
+    );
+  }
 
   return (
     <div className="qs-screen">

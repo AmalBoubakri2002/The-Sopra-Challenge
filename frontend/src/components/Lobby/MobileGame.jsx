@@ -15,6 +15,7 @@ const MobileGame = () => {
   const [forcedCarteId, setForcedCarteId] = useState(null);
   const [forcedTheme, setForcedTheme] = useState(null);
   const [joueurId, setJoueurId] = useState(null);
+  const [hasAnswered, setHasAnswered] = useState(false);
 
   const getLandscape = () =>
     window.matchMedia('(orientation: landscape)').matches;
@@ -23,19 +24,13 @@ const MobileGame = () => {
 
   useEffect(() => {
     const media = window.matchMedia('(orientation: landscape)');
-
-    const handleOrientationChange = (e) => {
-      setIsLandscape(e.matches);
-    };
-
+    const handleOrientationChange = (e) => setIsLandscape(e.matches);
     setIsLandscape(media.matches);
-
     if (media.addEventListener) {
       media.addEventListener('change', handleOrientationChange);
     } else {
       media.addListener(handleOrientationChange);
     }
-
     return () => {
       if (media.removeEventListener) {
         media.removeEventListener('change', handleOrientationChange);
@@ -52,19 +47,16 @@ const MobileGame = () => {
         alert(data?.message || "Impossible d'ouvrir la question.");
         return;
       }
-
       setForcedCarteId(data.caseNum);
       setForcedTheme(data.theme);
       setJoueurId(data.joueurId);
+      setHasAnswered(false);
       setViewMode('question');
     });
 
     // 🔙 retour plateau
     socket.on('back_to_board', () => {
       setViewMode('board');
-      setForcedCarteId(null);
-      setForcedTheme(null);
-      setJoueurId(null);
     });
 
     // 🏁 FIN DE PARTIE
@@ -95,10 +87,11 @@ const MobileGame = () => {
         steps
       });
     }
-
     setViewMode('board');
     setForcedCarteId(null);
     setForcedTheme(null);
+    setJoueurId(null);
+    setHasAnswered(true);
   };
 
   // 🏆 écran de fin
@@ -123,6 +116,8 @@ const MobileGame = () => {
           forcedCarteId={forcedCarteId}
           forcedTheme={forcedTheme}
           onAnswered={handleAnswered}
+          onBack={() => setViewMode('board')}
+          joueurId={joueurId}
         />
       </div>
     );
@@ -163,7 +158,7 @@ const MobileGame = () => {
             Tournez votre téléphone
           </h2>
           <p style={{ marginTop: '10px', color: '#666', fontSize: '15px' }}>
-            Le plateau est optimisé pour l’affichage en mode paysage.
+            Le plateau est optimisé pour l'affichage en mode paysage.
           </p>
           <div style={{ marginTop: '16px', fontSize: '12px', color: '#999' }}>
             Room: <strong style={{ color: '#4D1D82' }}>{gameCode}</strong>
@@ -195,6 +190,33 @@ const MobileGame = () => {
           >
             Room: <strong style={{ color: '#4D1D82' }}>{gameCode}</strong>
           </div>
+
+          {joueurId && !hasAnswered && (
+  <button
+    onClick={() => setViewMode('question')}
+    style={{
+      position: 'absolute',
+      top: '36px',
+      left: '30px',
+      width: '56px',
+      height: '56px',
+      borderRadius: '50%',
+      background: '#4D1D82',
+      border: '4px solid #1e1e1e',
+      boxShadow: '5px 5px 0 #1e1e1e',
+      fontSize: '26px',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 10,
+      transition: 'transform 0.15s',
+      color: 'white',
+    }}
+  >
+    ▶
+  </button>
+)}
 
           <div
             style={{

@@ -20,7 +20,7 @@ const THEME_BACKGROUNDS = {
   1: recrutementBg, 2: rseBg, 3: formationsBg, 4: histoireBg, 5: integrationBg, 6: boostBg,
 };
 
-export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onAnswered }) {
+export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onAnswered, onBack, joueurId }) {
   const [screen, setScreen] = useState(null);
   const [question, setQuestion] = useState(null);
   const [carteId, setCarteId] = useState(null);
