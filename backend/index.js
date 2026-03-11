@@ -207,14 +207,29 @@ io.on('connection', (socket) => {
 
   // DEPLACEMENT
   socket.on("move_player", ({ gameCode, joueurId, steps }) => {
+
     const room = rooms[gameCode];
     if (!room) return;
+
     const player = room.players.find(p => p.joueurId === joueurId);
     if (!player) return;
-    player.currentCell = Math.min(player.currentCell + steps, 31);
-    io.to(gameCode).emit("update_positions", room.players);
-  });
 
+    player.currentCell = Math.min(player.currentCell + steps, 31);
+
+    io.to(gameCode).emit("update_positions", room.players);
+
+    // 🏁 FIN DE PARTIE
+    if (player.currentCell >= 31) {
+
+      const ranking = [...room.players].sort(
+        (a,b) => b.currentCell - a.currentCell
+      );
+
+      io.to(gameCode).emit("game_finished", ranking);
+
+    }
+
+  });
   socket.on('open_question_for_player', ({ gameCode, playerId }) => {
     const room = rooms[gameCode];
     if (!room) return socket.emit('error_message', "Salle introuvable");
