@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { socket } from '../../socket';
 import Plateau from '../Board/Plateau';
 import GameFlow from '../Question/GameFlow';
@@ -8,6 +8,7 @@ import GameEnd from '../Game/GameEnd'; // ✅ écran fin de partie
 const MobileGame = () => {
 
   const { gameCode } = useParams();
+  const navigate = useNavigate();
 
   const [viewMode, setViewMode] = useState('board');
   const [ranking, setRanking] = useState(null);
@@ -75,19 +76,28 @@ const MobileGame = () => {
     });
 
     // 🏁 FIN DE PARTIE
-    socket.on('game_finished', (rankingData) => {
+    socket.on('game_ended', (rankingData) => {
 
       setRanking(rankingData);
       setViewMode('end');
 
     });
 
+    // Redirection vers /join quand l'animateur termine la partie
+    socket.on('game_ended', () => {
+      navigate('/join', { replace: true });
+    });
+
+    // Redirection vers /join quand l'animateur termine la partie
+    socket.on('game_ended', () => {
+      navigate('/join', { replace: true });
+    });
+
     return () => {
 
       socket.off('open_gameflow');
       socket.off('back_to_board');
-      socket.off('game_finished');
-
+      socket.off('game_ended');
     };
 
   }, [gameCode]);
