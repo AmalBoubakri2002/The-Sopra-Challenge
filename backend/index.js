@@ -225,7 +225,7 @@ io.on('connection', (socket) => {
         (a,b) => b.currentCell - a.currentCell
       );
 
-      io.to(gameCode).emit("game_ended", ranking);
+      io.to(gameCode).emit("game_finished", ranking);
 
     }
 
