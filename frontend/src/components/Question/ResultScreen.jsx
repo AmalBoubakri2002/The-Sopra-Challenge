@@ -1,11 +1,19 @@
 import React, { useEffect } from "react";
 import "../../styles/Question/ResultScreen.css";
 
-export default function ResultScreen({ isCorrect, niveau, onContinue }) {
+export default function ResultScreen({ steps, onContinue }) {
+  // On considère que c'est une "Bonne réponse" si on gagne plus de 0 case
+  const isCorrect = steps > 0;
+
   useEffect(() => {
-    const timer = setTimeout(() => onContinue(isCorrect ? niveau : 0), 3000);
+    const timer = setTimeout(() => onContinue(steps), 3000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [steps, onContinue]);
+
+  // Gestion du texte des points (+x, +0, ou négatif)
+  let pointsText = "+0 case";
+  if (steps > 0) pointsText = `+${steps} case${steps > 1 ? "s" : ""}`;
+  else if (steps < 0) pointsText = `${steps} case${steps < -1 ? "s" : ""}`;
 
   return (
     <div className="result-screen">
@@ -21,7 +29,7 @@ export default function ResultScreen({ isCorrect, niveau, onContinue }) {
         </div>
 
         <div className="result-points">
-          {isCorrect ? `+${niveau} case${niveau > 1 ? "s" : ""}` : "+0 case"}
+          {pointsText}
         </div>
       </div>
     </div>

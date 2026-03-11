@@ -31,12 +31,10 @@ const cartesRoute = require('./routes/cartes');
 cartesRoute.setDB(db);
 app.use('/cartes', cartesRoute.router);
 
-// ✅ NOUVEAU : Route contexte_partie
 const contexteRoute = require('./routes/contexte');
 contexteRoute.setDB(db);
 app.use('/contexte', contexteRoute.router);
 
-// ✅ NOUVEAU : Route manager (login animateur)
 const managerRoute = require('./routes/manager');
 managerRoute.setDB(db);
 app.use('/manager', managerRoute.router);
@@ -58,7 +56,6 @@ io.on('connection', (socket) => {
   console.log(`Nouvelle connexion : ${socket.id}`);
 
   // CREATION SALLE
-  // ✅ MODIFIÉ : on utilise désormais data.contexteId (envoyé par l'animateur)
   socket.on('create_room', (data) => {
     const roomCode = generateRoomCode();
     const contexteId = data.contexteId;
@@ -103,57 +100,34 @@ io.on('connection', (socket) => {
     }
   });
 
-
   // REJOINDRE SALLE
   socket.on('join_room', (data) => {
     const { gameCode, nickname, avatarColor } = data;
     const room = rooms[gameCode];
 
-    if (!room)
-      return socket.emit('error_message', "Salle inexistante");
-
-    if (room.players.length >= room.maxPlayers)
-      return socket.emit('error_message', "La partie est pleine");
+    if (!room) return socket.emit('error_message', "Salle inexistante");
+    if (room.players.length >= room.maxPlayers) return socket.emit('error_message', "La partie est pleine");
 
     const isColorTaken = room.players.some(p => p.rawColor.toLowerCase() === avatarColor.toLowerCase());
+    if (isColorTaken) return socket.emit('error_message', "Ce pion est déjà pris");
 
-    if (isColorTaken)
-      return socket.emit('error_message', "Ce pion est déjà pris");
-
-    const isNameTaken = room.players.some(
-      p => p.name.trim().toLowerCase() === nickname.trim().toLowerCase()
-    );
-
-    if (isNameTaken)
-      return socket.emit('error_message', "Pseudo déjà utilisé");
+    const isNameTaken = room.players.some(p => p.name.trim().toLowerCase() === nickname.trim().toLowerCase());
+    if (isNameTaken) return socket.emit('error_message', "Pseudo déjà utilisé");
 
     const colorMap = {
-      '#2ecc71': "vert",
-      '#3498db': "bleu",
-      '#cf022b': "rouge",
-      '#f1c40f': "jaune",
-      '#8b1d82': "violet"
+      '#2ecc71': "vert", '#3498db': "bleu", '#cf022b': "rouge", '#f1c40f': "jaune", '#8b1d82': "violet"
     };
-
-    const colorName = colorMap[avatarColor.toLowerCase()] || "vert";
+    const colorName = colorMap[avatarColor.toLowerCase()] || "vert"; 
 
     const sqlUser = `INSERT INTO utilisateur (nom) VALUES (?)`;
-
     db.query(sqlUser, [nickname], (err, userResult) => {
-      if (err) {
-        console.error(err);
-        return socket.emit('error_message', "Erreur création utilisateur");
-      }
+      if (err) return socket.emit('error_message', "Erreur création utilisateur");
 
       const userId = userResult.insertId;
-
       const sqlJoueur = `INSERT INTO joueur (id, nom) VALUES (?, ?)`;
 
       db.query(sqlJoueur, [userId, nickname], (err2) => {
-        if (err2) {
-          console.error(err2);
-          return socket.emit('error_message', "Erreur création joueur");
-        }
+        if (err2) return socket.emit('error_message', "Erreur création joueur");
 
         const joueurId = userId;
         const partieId = room.partieId;
@@ -168,12 +142,7 @@ io.on('connection', (socket) => {
           if (err3) console.error("Erreur liaison joueur-partie:", err3);
 
           const newPlayer = {
-            id: socket.id,
-            joueurId,
-            name: nickname,
-            color: colorName,
-            rawColor: avatarColor,
-            currentCell: 0
+            id: socket.id, joueurId: userId, name: nickname, color: colorName, rawColor: avatarColor, currentCell: 0
           };
 
           room.players.push(newPlayer);
@@ -183,7 +152,6 @@ io.on('connection', (socket) => {
 
           const takenColors = room.players.map(p => p.rawColor);
           const takenNicknames = room.players.map(p => p.name);
-
           io.to(gameCode).emit('room_taken_update', { takenColors, takenNicknames });
 
           socket.emit('join_success', { gameCode });
@@ -197,39 +165,30 @@ io.on('connection', (socket) => {
     const room = rooms[roomId];
     if (room && room.hostId === socket.id) {
       room.status = 'playing';
-      io.to(roomId).emit('game_started', {
-        gameCode: roomId,
-        players: room.players
-      });
+      io.to(roomId).emit('game_started', { gameCode: roomId, players: room.players });
     }
   });
 
 
-  // DEPLACEMENT
+  // ✅ CORRECTION 1 : Math.max(0, ...) empêche le joueur de reculer en dessous de la case Départ !
   socket.on("move_player", ({ gameCode, joueurId, steps }) => {
-
     const room = rooms[gameCode];
     if (!room) return;
 
     const player = room.players.find(p => p.joueurId === joueurId);
     if (!player) return;
 
-    player.currentCell = Math.min(player.currentCell + steps, 31);
+    player.currentCell = Math.max(0, Math.min(player.currentCell + steps, 31));
 
     io.to(gameCode).emit("update_positions", room.players);
 
     // 🏁 FIN DE PARTIE
     if (player.currentCell >= 31) {
-
-      const ranking = [...room.players].sort(
-        (a,b) => b.currentCell - a.currentCell
-      );
-
+      const ranking = [...room.players].sort((a,b) => b.currentCell - a.currentCell);
       io.to(gameCode).emit("game_finished", ranking);
-
     }
-
   });
+
   socket.on('open_question_for_player', ({ gameCode, playerId }) => {
     const room = rooms[gameCode];
     if (!room) return socket.emit('error_message', "Salle introuvable");
@@ -238,9 +197,7 @@ io.on('connection', (socket) => {
     const caseNum = player.currentCell;
 
     if (!caseNum || caseNum <= 0) {
-      return io.to(playerId).emit('open_gameflow', {
-        ok: false, message: "Pas de question sur la case départ.", reason: "START_CELL", gameCode
-      });
+      return io.to(playerId).emit('open_gameflow', { ok: false, message: "Pas de question sur la case départ.", reason: "START_CELL", gameCode });
     }
 
     const sql = `
@@ -275,6 +232,20 @@ io.on('connection', (socket) => {
   socket.on('question_closed', (data) => {
     if(data && data.gameCode) {
       io.to(data.gameCode).emit('question_closed');
+    }
+  });
+
+  // ✅ CORRECTION 2 : Relais de l'animateur (qui valide la carte Boost ou Ouverte) vers le joueur
+  socket.on('animateur_evalue_boost', (data) => {
+    if(data && data.gameCode) {
+      io.to(data.gameCode).emit('boost_evaluated', data);
+    }
+  });
+
+  // ✅ CORRECTION 3 : Relais de la réponse écrite par le joueur (Question Ouverte) vers l'animateur
+  socket.on('player_submitted_answer', (data) => {
+    if(data && data.gameCode) {
+      io.to(data.gameCode).emit('player_submitted_answer', data);
     }
   });
 

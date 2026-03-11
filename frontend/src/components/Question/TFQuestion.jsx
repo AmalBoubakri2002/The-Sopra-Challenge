@@ -21,28 +21,24 @@ export default function TFQuestion({ question, onBack, onTimeUp }) {
   const formatTime = (t) => `00:${String(Math.max(0, t)).padStart(2, "0")}`;
 
   const choose = (val) => {
+    if (selected !== null) return;
     setSelected(val);
     clearInterval(intervalRef.current);
+
+    // Vérification de la bonne réponse
+    const rep = question.reponse ? question.reponse.trim().toLowerCase() : "";
+    const isCorrect = (val && rep === "vrai") || (!val && rep === "faux");
+
+    // Envoi du résultat à GameFlow
+    setTimeout(() => {
+        onBack(isCorrect ? question.niveau : 0);
+    }, 1000);
   };
 
   return (
     <div className="qs-screen">
-           <div
-        className="qs-bg"
-        style={{
-          backgroundImage: question?.theme_background
-            ? `url(${question.theme_background})`
-            : "none",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundColor: question?.theme_couleur || "#000",
-        }}
-      />
-{question?.theme_logo && (
-  <div className="theme-logo">
-    <img src={question.theme_logo} alt="logo" />
-  </div>
-)}
+      <div className="qs-bg" style={{ backgroundImage: question?.theme_background ? `url(${question.theme_background})` : "none", backgroundSize: "cover", backgroundPosition: "center", backgroundColor: question?.theme_couleur || "#000" }} />
+      {question?.theme_logo && <div className="theme-logo"><img src={question.theme_logo} alt="logo" /></div>}
       <div className="qs-timer">{formatTime(timeLeft)}</div>
 
       <div className="qs-content">
@@ -52,22 +48,13 @@ export default function TFQuestion({ question, onBack, onTimeUp }) {
         </div>
 
         <div className="qs-answers qs-answers--tf">
-          <button
-            className={`qs-answer ${selected === true ? "qs-answer--selected" : ""}`}
-            onClick={() => choose(true)}
-          >
+          <button className={`qs-answer ${selected === true ? "qs-answer--selected" : ""}`} onClick={() => choose(true)}>
             <span className="qs-text">VRAI</span>
           </button>
-
-          <button
-            className={`qs-answer ${selected === false ? "qs-answer--selected" : ""}`}
-            onClick={() => choose(false)}
-          >
+          <button className={`qs-answer ${selected === false ? "qs-answer--selected" : ""}`} onClick={() => choose(false)}>
             <span className="qs-text">FAUX</span>
           </button>
         </div>
-
-        
       </div>
     </div>
   );

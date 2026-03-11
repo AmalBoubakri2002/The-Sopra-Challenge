@@ -6,7 +6,6 @@ import GameFlow from '../Question/GameFlow';
 import GameEnd from '../Game/GameEnd'; // ✅ écran fin de partie
 
 const MobileGame = () => {
-
   const { gameCode } = useParams();
   const navigate = useNavigate();
 
@@ -23,7 +22,6 @@ const MobileGame = () => {
   const [isLandscape, setIsLandscape] = useState(getLandscape());
 
   useEffect(() => {
-
     const media = window.matchMedia('(orientation: landscape)');
 
     const handleOrientationChange = (e) => {
@@ -45,14 +43,11 @@ const MobileGame = () => {
         media.removeListener(handleOrientationChange);
       }
     };
-
   }, []);
 
   useEffect(() => {
-
     // 📩 Ouvrir question
     socket.on('open_gameflow', (data) => {
-
       if (!data?.ok) {
         alert(data?.message || "Impossible d'ouvrir la question.");
         return;
@@ -62,62 +57,48 @@ const MobileGame = () => {
       setForcedTheme(data.theme);
       setJoueurId(data.joueurId);
       setViewMode('question');
-
     });
 
     // 🔙 retour plateau
     socket.on('back_to_board', () => {
-
       setViewMode('board');
       setForcedCarteId(null);
       setForcedTheme(null);
       setJoueurId(null);
-
     });
 
     // 🏁 FIN DE PARTIE
     socket.on('game_finished', (rankingData) => {
-
       setRanking(rankingData);
       setViewMode('end');
-
     });
 
-    // Redirection vers /join quand l'animateur termine la partie
-    socket.on('game_ended', () => {
-      navigate('/join', { replace: true });
-    });
-
-    // Redirection vers /join quand l'animateur termine la partie
+    // Redirection vers /join quand l'animateur termine ou annule la partie
     socket.on('game_ended', () => {
       navigate('/join', { replace: true });
     });
 
     return () => {
-
       socket.off('open_gameflow');
       socket.off('back_to_board');
+      socket.off('game_finished');
       socket.off('game_ended');
     };
-
-  }, [gameCode]);
+  }, [gameCode, navigate]);
 
   const handleAnswered = (steps) => {
-
-    if (steps > 0 && joueurId) {
-
+    // ✅ CORRECTION ICI : "steps !== 0" permet d'avancer ET de reculer
+    if (steps !== 0 && joueurId) {
       socket.emit('move_player', {
         gameCode,
         joueurId,
         steps
       });
-
     }
 
     setViewMode('board');
     setForcedCarteId(null);
     setForcedTheme(null);
-
   };
 
   // 🏆 écran de fin
@@ -127,7 +108,6 @@ const MobileGame = () => {
 
   // ❓ écran question
   if (viewMode === 'question') {
-
     return (
       <div
         style={{
@@ -146,12 +126,10 @@ const MobileGame = () => {
         />
       </div>
     );
-
   }
 
   // 🎮 plateau
   return (
-
     <div
       className="mobile-game-screen"
       style={{
@@ -163,9 +141,7 @@ const MobileGame = () => {
         overflow: 'hidden',
       }}
     >
-
       {!isLandscape ? (
-
         <div
           className="rotate-phone-message"
           style={{
@@ -182,25 +158,18 @@ const MobileGame = () => {
             fontFamily: 'sans-serif',
           }}
         >
-
           <div style={{ fontSize: '54px', marginBottom: '16px' }}>📱↻</div>
-
           <h2 style={{ margin: 0, fontSize: '22px' }}>
             Tournez votre téléphone
           </h2>
-
           <p style={{ marginTop: '10px', color: '#666', fontSize: '15px' }}>
             Le plateau est optimisé pour l’affichage en mode paysage.
           </p>
-
           <div style={{ marginTop: '16px', fontSize: '12px', color: '#999' }}>
             Room: <strong style={{ color: '#4D1D82' }}>{gameCode}</strong>
           </div>
-
         </div>
-
       ) : (
-
         <div
           className="mobile-board-landscape"
           style={{
@@ -211,7 +180,6 @@ const MobileGame = () => {
             background: '#fff',
           }}
         >
-
           <div
             style={{
               position: 'absolute',
@@ -240,15 +208,10 @@ const MobileGame = () => {
           >
             <Plateau isMobileView={true} />
           </div>
-
         </div>
-
       )}
-
     </div>
-
   );
-
 };
 
 export default MobileGame;

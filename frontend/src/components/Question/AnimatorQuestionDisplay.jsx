@@ -1,85 +1,190 @@
 import React, { useState, useEffect } from "react";
-import { socket } from "../../socket"; // Ajuste le chemin si besoin
+import { socket } from "../../socket"; 
 
 export default function AnimatorQuestionDisplay({ gameCode }) {
   const [currentQuestionData, setCurrentQuestionData] = useState(null);
+  const [playerAnswer, setPlayerAnswer] = useState(null); // ✅ Stocke la réponse écrite du joueur
 
   useEffect(() => {
     if (!gameCode) return;
 
-    // Écoute des événements socket
     const handleQuestionSelected = (data) => {
       setCurrentQuestionData(data);
+      setPlayerAnswer(null); // On réinitialise la réponse quand une nouvelle question arrive
     };
 
-    const handleQuestionClosed = () => {
-      setCurrentQuestionData(null);
+    const handlePlayerAnswer = (data) => {
+      setPlayerAnswer(data.answer); // On sauvegarde le texte envoyé par le joueur
     };
 
     socket.on("question_selected", handleQuestionSelected);
-    socket.on("question_closed", handleQuestionClosed);
+    socket.on("player_submitted_answer", handlePlayerAnswer); // ✅ Écoute la réponse
 
     return () => {
       socket.off("question_selected", handleQuestionSelected);
-      socket.off("question_closed", handleQuestionClosed);
+      socket.off("player_submitted_answer", handlePlayerAnswer);
     };
   }, [gameCode]);
 
-  // Si aucune question n'est en cours, on n'affiche rien
   if (!currentQuestionData) return null;
 
   const { question } = currentQuestionData;
+  const options = Array.isArray(question.options) ? question.options : [];
+  const letters = ["A", "B", "C", "D", "E"];
+
+  let parsedBoostOptions = null;
+  if (question.type === "Boost") {
+    try {
+      const source = question.options;
+      if (typeof source === "string" && source.trim().startsWith("{")) {
+        parsedBoostOptions = JSON.parse(source);
+      } else if (typeof source === "object" && source !== null && !Array.isArray(source)) {
+        parsedBoostOptions = source;
+      }
+    } catch (err) {
+      console.error("Erreur parsing Boost options", err);
+    }
+  }
+
+  const handleBoostEvaluation = (steps) => {
+    // On réutilise l'événement boost pour faire avancer le joueur, ça marche parfaitement pour les questions ouvertes aussi !
+    socket.emit("animateur_evalue_boost", { gameCode, steps });
+    setCurrentQuestionData(null); 
+  };
+
+  const isReponseJSON = typeof question.reponse === 'string' && question.reponse.trim().startsWith('{') && question.reponse.trim().endsWith('}');
 
   return (
     <div style={{
-      marginTop: "20px",
-      padding: "20px",
-      background: question.theme_couleur || "#4D1D82",
-      color: "white",
-      borderRadius: "15px",
-      boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
-      animation: "fadeIn 0.3s ease-in-out"
+      position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh",
+      backgroundColor: "rgba(0, 0, 0, 0.7)", zIndex: 10000, 
+      display: "flex", justifyContent: "center", alignItems: "center"
     }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }}>
-        <h3 style={{ margin: 0 }}>En cours : Question du joueur</h3>
-        <button 
-          onClick={() => setCurrentQuestionData(null)}
-          style={{ background: "transparent", color: "white", border: "1px solid white", padding: "5px 10px", borderRadius: "5px", cursor: "pointer" }}
-        >
-          Fermer
-        </button>
-      </div>
-      <div style={{ background: "rgba(255,255,255,0.1)", padding: "15px", borderRadius: "10px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>
-          {question.niveau && (
-            <span style={{ fontWeight: "bold", background: "white", color: "black", padding: "2px 8px", borderRadius: "10px", fontSize: "14px" }}>
-              Niveau {question.niveau}
-            </span>
-          )}
-          <span style={{ fontStyle: "italic" }}>
-            {question.type}
-          </span>
+      
+      <div style={{
+        width: "90%", maxWidth: "600px", maxHeight: "90vh", overflowY: "auto",
+        padding: "20px", background: question.theme_couleur || "#4D1D82",
+        color: "white", borderRadius: "15px", boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
+        animation: "fadeIn 0.3s ease-in-out"
+      }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }}>
+          <h3 style={{ margin: 0 }}>En cours : Question du joueur</h3>
+          <button 
+            onClick={() => setCurrentQuestionData(null)}
+            style={{ background: "transparent", color: "white", border: "1px solid white", padding: "5px 10px", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}
+          >
+            ✖ Fermer
+          </button>
         </div>
         
-        {/* Texte de la question */}
-        <p style={{ fontSize: "20px", fontWeight: "bold", margin: "10px 0" }}>
-          {question.texte}
-        </p>
-
-        {/* Affichage des options de réponse (S'adapte aux QCM et Boost) */}
-        <div style={{ margin: "15px 0", paddingLeft: "10px", borderLeft: "3px solid white" }}>
-          {question.choix_A && <div><strong>A)</strong> {question.choix_A}</div>}
-          {question.choix_B && <div><strong>B)</strong> {question.choix_B}</div>}
-          {question.choix_C && <div><strong>C)</strong> {question.choix_C}</div>}
-          {question.choix_D && <div><strong>D)</strong> {question.choix_D}</div>}
-        </div>
-
-        {/* Bonne réponse attendue */}
-        {question.reponse && (
-          <p style={{ marginTop: "15px", padding: "10px", background: "rgba(0,0,0,0.3)", borderRadius: "8px" }}>
-            <strong>✅ Réponse attendue :</strong> {question.reponse}
+        <div style={{ background: "rgba(255,255,255,0.1)", padding: "20px", borderRadius: "10px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "15px" }}>
+            {question.niveau && (
+              <span style={{ fontWeight: "bold", background: "white", color: "black", padding: "4px 10px", borderRadius: "10px", fontSize: "14px" }}>
+                Niveau {question.niveau}
+              </span>
+            )}
+            <span style={{ fontStyle: "italic", fontWeight: "bold" }}>
+              {question.type}
+            </span>
+          </div>
+          
+          <p style={{ fontSize: "22px", fontWeight: "bold", margin: "10px 0 20px 0", lineHeight: "1.4", whiteSpace: "pre-wrap" }}>
+            {question.texte}
           </p>
-        )}
+
+          {question.type !== "Boost" && question.type !== "ouverte" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
+              {options.length > 0 && options.map((opt, i) => (
+                <div key={i} style={{ background: "rgba(0,0,0,0.2)", padding: "10px 15px", borderRadius: "8px" }}>
+                  <strong>{letters[i]})</strong> {opt}
+                </div>
+              ))}
+              {question.type === "VF" && options.length === 0 && (
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <div style={{ flex: 1, background: "rgba(0,0,0,0.2)", padding: "10px 15px", borderRadius: "8px", textAlign: "center" }}><strong>Vrai</strong></div>
+                  <div style={{ flex: 1, background: "rgba(0,0,0,0.2)", padding: "10px 15px", borderRadius: "8px", textAlign: "center" }}><strong>Faux</strong></div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {question.reponse && !isReponseJSON && (
+            <div style={{ marginTop: "15px", padding: "15px", background: "#4CAF50", color: "white", borderRadius: "8px", border: "2px solid #2E7D32" }}>
+              <strong style={{ fontSize: "14px", textTransform: "uppercase" }}>✅ Réponse attendue :</strong>
+              <div style={{ fontSize: "18px", marginTop: "10px", fontWeight: "bold", whiteSpace: "pre-wrap", lineHeight: "1.5" }}>
+                {question.reponse}
+              </div>
+            </div>
+          )}
+
+          {/* ✅ NOUVEAU : INTERFACE POUR LES QUESTIONS OUVERTES */}
+          {question.type === "ouverte" && (
+            <div style={{ marginTop: "20px", borderTop: "2px dashed rgba(255,255,255,0.3)", paddingTop: "15px" }}>
+              
+              {/* Affichage de la réponse du joueur en direct */}
+              {playerAnswer ? (
+                <div style={{ background: "rgba(255, 255, 255, 0.2)", padding: "15px", borderRadius: "10px", marginBottom: "15px", borderLeft: "4px solid #FFD700" }}>
+                  <strong style={{ color: "#FFD700", fontSize: "14px", textTransform: "uppercase" }}>🗣 Réponse du joueur :</strong>
+                  <p style={{ fontSize: "18px", fontStyle: "italic", margin: "10px 0 0 0", lineHeight: "1.4" }}>
+                    "{playerAnswer}"
+                  </p>
+                </div>
+              ) : (
+                <div style={{ fontStyle: "italic", opacity: 0.8, marginBottom: "15px", textAlign: "center", padding: "10px" }}>
+                  ⏳ En attente de la réponse tapée par le joueur...
+                </div>
+              )}
+
+              {/* Boutons d'évaluation pour l'animateur */}
+              <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
+                <button 
+                  onClick={() => handleBoostEvaluation(question.niveau)} 
+                  style={{ flex: 1, background: "#4CAF50", color: "white", padding: "12px", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer", fontSize: "16px" }}
+                >
+                  ✅ Valider (+{question.niveau} cases)
+                </button>
+                <button 
+                  onClick={() => handleBoostEvaluation(0)} 
+                  style={{ flex: 1, background: "#F44336", color: "white", padding: "12px", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer", fontSize: "16px" }}
+                >
+                  ❌ Refuser (0 case)
+                </button>
+              </div>
+            </div>
+          )}
+
+          {question.type === "Boost" && parsedBoostOptions && (
+            <div style={{ marginTop: "20px", borderTop: "2px dashed rgba(255,255,255,0.3)", paddingTop: "15px" }}>
+              <strong style={{ display: "block", marginBottom: "15px", color: "#FFD700", fontSize: "16px" }}>
+                ⚡ Cliquez sur un bouton pour faire avancer le joueur :
+              </strong>
+              
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                {Object.entries(parsedBoostOptions).map(([label, pointsStr], idx) => {
+                  const points = parseInt(pointsStr, 10);
+                  const isPositive = points > 0;
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => handleBoostEvaluation(points)}
+                      style={{
+                        background: isPositive ? "#4CAF50" : "#F44336", color: "white", border: "none",
+                        padding: "12px 15px", borderRadius: "8px", cursor: "pointer", fontSize: "16px",
+                        fontWeight: "bold", display: "flex", justifyContent: "space-between"
+                      }}
+                    >
+                      <span>{label}</span>
+                      <span>{points > 0 ? `+${points}` : points} case(s)</span>
+                    </button>
+                  );
+                })}
+               
+              </div>
+            </div>
+          )}
+
+        </div>
       </div>
     </div>
   );
