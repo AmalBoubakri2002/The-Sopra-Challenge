@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { socket } from '../../socket';
 import "../../styles/Lobby/CreateGame.css";
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+import { API_URL } from "../../config";
 
 const CreateGame = () => {
   const navigate = useNavigate();
