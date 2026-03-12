@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../styles/Question/QuestionScreen.css";
 
-export default function MCQQuestion({ question, onBack, onTimeUp, gameCode, joueurId }) {
+export default function MCQQuestion({ question, onBack, gameCode, joueurId }) {
   const [timeLeft, setTimeLeft] = useState(30);
   const [selected, setSelected] = useState(null);
   const intervalRef = useRef(null);
@@ -18,10 +18,10 @@ export default function MCQQuestion({ question, onBack, onTimeUp, gameCode, joue
     if (timeLeft <= 0) {
       clearInterval(intervalRef.current);
       if (selected === null) {
-        onBack(0); // 0 case gagnée si on répond pas
+        onBack(0); // ✅ GameFlow gère le ResultScreen
       }
     }
-  }, [timeLeft, selected, onBack]);
+  }, [timeLeft, selected]);
 
   const formatTime = (t) => `00:${String(Math.max(0, t)).padStart(2, "0")}`;
 
@@ -30,31 +30,23 @@ export default function MCQQuestion({ question, onBack, onTimeUp, gameCode, joue
     setSelected(i);
     clearInterval(intervalRef.current);
     const correct = options[i] === question.reponse;
-    
-    // Attend 1 seconde pour voir sa sélection, puis envoie le résultat à GameFlow
-    setTimeout(() => {
-        onBack(correct ? question.niveau : 0);
-    }, 1000);
+    setTimeout(() => onBack(correct ? question.niveau : 0), 600);
   };
-
-  if (showResult) {
-    return (
-      <ResultScreen
-        isCorrect={isCorrect}
-        niveau={question.niveau}
-        onContinue={onBack}
-        gameCode={gameCode}
-        joueurId={joueurId}
-      />
-    );
-  }
 
   return (
     <div className="qs-screen">
-      <div className="qs-bg" style={{ backgroundImage: question?.theme_background ? `url(${question.theme_background})` : "none", backgroundSize: "cover", backgroundPosition: "center", backgroundColor: question?.theme_couleur || "#000" }} />
-      {question?.theme_logo && <div className="theme-logo"><img src={question.theme_logo} alt="logo" /></div>}
+      <div className="qs-bg" style={{
+        backgroundImage: question?.theme_background ? `url(${question.theme_background})` : "none",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundColor: question?.theme_couleur || "#000",
+      }} />
+      {question?.theme_logo && (
+        <div className="theme-logo">
+          <img src={question.theme_logo} alt="logo" />
+        </div>
+      )}
       <div className="qs-timer">{formatTime(timeLeft)}</div>
-
       <div className="qs-content">
         <div className="qs-toprow">
           <div className="qs-level">{question.niveau}</div>
@@ -62,7 +54,11 @@ export default function MCQQuestion({ question, onBack, onTimeUp, gameCode, joue
         </div>
         <div className="qs-answers">
           {options.map((opt, i) => (
-            <button key={i} className={`qs-answer ${selected === i ? "qs-answer--selected" : ""}`} onClick={() => choose(i)}>
+            <button
+              key={i}
+              className={`qs-answer ${selected === i ? "qs-answer--selected" : ""}`}
+              onClick={() => choose(i)}
+            >
               <span className="qs-letter">{letters[i]}.</span>
               <span className="qs-text">{opt}</span>
             </button>

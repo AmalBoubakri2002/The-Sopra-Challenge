@@ -1,12 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import ResultScreen from "./ResultScreen";
 import "../../styles/Question/QuestionScreen.css";
 
-export default function TFQuestion({ question, onBack, onTimeUp, gameCode, joueurId }) {
+export default function TFQuestion({ question, onBack, gameCode, joueurId }) {
   const [timeLeft, setTimeLeft] = useState(30);
   const [selected, setSelected] = useState(null);
-  const [showResult, setShowResult] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
   const intervalRef = useRef(null);
 
   useEffect(() => {
@@ -18,8 +15,7 @@ export default function TFQuestion({ question, onBack, onTimeUp, gameCode, joueu
     if (timeLeft <= 0) {
       clearInterval(intervalRef.current);
       if (selected === null) {
-        setIsCorrect(false);
-        setShowResult(true);
+        onBack(0); // ✅ GameFlow gère le ResultScreen
       }
     }
   }, [timeLeft, selected]);
@@ -30,38 +26,19 @@ export default function TFQuestion({ question, onBack, onTimeUp, gameCode, joueu
     if (selected !== null) return;
     setSelected(val);
     clearInterval(intervalRef.current);
-    const correct = String(val) === String(question.reponse).toLowerCase() ||
-                    (val === true && question.reponse === "Vrai") ||
-                    (val === false && question.reponse === "Faux");
-    setIsCorrect(correct);
-    setTimeout(() => setShowResult(true), 600);
+    const rep = question.reponse ? question.reponse.trim().toLowerCase() : "";
+    const correct = (val === true && rep === "vrai") || (val === false && rep === "faux");
+    setTimeout(() => onBack(correct ? question.niveau : 0), 600);
   };
-
-  if (showResult) {
-    return (
-      <ResultScreen
-        isCorrect={isCorrect}
-        niveau={question.niveau}
-        onContinue={onBack}
-        gameCode={gameCode}
-        joueurId={joueurId}
-      />
-    );
-  }
 
   return (
     <div className="qs-screen">
-      <div
-        className="qs-bg"
-        style={{
-          backgroundImage: question?.theme_background
-            ? `url(${question.theme_background})`
-            : "none",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundColor: question?.theme_couleur || "#000",
-        }}
-      />
+      <div className="qs-bg" style={{
+        backgroundImage: question?.theme_background ? `url(${question.theme_background})` : "none",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundColor: question?.theme_couleur || "#000",
+      }} />
       {question?.theme_logo && (
         <div className="theme-logo">
           <img src={question.theme_logo} alt="logo" />
@@ -74,7 +51,10 @@ export default function TFQuestion({ question, onBack, onTimeUp, gameCode, joueu
           <div className="qs-question">{question.texte}</div>
         </div>
         <div className="qs-answers qs-answers--tf">
-          <button className={`qs-answer ${selected === true ? "qs-answer--selected" : ""}`} onClick={() => choose(true)}>
+          <button
+            className={`qs-answer ${selected === true ? "qs-answer--selected" : ""}`}
+            onClick={() => choose(true)}
+          >
             <span className="qs-text">VRAI</span>
           </button>
           <button
