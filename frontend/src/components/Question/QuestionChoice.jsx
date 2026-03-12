@@ -9,7 +9,7 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack }) {
     <div className="choice-screen">
       <div className="qs-bg" style={{ "--theme-bg": `url(${theme.background})` }} />
 
-      {/* Bouton retour */}
+      {/* ✅ Bouton retour ajouté par ton collègue */}
       <button className="back-circle" onClick={onBack}>
         ↩
       </button>
@@ -18,11 +18,9 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack }) {
         <h2 className="theme-title">
           {theme?.name || "Choisis un niveau"}
         </h2>
-
         <h3 className="theme-subtitle">
           {theme?.subtitle || ""}
         </h3>
-
         <div className="levels-grid">
           {levels.map((level) => (
             <button
