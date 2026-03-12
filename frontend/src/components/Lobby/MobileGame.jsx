@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { socket } from '../../socket';
 import Plateau from '../Board/Plateau';
 import GameFlow from '../Question/GameFlow';
-import GameEnd from '../Game/GameEnd'; // ✅ écran fin de partie
+import GameEnd from '../Game/GameEnd';
+import NoQuestionLeft from '../Question/Noquestionleft';
 
 const MobileGame = () => {
   const { gameCode } = useParams();
@@ -17,7 +18,8 @@ const MobileGame = () => {
   const [joueurId, setJoueurId] = useState(null);
   const [partieId, setPartieId] = useState(null);
   const [hasAnswered, setHasAnswered] = useState(false);
-  const [tour, setTour] = useState(1); // ✅ tour global du joueur, persist entre les questions
+  const [boostExhausted, setBoostExhausted] = useState(false);
+  const [tour, setTour] = useState(1); // ✅ numéro de tour du joueur
 
   const getLandscape = () =>
     window.matchMedia('(orientation: landscape)').matches;
@@ -46,7 +48,11 @@ const MobileGame = () => {
     // 📩 Ouvrir question
     socket.on('open_gameflow', (data) => {
       if (!data?.ok) {
-        alert(data?.message || "Impossible d'ouvrir la question.");
+        // ✅ Case Boost épuisée → toast + avance d'1 case automatiquement
+        if (data?.reason === "BOOST_EXHAUSTED") {
+          setBoostExhausted(true);
+          socket.emit('move_player', { gameCode, joueurId: data.joueurId || joueurId, steps: 1 });
+        }
         return;
       }
       setForcedCarteId(data.caseNum);
@@ -232,6 +238,13 @@ const MobileGame = () => {
           >
             <Plateau isMobileView={true} />
           </div>
+
+          {/* ✅ Toast Boost épuisé */}
+          {boostExhausted && (
+            <NoQuestionLeft
+              onClose={() => setBoostExhausted(false)}
+            />
+          )}
         </div>
       )}
     </div>

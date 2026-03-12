@@ -234,11 +234,48 @@ io.on('connection', (socket) => {
         return io.to(playerId).emit('open_gameflow', { ok: false, message: "Erreur/Pas de question", gameCode });
       }
       const r = rows[0];
-      io.to(playerId).emit('open_gameflow', {
-        ok: true, gameCode, joueurId: player.joueurId, caseNum: r.case_num, carteId: r.carte_id,
-        partieId: room.partieId, // ✅ NOUVEAU : transmettre le partieId au joueur
-        theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
-      });
+
+      // ✅ Si c'est une carte Boost (theme_id = 6), vérifier qu'il reste des questions disponibles
+      if (r.theme_id === 6) {
+        const sqlCheck = `
+          SELECT COUNT(*) AS total FROM Question q
+          WHERE q.carte_id = ?
+            AND q.id NOT IN (
+              SELECT question_id FROM question_posee WHERE partie_id = ?
+            )
+        `;
+        db.query(sqlCheck, [r.carte_id, room.partieId], (err2, countRows) => {
+          if (err2 || !countRows) {
+            return io.to(playerId).emit('open_gameflow', { ok: false, message: "Erreur vérification Boost", gameCode });
+          }
+          const questionsRestantes = countRows[0].total;
+
+          if (questionsRestantes === 0) {
+            // ✅ Plus de questions Boost disponibles → on saute la case, le joueur avance de 1
+            console.log(`[Boost épuisé] Partie ${room.partieId} — case ${caseNum} skippée pour joueur ${player.joueurId}`);
+            return io.to(playerId).emit('open_gameflow', {
+              ok: false,
+              reason: "BOOST_EXHAUSTED",
+              message: "Plus de questions Boost disponibles, la case est zappée !",
+              gameCode
+            });
+          }
+
+          // ✅ Il reste des questions → on ouvre normalement
+          io.to(playerId).emit('open_gameflow', {
+            ok: true, gameCode, joueurId: player.joueurId, caseNum: r.case_num, carteId: r.carte_id,
+            partieId: room.partieId,
+            theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
+          });
+        });
+      } else {
+        // Carte normale → on ouvre directement
+        io.to(playerId).emit('open_gameflow', {
+          ok: true, gameCode, joueurId: player.joueurId, caseNum: r.case_num, carteId: r.carte_id,
+          partieId: room.partieId,
+          theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
+        });
+      }
     });
   });
 
