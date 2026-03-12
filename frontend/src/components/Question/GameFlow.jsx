@@ -7,7 +7,6 @@ import QuestionChoice from "./QuestionChoice";
 import QuestionRouter from "./QuestionRouter";
 import TimeUp from "./TimeUp";
 import ResultScreen from "./ResultScreen";
-import NoQuestionLeft from "./NoQuestionLeft";
 import { API_URL } from "../../config";
 
 import recrutementBg from "../../assets/theme-backgrounds/recrutementBg.svg";
@@ -16,6 +15,7 @@ import formationsBg from "../../assets/theme-backgrounds/formationsBg.svg";
 import histoireBg from "../../assets/theme-backgrounds/histoireBg.svg";
 import integrationBg from "../../assets/theme-backgrounds/integrationBg.svg";
 import boostBg from "../../assets/theme-backgrounds/boostBg.svg";
+import NoQuestionLeft from "./Noquestionleft";
 
 const THEME_BACKGROUNDS = {
   1: recrutementBg,
