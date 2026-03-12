@@ -169,8 +169,6 @@ io.on('connection', (socket) => {
     }
   });
 
-
-  // ✅ CORRECTION 1 : Math.max(0, ...) empêche le joueur de reculer en dessous de la case Départ !
   socket.on("move_player", ({ gameCode, joueurId, steps }) => {
     const room = rooms[gameCode];
     if (!room) return;
@@ -187,29 +185,31 @@ io.on('connection', (socket) => {
       const ranking = [...room.players].sort((a,b) => b.currentCell - a.currentCell);
       io.to(gameCode).emit("game_finished", ranking);
     }
-      // ✅ Ajout : sauvegarde position en base
-  const sql = `UPDATE joueur_partie SET position = ? WHERE joueur_id = ? AND partie_id = ?`;
-  db.query(sql, [player.currentCell, joueurId, room.partieId], (err) => {
-    if (err) console.error("Erreur update position:", err);
+
+    const sql = `UPDATE joueur_partie SET position = ? WHERE joueur_id = ? AND partie_id = ?`;
+    db.query(sql, [player.currentCell, joueurId, room.partieId], (err) => {
+      if (err) console.error("Erreur update position:", err);
+    });
   });
-  });
-// MISE À JOUR DU SCORE
+
+  // MISE À JOUR DU SCORE
   socket.on('update_score', ({ gameCode, joueurId, points }) => {
     const room = rooms[gameCode];
     if (!room) return;
-    // Mise à jour en mémoire
+
     const player = room.players.find(p => p.joueurId === joueurId);
     if (player) {
-    player.score = (player.score || 0) + points;
+      player.score = (player.score || 0) + points;
     }
-    // Mise à jour en base de données
+
     const sql = `UPDATE joueur_partie SET score = score + ? WHERE joueur_id = ? AND partie_id = ?`;
     db.query(sql, [points, joueurId, room.partieId], (err) => {
-    if (err) console.error("Erreur update score:", err);
-  });
-    // Broadcast à toute la salle
+      if (err) console.error("Erreur update score:", err);
+    });
+
     io.to(gameCode).emit('update_positions', room.players);
-});
+  });
+
   socket.on('open_question_for_player', ({ gameCode, playerId }) => {
     const room = rooms[gameCode];
     if (!room) return socket.emit('error_message', "Salle introuvable");
@@ -236,6 +236,7 @@ io.on('connection', (socket) => {
       const r = rows[0];
       io.to(playerId).emit('open_gameflow', {
         ok: true, gameCode, joueurId: player.joueurId, caseNum: r.case_num, carteId: r.carte_id,
+        partieId: room.partieId, // ✅ NOUVEAU : transmettre le partieId au joueur
         theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
       });
     });
@@ -256,14 +257,12 @@ io.on('connection', (socket) => {
     }
   });
 
-  // ✅ CORRECTION 2 : Relais de l'animateur (qui valide la carte Boost ou Ouverte) vers le joueur
   socket.on('animateur_evalue_boost', (data) => {
     if(data && data.gameCode) {
       io.to(data.gameCode).emit('boost_evaluated', data);
     }
   });
 
-  // ✅ CORRECTION 3 : Relais de la réponse écrite par le joueur (Question Ouverte) vers l'animateur
   socket.on('player_submitted_answer', (data) => {
     if(data && data.gameCode) {
       io.to(data.gameCode).emit('player_submitted_answer', data);
