@@ -4,11 +4,12 @@ import { socket } from "../../socket";
 import "../../styles/Question/QuestionScreen.css";
 
 export default function OpenQuestion({ question, onBack, onTimeUp }) {
-  const { gameCode } = useParams(); // ✅ Récupération du gameCode
+  const { gameCode } = useParams();
   const [timeLeft, setTimeLeft] = useState(30);
   const [text, setText] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(false); // ✅ Savoir si le joueur a validé
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const intervalRef = useRef(null);
+  const startTime = useRef(Date.now()); // ✅ pour calculer tempsRep
 
   useEffect(() => {
     intervalRef.current = setInterval(() => setTimeLeft((t) => t - 1), 1000);
@@ -21,7 +22,7 @@ export default function OpenQuestion({ question, onBack, onTimeUp }) {
       if (text.trim().length === 0) {
         onTimeUp?.();
       } else {
-        submit(); // S'il a écrit quelque chose mais que le temps est écoulé, on envoie quand même
+        submit();
       }
     }
   }, [timeLeft, text, onTimeUp, isSubmitted]);
@@ -32,10 +33,17 @@ export default function OpenQuestion({ question, onBack, onTimeUp }) {
     if (text.trim().length === 0) return;
     clearInterval(intervalRef.current);
     setIsSubmitted(true);
-    
-    // ✅ On envoie la réponse tapée à l'animateur
+    const secondes = Math.round((Date.now() - startTime.current) / 1000);
+    const mm = String(Math.floor(secondes / 60)).padStart(2, "0");
+    const ss = String(secondes % 60).padStart(2, "0");
+    const tempsRep = `00:${mm}:${ss}`;
+
     if (gameCode) {
-      socket.emit("player_submitted_answer", { gameCode, answer: text });
+      socket.emit("player_submitted_answer", {
+        gameCode,
+        answer: text,
+        tempsRep, // ✅ envoyé à l'animateur et au serveur
+      });
     }
   };
 
@@ -63,7 +71,6 @@ export default function OpenQuestion({ question, onBack, onTimeUp }) {
           <div className="qs-question">{question.texte}</div>
         </div>
 
-        {/* ✅ Si soumis, on affiche un message d'attente. Sinon, on affiche le champ texte. */}
         {isSubmitted ? (
           <div style={{ textAlign: "center", marginTop: "40px", padding: "20px", background: "rgba(0,0,0,0.4)", borderRadius: "10px", color: "white" }}>
             <h3 style={{ marginBottom: "10px" }}>Réponse envoyée ! 🚀</h3>
@@ -80,7 +87,6 @@ export default function OpenQuestion({ question, onBack, onTimeUp }) {
                 rows={5}
               />
             </div>
-
             <div className="qs-footer">
               <button className="qs-validate" onClick={submit} disabled={text.trim().length === 0}>
                 Valider

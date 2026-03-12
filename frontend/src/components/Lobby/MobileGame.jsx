@@ -15,7 +15,9 @@ const MobileGame = () => {
   const [forcedCarteId, setForcedCarteId] = useState(null);
   const [forcedTheme, setForcedTheme] = useState(null);
   const [joueurId, setJoueurId] = useState(null);
+  const [partieId, setPartieId] = useState(null);
   const [hasAnswered, setHasAnswered] = useState(false);
+  const [tour, setTour] = useState(1); // ✅ tour global du joueur, persist entre les questions
 
   const getLandscape = () =>
     window.matchMedia('(orientation: landscape)').matches;
@@ -50,6 +52,7 @@ const MobileGame = () => {
       setForcedCarteId(data.caseNum);
       setForcedTheme(data.theme);
       setJoueurId(data.joueurId);
+      setPartieId(data.partieId); // ✅ NOUVEAU : récupérer le partieId
       setHasAnswered(false);
       setViewMode('question');
     });
@@ -79,18 +82,15 @@ const MobileGame = () => {
   }, [gameCode, navigate]);
 
   const handleAnswered = (steps) => {
-    // ✅ CORRECTION ICI : "steps !== 0" permet d'avancer ET de reculer
     if (steps !== 0 && joueurId) {
-      socket.emit('move_player', {
-        gameCode,
-        joueurId,
-        steps
-      });
+      socket.emit('move_player', { gameCode, joueurId, steps });
     }
+    setTour(t => t + 1); // ✅ incrémenter le tour après chaque question répondue
     setViewMode('board');
     setForcedCarteId(null);
     setForcedTheme(null);
     setJoueurId(null);
+    setPartieId(null);
     setHasAnswered(true);
   };
 
@@ -118,6 +118,8 @@ const MobileGame = () => {
           onAnswered={handleAnswered}
           onBack={() => setViewMode('board')}
           joueurId={joueurId}
+          partieId={partieId}
+          tour={tour} // ✅ tour géré dans MobileGame
         />
       </div>
     );

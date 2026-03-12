@@ -5,6 +5,7 @@ export default function MCQQuestion({ question, onBack, gameCode, joueurId }) {
   const [timeLeft, setTimeLeft] = useState(30);
   const [selected, setSelected] = useState(null);
   const intervalRef = useRef(null);
+  const startTime = useRef(Date.now()); // ✅ pour calculer tempsRep
 
   const options = Array.isArray(question.options) ? question.options : [];
   const letters = ["A", "B", "C", "D", "E"];
@@ -18,7 +19,7 @@ export default function MCQQuestion({ question, onBack, gameCode, joueurId }) {
     if (timeLeft <= 0) {
       clearInterval(intervalRef.current);
       if (selected === null) {
-        onBack(0); // ✅ GameFlow gère le ResultScreen
+        onBack(0, { reponseDonnee: null, tempsRep: "00:00:30" });
       }
     }
   }, [timeLeft, selected]);
@@ -30,7 +31,11 @@ export default function MCQQuestion({ question, onBack, gameCode, joueurId }) {
     setSelected(i);
     clearInterval(intervalRef.current);
     const correct = options[i] === question.reponse;
-    setTimeout(() => onBack(correct ? question.niveau : 0), 600);
+    const secondes = Math.round((Date.now() - startTime.current) / 1000);
+    const mm = String(Math.floor(secondes / 60)).padStart(2, "0");
+    const ss = String(secondes % 60).padStart(2, "0");
+    const tempsRep = `00:${mm}:${ss}`;
+    setTimeout(() => onBack(correct ? question.niveau : 0, { reponseDonnee: options[i], tempsRep }), 600);
   };
 
   return (

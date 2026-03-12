@@ -5,6 +5,7 @@ export default function TFQuestion({ question, onBack, gameCode, joueurId }) {
   const [timeLeft, setTimeLeft] = useState(30);
   const [selected, setSelected] = useState(null);
   const intervalRef = useRef(null);
+  const startTime = useRef(Date.now()); // ✅ pour calculer tempsRep
 
   useEffect(() => {
     intervalRef.current = setInterval(() => setTimeLeft((t) => t - 1), 1000);
@@ -15,7 +16,7 @@ export default function TFQuestion({ question, onBack, gameCode, joueurId }) {
     if (timeLeft <= 0) {
       clearInterval(intervalRef.current);
       if (selected === null) {
-        onBack(0); // ✅ GameFlow gère le ResultScreen
+        onBack(0, { reponseDonnee: null, tempsRep: "00:00:30" });
       }
     }
   }, [timeLeft, selected]);
@@ -28,7 +29,12 @@ export default function TFQuestion({ question, onBack, gameCode, joueurId }) {
     clearInterval(intervalRef.current);
     const rep = question.reponse ? question.reponse.trim().toLowerCase() : "";
     const correct = (val === true && rep === "vrai") || (val === false && rep === "faux");
-    setTimeout(() => onBack(correct ? question.niveau : 0), 600);
+    const secondes = Math.round((Date.now() - startTime.current) / 1000);
+    const mm = String(Math.floor(secondes / 60)).padStart(2, "0");
+    const ss = String(secondes % 60).padStart(2, "0");
+    const tempsRep = `00:${mm}:${ss}`;
+    const reponseDonnee = val === true ? "Vrai" : "Faux";
+    setTimeout(() => onBack(correct ? question.niveau : 0, { reponseDonnee, tempsRep }), 600);
   };
 
   return (
