@@ -5,6 +5,7 @@ import Plateau from '../Board/Plateau';
 import GameFlow from '../Question/GameFlow';
 import GameEnd from '../Game/GameEnd';
 import NoQuestionLeft from '../Question/Noquestionleft';
+import ActionFeedback from '../Board/ActionFeedback';
 
 const MobileGame = () => {
   const { gameCode } = useParams();
@@ -20,6 +21,7 @@ const MobileGame = () => {
   const [hasAnswered, setHasAnswered] = useState(false);
   const [boostExhausted, setBoostExhausted] = useState(false);
   const [tour, setTour] = useState(1); // ✅ numéro de tour du joueur
+  const [actionFeedbacks, setActionFeedbacks] = useState([]); // Track active feedback notifications
 
   const getLandscape = () =>
     window.matchMedia('(orientation: landscape)').matches;
@@ -74,6 +76,19 @@ const MobileGame = () => {
       setViewMode('end');
     });
 
+    // ✅ Listen for player answer feedback
+    socket.on('player_answered', (data) => {
+      if (data.steps > 0) {
+        const feedbackId = `${data.joueurId}-${data.timestamp}`;
+        setActionFeedbacks(prev => [...prev, {
+          id: feedbackId,
+          playerName: data.playerName,
+          steps: data.steps,
+          playerColor: data.playerColor
+        }]);
+      }
+    });
+
     // Redirection vers /join quand l'animateur termine ou annule la partie
     socket.on('game_ended', () => {
       navigate('/join', { replace: true });
@@ -84,8 +99,9 @@ const MobileGame = () => {
       socket.off('back_to_board');
       socket.off('game_finished');
       socket.off('game_ended');
+      socket.off('player_answered');
     };
-  }, [gameCode, navigate]);
+  }, [gameCode, navigate, joueurId]);
 
   const handleAnswered = (steps) => {
     // Add delay before moving pawn so result screen is visible for a moment
@@ -244,6 +260,19 @@ const MobileGame = () => {
           >
             <Plateau isMobileView={true} />
           </div>
+
+          {/* ✅ Action Feedback Notifications */}
+          {actionFeedbacks.map((feedback) => (
+            <ActionFeedback
+              key={feedback.id}
+              playerName={feedback.playerName}
+              steps={feedback.steps}
+              playerColor={feedback.playerColor}
+              onComplete={() => {
+                setActionFeedbacks(prev => prev.filter(f => f.id !== feedback.id));
+              }}
+            />
+          ))}
 
           {/* ✅ Toast Boost épuisé */}
           {boostExhausted && (

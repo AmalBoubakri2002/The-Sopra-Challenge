@@ -5,6 +5,7 @@ import { socket } from "../../socket";
 import Board from "./Board";
 import AnimatorQuestionDisplay from "../Question/AnimatorQuestionDisplay";
 import RollAnimation from "../Game/RollAnimation";
+import ActionFeedback from "./ActionFeedback";
 
 export default function Plateau({ isMobileView = false }) {
   const params = useParams();
@@ -42,6 +43,7 @@ export default function Plateau({ isMobileView = false }) {
   );
   const [showRollAnimation, setShowRollAnimation] = useState(false);
   const [currentRollPlayer, setCurrentRollPlayer] = useState(null);
+  const [actionFeedbacks, setActionFeedbacks] = useState([]); // Track active feedback notifications
 
   useEffect(() => {
     if (teams.length === 0 && gameCode) {
@@ -51,8 +53,6 @@ export default function Plateau({ isMobileView = false }) {
     socket.on("update_positions", (updatedPlayers) => {
       setTeams(formatPlayers(updatedPlayers));
     });
-
-
 
     socket.on("player_rolling", (data) => {
       console.log("player_rolling data:", data);
@@ -65,12 +65,26 @@ export default function Plateau({ isMobileView = false }) {
       setCurrentRollPlayer(null);
     });
 
+    // ✅ Listen for player answer feedback
+    socket.on("player_answered", (data) => {
+      if (data.steps > 0) {
+        const feedbackId = `${data.joueurId}-${data.timestamp}`;
+        setActionFeedbacks(prev => [...prev, {
+          id: feedbackId,
+          playerName: data.playerName,
+          steps: data.steps,
+          playerColor: data.playerColor
+        }]);
+      }
+    });
+
     return () => {
       socket.off("update_positions");
       socket.off("player_rolling");
       socket.off("starting_sequence_complete");
+      socket.off("player_answered");
     };
-  }, [gameCode, teams.length]);
+  }, [gameCode, teams]);
 
   const handleMovePlayer = (joueurId, steps) => {
     socket.emit("move_player", { gameCode, joueurId, steps });
@@ -108,6 +122,19 @@ export default function Plateau({ isMobileView = false }) {
         onComplete={() => setShowRollAnimation(false)}
       />
 )}
+
+      {/* ✅ Action Feedback Notifications */}
+      {actionFeedbacks.map((feedback) => (
+        <ActionFeedback
+          key={feedback.id}
+          playerName={feedback.playerName}
+          steps={feedback.steps}
+          playerColor={feedback.playerColor}
+          onComplete={() => {
+            setActionFeedbacks(prev => prev.filter(f => f.id !== feedback.id));
+          }}
+        />
+      ))}
 
       {!isMobileView && (
         <div style={{ position: "absolute", top: 15, left: 20, color: "#999", fontSize: "12px" }}>

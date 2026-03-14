@@ -574,6 +574,13 @@ io.on('connection', (socket) => {
     }
   });
 
+  // ✅ Broadcast player answer feedback to all clients for visual feedback
+  socket.on('player_answered', (data) => {
+    if(data && data.gameCode) {
+      io.to(data.gameCode).emit('player_answered', data);
+    }
+  });
+
   socket.on('get_initial_players', (gameCode) => {
     const room = rooms[gameCode];
     if (room) socket.emit('update_positions', room.players);

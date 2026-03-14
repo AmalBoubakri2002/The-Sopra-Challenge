@@ -81,6 +81,10 @@ const MobileJoin = () => {
     }
     
     if (formData.nickname && formData.avatarColor) {
+      // ✅ Store player info in sessionStorage for feedback display
+      sessionStorage.setItem('playerNickname', formData.nickname);
+      sessionStorage.setItem('playerColor', formData.avatarColor);
+      
       socket.emit('join_room', {
         gameCode: formData.gameCode,
         nickname: formData.nickname,

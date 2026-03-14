@@ -13,6 +13,31 @@ export default function ResultScreen({ isCorrect, niveau, onContinue, gameCode, 
     if (isCorrect && gameCode && joueurId && !scoreSent.current) {
       scoreSent.current = true;
       socket.emit("update_score", { gameCode, joueurId, points: niveau });
+      
+      // ✅ Emit action for visual feedback on all clients
+      // Get player name and color from sessionStorage (set during join)
+      const playerName = sessionStorage.getItem('playerNickname') || 'Joueur';
+      const playerColor = sessionStorage.getItem('playerColor') || '#3498db';
+      
+      // Map hex color to color name for CSS
+      const colorMap = {
+        '#2ecc71': 'vert',
+        '#3498db': 'bleu',
+        '#cf022b': 'rouge',
+        '#f1c40f': 'jaune',
+        '#8b1d82': 'violet',
+      };
+      const colorName = colorMap[playerColor] || 'bleu';
+      
+      socket.emit("player_answered", {
+        gameCode,
+        joueurId,
+        isCorrect: true,
+        steps: niveau,
+        playerName: playerName,
+        playerColor: colorName,
+        timestamp: Date.now()
+      });
     }
 
     // ✅ Retour automatique après 3 secondes
