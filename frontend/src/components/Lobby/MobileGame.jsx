@@ -104,12 +104,19 @@ const MobileGame = () => {
   }, [gameCode, navigate, joueurId]);
 
   const handleAnswered = (steps) => {
-    // Add delay before moving pawn so result screen is visible for a moment
-    if (steps !== 0 && joueurId) {
+    // Always emit move_player, even if steps = 0 (wrong answer)
+    // This ensures the automatic game flow continues to the next player
+    if (joueurId) {
       setTimeout(() => {
         socket.emit('move_player', { gameCode, joueurId, steps });
-      }, 600); // 600ms delay allows result to be seen before movement animation starts
+      }, 600); // 600ms delay allows result to be seen before progression
+    } else {
+      // If no joueurId, still need to progress the game
+      setTimeout(() => {
+        socket.emit('move_player', { gameCode, joueurId: null, steps: 0 });
+      }, 600);
     }
+    
     // Return to board view after result screen animation completes
     setTimeout(() => {
       setViewMode('board');
@@ -119,7 +126,7 @@ const MobileGame = () => {
       setPartieId(null);
       setHasAnswered(true);
       setTour(t => t + 1); // ✅ incrémenter le tour après chaque question répondue
-    }, steps !== 0 ? 1500 : 800); // Longer delay if pawn moves to see the animation, shorter if no movement
+    }, steps !== 0 ? 1500 : 1200); // Slightly longer delay to ensure move_player is processed
   };
 
   // 🏆 écran de fin

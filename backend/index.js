@@ -413,6 +413,16 @@ io.on('connection', (socket) => {
     const player = room.players.find(p => p.joueurId === joueurId);
     if (!player) return;
 
+    // ✅ If steps = 0 (wrong answer or timeout), skip animation and go to next player immediately
+    if (steps === 0) {
+      if (room.gamePhase === 'auto_flow' && room.turnOrder) {
+        setTimeout(() => {
+          moveToNextPlayerAuto(gameCode);
+        }, 500); // Quick progression to next player
+      }
+      return;
+    }
+
     // Add delay before starting animation so result screen is visible (500ms)
     setTimeout(() => {
       let currentStep = 0;
