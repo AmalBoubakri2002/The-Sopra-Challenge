@@ -4,6 +4,7 @@ import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { socket } from "../../socket";
 import Board from "./Board";
 import AnimatorQuestionDisplay from "../Question/AnimatorQuestionDisplay";
+import RollAnimation from "../Game/RollAnimation";
 
 export default function Plateau({ isMobileView = false }) {
   const params = useParams();
@@ -39,15 +40,36 @@ export default function Plateau({ isMobileView = false }) {
   const [teams, setTeams] = useState(
     location.state?.players ? formatPlayers(location.state.players) : []
   );
+  const [showRollAnimation, setShowRollAnimation] = useState(false);
+  const [currentRollPlayer, setCurrentRollPlayer] = useState(null);
 
   useEffect(() => {
     if (teams.length === 0 && gameCode) {
       socket.emit('get_initial_players', gameCode);
     }
+    
     socket.on("update_positions", (updatedPlayers) => {
       setTeams(formatPlayers(updatedPlayers));
     });
-    return () => socket.off("update_positions");
+
+
+
+    socket.on("player_rolling", (data) => {
+      console.log("player_rolling data:", data);
+      setCurrentRollPlayer(data);
+      setShowRollAnimation(true);
+    });
+
+    socket.on("starting_sequence_complete", () => {
+      setShowRollAnimation(false);
+      setCurrentRollPlayer(null);
+    });
+
+    return () => {
+      socket.off("update_positions");
+      socket.off("player_rolling");
+      socket.off("starting_sequence_complete");
+    };
   }, [gameCode, teams.length]);
 
   const handleMovePlayer = (joueurId, steps) => {
@@ -78,6 +100,15 @@ export default function Plateau({ isMobileView = false }) {
 
   return (
     <div style={containerStyle}>
+      {showRollAnimation && currentRollPlayer && (
+      <RollAnimation 
+        playerName={currentRollPlayer.playerName}
+        playerColor={currentRollPlayer.playerColor}
+        finalValue={currentRollPlayer.steps}
+        onComplete={() => setShowRollAnimation(false)}
+      />
+)}
+
       {!isMobileView && (
         <div style={{ position: "absolute", top: 15, left: 20, color: "#999", fontSize: "12px" }}>
           Room: <span style={{color: "#4D1D82", fontWeight: "bold"}}>{gameCode}</span>

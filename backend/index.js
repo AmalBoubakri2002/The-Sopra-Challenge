@@ -51,6 +51,12 @@ function generateRoomCode() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
+// Returns a shuffled array of unique steps [1–6], one per player
+function assignUniqueStartingSteps(playerCount) {
+  const shuffled = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, playerCount);
+}
+
 io.on('connection', (socket) => {
 
   console.log(`Nouvelle connexion : ${socket.id}`);
@@ -163,12 +169,96 @@ io.on('connection', (socket) => {
   // START GAME
   socket.on('start_game', (roomId) => {
     const room = rooms[roomId];
-    if (room && room.hostId === socket.id) {
-      room.status = 'playing';
-      io.to(roomId).emit('game_started', { gameCode: roomId, players: room.players });
-    }
+    if (!room || room.hostId !== socket.id) return;
+
+    room.status = 'playing';
+
+    // 1. Reset all players to cell 0
+    room.players.forEach((player) => {
+      player.currentCell = 0;
+    });
+
+    // Emit initial game started event
+    io.to(roomId).emit('game_started', {
+      gameCode: roomId,
+      players: room.players
+    });
+
+    io.to(roomId).emit('update_positions', room.players);
+
+    // Start the game flow after tips timeout
+    setTimeout(() => {
+      // Generate random permutation of 1-6
+      const startingSteps = assignUniqueStartingSteps(room.players.length);
+
+      // Create roll sequence data
+      const rollSequence = room.players.map((player, index) => ({
+        id: player.id,
+        joueurId: player.joueurId,
+        name: player.name,
+        color: player.color,
+        steps: startingSteps[index]
+      }));
+
+      // Execute roll sequence sequentially (wait for each player to complete before next)
+      function executeRollSequence(playerIndex) {
+        if (playerIndex >= rollSequence.length) {
+          // All players have finished rolling and moving
+          io.to(roomId).emit('starting_sequence_complete', {
+            players: room.players
+          });
+          return;
+        }
+
+        const rollData = rollSequence[playerIndex];
+
+        // Tell everyone to show this player's roll animation
+        io.to(roomId).emit('player_rolling', {
+          playerId: rollData.id,
+          playerName: rollData.name,
+          playerColor: rollData.color,
+          steps: rollData.steps
+        });
+
+        // Wait for roll animation to complete (2500ms roll + 500ms delay)
+        setTimeout(() => {
+          const player = room.players.find(p => p.joueurId === rollData.joueurId);
+          if (player) {
+            // Move pawn step by step
+            let currentStep = 0;
+            const steps = rollData.steps;
+
+            const stepInterval = setInterval(() => {
+              currentStep++;
+              player.currentCell += 1;
+
+              // Emit position update for smooth step animation
+              io.to(roomId).emit('update_positions', room.players);
+
+              if (currentStep >= steps) {
+                clearInterval(stepInterval);
+
+                // This player is done, move to next player
+                setTimeout(() => {
+                  executeRollSequence(playerIndex + 1);
+                }, 800); // Small delay before next player rolls
+              }
+            }, 600); // 600ms per step for smooth animation
+          } else {
+            // Skip to next player if not found
+            setTimeout(() => {
+              executeRollSequence(playerIndex + 1);
+            }, 500);
+          }
+        }, 5500); // Wait for roll animation to slow down and land (3500ms) + display result (2000ms)
+      }
+
+      // Start the sequential roll sequence
+      executeRollSequence(0);
+    }, 0); // Start immediately
   });
 
+  // DEPLACEMENT
   socket.on("move_player", ({ gameCode, joueurId, steps }) => {
     const room = rooms[gameCode];
     if (!room) return;

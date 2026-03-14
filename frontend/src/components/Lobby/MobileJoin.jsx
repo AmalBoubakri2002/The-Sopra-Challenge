@@ -48,7 +48,8 @@ const MobileJoin = () => {
         state: {
           gameCode: data.gameCode,
           nickname: formData.nickname,
-          avatarColor: formData.avatarColor
+          avatarColor: formData.avatarColor,
+          showTips: true
         }
       });
     });
