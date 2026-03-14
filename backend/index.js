@@ -57,6 +57,127 @@ function assignUniqueStartingSteps(playerCount) {
   return shuffled.slice(0, playerCount);
 }
 
+// ✅ Helper function to automatically open question for a player in auto flow
+function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
+  const room = rooms[gameCode];
+  if (!room) return;
+  
+  const player = room.players.find(p => p.id === playerId);
+  if (!player) return;
+  
+  const caseNum = player.currentCell;
+
+  // No question on start cell
+  if (!caseNum || caseNum <= 0) {
+    // Move to next player automatically
+    moveToNextPlayerAuto(gameCode);
+    return;
+  }
+
+  const sql = `
+    SELECT cp.num AS case_num, cp.cartes_id AS carte_id, cp.theme_id AS theme_id,
+           c.titre AS carte_titre, t.nom AS theme_nom, t.couleur AS theme_couleur, t.logo AS theme_logo
+    FROM case_plateau cp
+    JOIN cartes c ON cp.cartes_id = c.id
+    JOIN theme t ON cp.theme_id = t.id
+    WHERE cp.num = ? LIMIT 1`;
+
+  db.query(sql, [caseNum], (err, rows) => {
+    if (err || !rows || rows.length === 0) {
+      // Move to next player on error
+      moveToNextPlayerAuto(gameCode);
+      return;
+    }
+    
+    const r = rows[0];
+
+    // ✅ Check if it's a Boost card (theme_id = 6)
+    if (r.theme_id === 6) {
+      const sqlCheck = `
+        SELECT COUNT(*) AS total FROM Question q
+        WHERE q.carte_id = ?
+          AND q.id NOT IN (
+            SELECT question_id FROM question_posee WHERE partie_id = ?
+          )
+      `;
+      db.query(sqlCheck, [r.carte_id, room.partieId], (err2, countRows) => {
+        if (err2 || !countRows) {
+          moveToNextPlayerAuto(gameCode);
+          return;
+        }
+        
+        const questionsRestantes = countRows[0].total;
+
+        if (questionsRestantes === 0) {
+          // No questions left, skip to next player with automatic move
+          console.log(`[Boost épuisé] Partie ${room.partieId} — case ${caseNum} skippée pour joueur ${joueurId}`);
+          io.to(playerId).emit('open_gameflow', {
+            ok: false,
+            reason: "BOOST_EXHAUSTED",
+            message: "Plus de questions Boost disponibles, la case est zappée !",
+            gameCode
+          });
+          // Automatically move player +1 and proceed to next player in auto flow
+          setTimeout(() => {
+            // Simulate move_player call
+            if (player) {
+              player.currentCell = Math.max(0, Math.min(player.currentCell + 1, 31));
+              io.to(gameCode).emit("update_positions", room.players);
+              
+              // Check game end
+              if (player.currentCell >= 31) {
+                const ranking = [...room.players].sort((a, b) => b.currentCell - a.currentCell);
+                io.to(gameCode).emit("game_finished", ranking);
+                room.status = 'finished';
+                room.gamePhase = null;
+                return;
+              }
+              
+              // Proceed to next player
+              setTimeout(() => {
+                moveToNextPlayerAuto(gameCode);
+              }, 1000);
+            }
+          }, 500);
+          return;
+        }
+
+        // Open the question normally
+        io.to(playerId).emit('open_gameflow', {
+          ok: true, gameCode, joueurId, caseNum: r.case_num, carteId: r.carte_id,
+          partieId: room.partieId, isAutoFlow: true,
+          theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
+        });
+      });
+    } else {
+      // Normal card - open directly
+      io.to(playerId).emit('open_gameflow', {
+        ok: true, gameCode, joueurId, caseNum: r.case_num, carteId: r.carte_id,
+        partieId: room.partieId, isAutoFlow: true,
+        theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
+      });
+    }
+  });
+}
+
+// ✅ Helper function to move to the next player in the automatic flow
+function moveToNextPlayerAuto(gameCode) {
+  const room = rooms[gameCode];
+  if (!room || !room.turnOrder) return;
+
+  // Move to next player in the turn order
+  room.currentTurnIndex = (room.currentTurnIndex + 1) % room.turnOrder.length;
+  const nextPlayerJoueurId = room.turnOrder[room.currentTurnIndex];
+  const nextPlayer = room.players.find(p => p.joueurId === nextPlayerJoueurId);
+
+  if (nextPlayer) {
+    // Auto-open question for next player after a short delay
+    setTimeout(() => {
+      openQuestionForPlayerAuto(gameCode, nextPlayer.id, nextPlayerJoueurId);
+    }, 800); // Wait for animations to settle
+  }
+}
+
 io.on('connection', (socket) => {
 
   console.log(`Nouvelle connexion : ${socket.id}`);
@@ -204,9 +325,35 @@ io.on('connection', (socket) => {
       function executeRollSequence(playerIndex) {
         if (playerIndex >= rollSequence.length) {
           // All players have finished rolling and moving
+          
+          // ✅ CREATE TURN ORDER based on dice rolls (smallest first)
+          const turnOrder = rollSequence
+            .map((rollData, index) => ({
+              ...rollData,
+              steps: rollData.steps
+            }))
+            .sort((a, b) => a.steps - b.steps) // Sort by dice roll (smallest first)
+            .map(rollData => rollData.joueurId);
+          
+          // ✅ Set up automatic game flow
+          room.turnOrder = turnOrder;
+          room.currentTurnIndex = 0;
+          room.gamePhase = 'auto_flow'; // Mark game as in automatic flow
+          
           io.to(roomId).emit('starting_sequence_complete', {
-            players: room.players
+            players: room.players,
+            turnOrder: turnOrder
           });
+          
+          // ✅ Automatically ask the first player a question after a short delay
+          setTimeout(() => {
+            const firstPlayerJoueurId = turnOrder[0];
+            const firstPlayer = room.players.find(p => p.joueurId === firstPlayerJoueurId);
+            if (firstPlayer) {
+              openQuestionForPlayerAuto(roomId, firstPlayer.id, firstPlayerJoueurId);
+            }
+          }, 1000); // 1 second delay before first question
+          
           return;
         }
 
@@ -285,6 +432,16 @@ io.on('connection', (socket) => {
           if (player.currentCell >= 31) {
             const ranking = [...room.players].sort((a, b) => b.currentCell - a.currentCell);
             io.to(gameCode).emit("game_finished", ranking);
+            room.status = 'finished';
+            room.gamePhase = null; // Stop auto flow
+            return;
+          }
+
+          // ✅ In automatic flow, automatically move to next player
+          if (room.gamePhase === 'auto_flow' && room.turnOrder) {
+            setTimeout(() => {
+              moveToNextPlayerAuto(gameCode);
+            }, 1000); // Wait 1 second before asking next player
           }
 
           // Update database with final position
@@ -318,6 +475,12 @@ io.on('connection', (socket) => {
   socket.on('open_question_for_player', ({ gameCode, playerId }) => {
     const room = rooms[gameCode];
     if (!room) return socket.emit('error_message', "Salle introuvable");
+    
+    // ✅ Check if auto flow is running - cannot request manual questions during auto flow
+    if (room.gamePhase === 'auto_flow') {
+      return socket.emit('error_message', "Le jeu est en mode automatique. Les questions sont gérées automatiquement.");
+    }
+    
     const player = room.players.find(p => p.id === playerId);
     if (!player) return socket.emit('error_message', "Joueur introuvable");
     const caseNum = player.currentCell;
