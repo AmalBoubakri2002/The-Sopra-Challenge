@@ -255,7 +255,7 @@ io.on('connection', (socket) => {
 
       // Start the sequential roll sequence
       executeRollSequence(0);
-    }, 0); // Start immediately
+    }, 1500); // Delay 1.5 seconds before starting the first player's roll
   });
 
   // DEPLACEMENT
@@ -266,20 +266,35 @@ io.on('connection', (socket) => {
     const player = room.players.find(p => p.joueurId === joueurId);
     if (!player) return;
 
-    player.currentCell = Math.max(0, Math.min(player.currentCell + steps, 31));
+    // Add delay before starting animation so result screen is visible (500ms)
+    setTimeout(() => {
+      let currentStep = 0;
+      const totalSteps = steps;
 
-    io.to(gameCode).emit("update_positions", room.players);
+      const stepInterval = setInterval(() => {
+        currentStep++;
+        player.currentCell = Math.max(0, Math.min(player.currentCell + 1, 31));
 
-    // 🏁 FIN DE PARTIE
-    if (player.currentCell >= 31) {
-      const ranking = [...room.players].sort((a,b) => b.currentCell - a.currentCell);
-      io.to(gameCode).emit("game_finished", ranking);
-    }
+        // Emit position update for smooth step animation
+        io.to(gameCode).emit("update_positions", room.players);
 
-    const sql = `UPDATE joueur_partie SET position = ? WHERE joueur_id = ? AND partie_id = ?`;
-    db.query(sql, [player.currentCell, joueurId, room.partieId], (err) => {
-      if (err) console.error("Erreur update position:", err);
-    });
+        if (currentStep >= totalSteps) {
+          clearInterval(stepInterval);
+
+          // After movement animation completes, check for game end
+          if (player.currentCell >= 31) {
+            const ranking = [...room.players].sort((a, b) => b.currentCell - a.currentCell);
+            io.to(gameCode).emit("game_finished", ranking);
+          }
+
+          // Update database with final position
+          const sql = `UPDATE joueur_partie SET position = ? WHERE joueur_id = ? AND partie_id = ?`;
+          db.query(sql, [player.currentCell, joueurId, room.partieId], (err) => {
+            if (err) console.error("Erreur update position:", err);
+          });
+        }
+      }, 600); // 600ms per step for smooth animation
+    }, 500); // Wait 500ms before starting animation
   });
 
   // MISE À JOUR DU SCORE

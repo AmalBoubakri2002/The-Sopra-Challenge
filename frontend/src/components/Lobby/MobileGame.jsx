@@ -88,16 +88,22 @@ const MobileGame = () => {
   }, [gameCode, navigate]);
 
   const handleAnswered = (steps) => {
+    // Add delay before moving pawn so result screen is visible for a moment
     if (steps !== 0 && joueurId) {
-      socket.emit('move_player', { gameCode, joueurId, steps });
+      setTimeout(() => {
+        socket.emit('move_player', { gameCode, joueurId, steps });
+      }, 600); // 600ms delay allows result to be seen before movement animation starts
     }
-    setTour(t => t + 1); // ✅ incrémenter le tour après chaque question répondue
-    setViewMode('board');
-    setForcedCarteId(null);
-    setForcedTheme(null);
-    setJoueurId(null);
-    setPartieId(null);
-    setHasAnswered(true);
+    // Return to board view after result screen animation completes
+    setTimeout(() => {
+      setViewMode('board');
+      setForcedCarteId(null);
+      setForcedTheme(null);
+      setJoueurId(null);
+      setPartieId(null);
+      setHasAnswered(true);
+      setTour(t => t + 1); // ✅ incrémenter le tour après chaque question répondue
+    }, steps !== 0 ? 1500 : 800); // Longer delay if pawn moves to see the animation, shorter if no movement
   };
 
   // 🏆 écran de fin
