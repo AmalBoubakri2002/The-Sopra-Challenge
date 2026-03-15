@@ -6,6 +6,7 @@ import GameFlow from '../Question/GameFlow';
 import GameEnd from '../Game/GameEnd';
 import NoQuestionLeft from '../Question/Noquestionleft';
 import ActionFeedback from '../Board/ActionFeedback';
+import InfoModal from '../Board/InfoModal';
 
 const MobileGame = () => {
   const { gameCode } = useParams();
@@ -18,14 +19,15 @@ const MobileGame = () => {
   const [forcedTheme, setForcedTheme] = useState(null);
   const [joueurId, setJoueurId] = useState(null);
   const [partieId, setPartieId] = useState(null);
-  const [hasAnswered, setHasAnswered] = useState(false);
   const [boostExhausted, setBoostExhausted] = useState(false);
-  const [tour, setTour] = useState(1); // ✅ numéro de tour du joueur
-  const [actionFeedbacks, setActionFeedbacks] = useState([]); // Track active feedback notifications
+  const [showInfo, setShowInfo] = useState(false);
+  const [tour, setTour] = useState(1);
+  const [actionFeedbacks, setActionFeedbacks] = useState([]);
 
-  const getLandscape = () =>
-    window.matchMedia('(orientation: landscape)').matches;
+  // true = une question est en attente de réponse (bouton ▶ visible)
+  const [questionPending, setQuestionPending] = useState(false);
 
+  const getLandscape = () => window.matchMedia('(orientation: landscape)').matches;
   const [isLandscape, setIsLandscape] = useState(getLandscape());
 
   useEffect(() => {
@@ -50,7 +52,6 @@ const MobileGame = () => {
     // 📩 Ouvrir question
     socket.on('open_gameflow', (data) => {
       if (!data?.ok) {
-        // ✅ Case Boost épuisée → toast + avance d'1 case automatiquement
         if (data?.reason === "BOOST_EXHAUSTED") {
           setBoostExhausted(true);
           socket.emit('move_player', { gameCode, joueurId: data.joueurId || joueurId, steps: 1 });
@@ -60,8 +61,8 @@ const MobileGame = () => {
       setForcedCarteId(data.caseNum);
       setForcedTheme(data.theme);
       setJoueurId(data.joueurId);
-      setPartieId(data.partieId); // ✅ NOUVEAU : récupérer le partieId
-      setHasAnswered(false);
+      setPartieId(data.partieId);
+      setQuestionPending(true); // ✅ question en attente
       setViewMode('question');
     });
 
@@ -76,7 +77,7 @@ const MobileGame = () => {
       setViewMode('end');
     });
 
-    // ✅ Listen for player answer feedback
+    // Feedback réponse joueur
     socket.on('player_answered', (data) => {
       if (data.steps > 0) {
         const feedbackId = `${data.joueurId}-${data.timestamp}`;
@@ -89,9 +90,13 @@ const MobileGame = () => {
       }
     });
 
-    // Redirection vers /join quand l'animateur termine ou annule la partie
+    // Redirection quand l'animateur termine ou annule
     socket.on('game_ended', () => {
-      navigate('/join', { replace: true });
+      setViewMode(prev => {
+        if (prev === 'end') return prev;
+        navigate('/join', { replace: true });
+        return prev;
+      });
     });
 
     return () => {
@@ -104,57 +109,48 @@ const MobileGame = () => {
   }, [gameCode, navigate, joueurId]);
 
   const handleAnswered = (steps) => {
-    // Always emit move_player, even if steps = 0 (wrong answer)
-    // This ensures the automatic game flow continues to the next player
     if (joueurId) {
       setTimeout(() => {
         socket.emit('move_player', { gameCode, joueurId, steps });
-      }, 600); // 600ms delay allows result to be seen before progression
+      }, 600);
     } else {
-      // If no joueurId, still need to progress the game
       setTimeout(() => {
         socket.emit('move_player', { gameCode, joueurId: null, steps: 0 });
       }, 600);
     }
-    
-    // Return to board view after result screen animation completes
+
     setTimeout(() => {
       setViewMode('board');
       setForcedCarteId(null);
       setForcedTheme(null);
       setJoueurId(null);
       setPartieId(null);
-      setHasAnswered(true);
-      setTour(t => t + 1); // ✅ incrémenter le tour après chaque question répondue
-    }, steps !== 0 ? 1500 : 1200); // Slightly longer delay to ensure move_player is processed
+      setQuestionPending(false); // ✅ question terminée, bouton ▶ disparaît
+      setTour(t => t + 1);
+    }, steps !== 0 ? 1500 : 1200);
   };
 
   // 🏆 écran de fin
   if (viewMode === 'end') {
-    return <GameEnd ranking={ranking} />;
+    return <GameEnd ranking={ranking} isAnimator={false} />;
   }
 
   // ❓ écran question
   if (viewMode === 'question') {
     return (
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          width: '100vw',
-          height: '100dvh',
-          background: '#fff',
-          overflow: 'hidden',
-        }}
-      >
+      <div style={{
+        position: 'fixed', inset: 0,
+        width: '100vw', height: '100dvh',
+        background: '#fff', overflow: 'hidden',
+      }}>
         <GameFlow
           forcedCarteId={forcedCarteId}
           forcedTheme={forcedTheme}
           onAnswered={handleAnswered}
-          onBack={() => setViewMode('board')}
+          onBack={() => setViewMode('board')} // ↩ dans QuestionChoice → retour plateau
           joueurId={joueurId}
           partieId={partieId}
-          tour={tour} // ✅ tour géré dans MobileGame
+          tour={tour}
         />
       </div>
     );
@@ -165,35 +161,24 @@ const MobileGame = () => {
     <div
       className="mobile-game-screen"
       style={{
-        position: 'fixed',
-        inset: 0,
-        width: '100vw',
-        height: '100dvh',
-        background: '#fff',
-        overflow: 'hidden',
+        position: 'fixed', inset: 0,
+        width: '100vw', height: '100dvh',
+        background: '#fff', overflow: 'hidden',
       }}
     >
       {!isLandscape ? (
         <div
           className="rotate-phone-message"
           style={{
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            textAlign: 'center',
-            padding: '24px',
-            boxSizing: 'border-box',
-            color: '#4D1D82',
-            fontFamily: 'sans-serif',
+            width: '100%', height: '100%',
+            display: 'flex', flexDirection: 'column',
+            justifyContent: 'center', alignItems: 'center',
+            textAlign: 'center', padding: '24px',
+            boxSizing: 'border-box', color: '#4D1D82', fontFamily: 'sans-serif',
           }}
         >
           <div style={{ fontSize: '54px', marginBottom: '16px' }}>📱↻</div>
-          <h2 style={{ margin: 0, fontSize: '22px' }}>
-            Tournez votre téléphone
-          </h2>
+          <h2 style={{ margin: 0, fontSize: '22px' }}>Tournez votre téléphone</h2>
           <p style={{ marginTop: '10px', color: '#666', fontSize: '15px' }}>
             Le plateau est optimisé pour l'affichage en mode paysage.
           </p>
@@ -205,70 +190,73 @@ const MobileGame = () => {
         <div
           className="mobile-board-landscape"
           style={{
-            position: 'relative',
-            width: '100vw',
-            height: '100dvh',
-            overflow: 'hidden',
-            background: '#fff',
+            position: 'relative', width: '100vw', height: '100dvh',
+            overflow: 'hidden', background: '#fff',
           }}
         >
-          <div
-            style={{
-              position: 'absolute',
-              top: '8px',
-              left: '10px',
-              zIndex: 20,
-              fontSize: '12px',
-              color: '#999',
-              background: 'rgba(255,255,255,0.92)',
-              padding: '4px 8px',
-              borderRadius: '8px',
-            }}
-          >
+          <div style={{
+            position: 'absolute', top: '8px', left: '10px', zIndex: 20,
+            fontSize: '12px', color: '#999',
+            background: 'rgba(255,255,255,0.92)',
+            padding: '4px 8px', borderRadius: '8px',
+          }}>
             Room: <strong style={{ color: '#4D1D82' }}>{gameCode}</strong>
           </div>
 
-          {joueurId && !hasAnswered && (
-  <button
-    onClick={() => setViewMode('question')}
-    style={{
-      position: 'absolute',
-      top: '36px',
-      left: '30px',
-      width: '56px',
-      height: '56px',
-      borderRadius: '50%',
-      background: '#4D1D82',
-      border: '4px solid #1e1e1e',
-      boxShadow: '5px 5px 0 #1e1e1e',
-      fontSize: '26px',
-      cursor: 'pointer',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 10,
-      transition: 'transform 0.15s',
-      color: 'white',
-    }}
-  >
-    ▶
-  </button>
-)}
-
-          <div
+          {/* ℹ️ Bouton info — toujours visible */}
+          <button
+            onClick={() => setShowInfo(true)}
             style={{
-              width: '100%',
-              height: '100%',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              overflow: 'hidden',
+              position: 'fixed',
+              top: '8px', right: '10px',
+              width: '32px', height: '32px',
+              borderRadius: '50%',
+              background: 'white',
+              border: '2px solid #1e1e1e',
+              boxShadow: '3px 3px 0 #1e1e1e',
+              fontSize: '16px',
+              cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              zIndex: 99999,
+              transition: 'transform 0.15s',
+              color: '#1e1e1e',
             }}
           >
+            ℹ️
+          </button>
+
+          {/* ▶ Bouton retour à la question — visible uniquement si une question est en attente */}
+          {questionPending && (
+            <button
+              onClick={() => setViewMode('question')}
+              style={{
+                position: 'fixed',
+                top: '36px', left: '30px',
+                width: '56px', height: '56px',
+                borderRadius: '50%',
+                background: '#4D1D82',
+                border: '4px solid #1e1e1e',
+                boxShadow: '5px 5px 0 #1e1e1e',
+                fontSize: '26px',
+                cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                zIndex: 99999,
+                transition: 'transform 0.15s',
+                color: 'white',
+              }}
+            >
+              ▶
+            </button>
+          )}
+
+          <div style={{
+            width: '100%', height: '100%',
+            display: 'flex', justifyContent: 'center', alignItems: 'center',
+            overflow: 'hidden',
+          }}>
             <Plateau isMobileView={true} />
           </div>
 
-          {/* ✅ Action Feedback Notifications */}
           {actionFeedbacks.map((feedback) => (
             <ActionFeedback
               key={feedback.id}
@@ -281,11 +269,10 @@ const MobileGame = () => {
             />
           ))}
 
-          {/* ✅ Toast Boost épuisé */}
+          {showInfo && <InfoModal onClose={() => setShowInfo(false)} />}
+
           {boostExhausted && (
-            <NoQuestionLeft
-              onClose={() => setBoostExhausted(false)}
-            />
+            <NoQuestionLeft onClose={() => setBoostExhausted(false)} />
           )}
         </div>
       )}

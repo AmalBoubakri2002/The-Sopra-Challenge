@@ -30,7 +30,7 @@ body, html {
 }
 
 .back-circle {
-  position: absolute;
+  position: fixed;
   top: 36px;
   left: 30px;
   width: 56px;
@@ -41,12 +41,12 @@ body, html {
   box-shadow: 5px 5px 0 #1e1e1e;
   font-size: 26px;
   font-weight: 900;
-  color: #1e1e1e;  /* ✅ ajout */
+  color: #1e1e1e;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10;
+  z-index: 99999;
   transition: transform 0.15s ease;
 }
 
@@ -359,4 +359,62 @@ body, html {
     border-width: 3px;
   }
 
+}
+
+/* ── Carte de niveau épuisée ── */
+.level-card--exhausted {
+  background: #c8c8c8;
+  color: #888;
+  border-color: #aaa !important;
+  box-shadow: 4px 4px 0 #aaa;
+  cursor: not-allowed;
+  opacity: 0.65;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.level-card--exhausted:hover {
+  transform: none;
+}
+
+.level-card__num {
+  font-size: inherit;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.level-card__lock {
+  font-size: 1.2rem;
+  line-height: 1;
+  filter: grayscale(1);
+}
+
+/* Toast dans QuestionChoice (même style que noq-toast) */
+.noq-toast--choice {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #1e1e1e;
+  color: #fff;
+  border: 3px solid #5b2a93;
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 #5b2a93;
+  padding: 16px 22px;
+  min-width: 300px;
+  max-width: 90vw;
+  animation: noq-slide-up 0.3s ease;
+}
+
+@keyframes noq-slide-up {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }

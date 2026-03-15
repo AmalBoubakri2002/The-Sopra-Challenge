@@ -154,6 +154,13 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
     if (onBack) onBack();
   };
 
+  // Retour au choix de niveau depuis la question (sans déclencher de résultat)
+  const goBackToChoice = () => {
+    if (gameCode) socket.emit("question_closed", { gameCode });
+    setQuestion(null);
+    setScreen("choice");
+  };
+
   const startQuestion = async (level) => {
     const typesRes = await fetch(
       `${API_URL}/questions/types?carteId=${carteId}&niveau=${level}`
@@ -204,12 +211,15 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
           theme={theme}
           onSelectLevel={startQuestion}
           onBack={handleBack}
+          carteId={carteId}
+          partieId={partieId}
         />
       )}
       {screen === "question" && question && (
         <QuestionRouter
           question={question}
           onBack={goChoice}
+          onBackToChoice={goBackToChoice}
           gameCode={gameCode}
           joueurId={joueurId}
           onTimeUp={() => goChoice(0)}

@@ -3,22 +3,19 @@ import MCQQuestion from "./MCQQuestion";
 import BoostQuestion from "./BoostQuestion";
 import TFQuestion from "./TFQuestion";
 import OpenQuestion from "./OpenQuestion";
-// Ligne 1 : ajout dans les props
-export default function QuestionRouter({ question, onBack, onTimeUp, gameCode, joueurId }) {
 
-// Ligne 2 : ajout sur chaque composant
+export default function QuestionRouter({ question, onBack, onBackToChoice, onTimeUp, gameCode, joueurId }) {
   if (question.type === "QCM")
-    return <MCQQuestion question={question} onBack={onBack} onTimeUp={onTimeUp} gameCode={gameCode} joueurId={joueurId} />;
+    return <MCQQuestion question={question} onBack={onBack} onBackToChoice={onBackToChoice} onTimeUp={onTimeUp} gameCode={gameCode} joueurId={joueurId} />;
 
   if (question.type === "Boost")
-    return <BoostQuestion question={question} onBack={onBack} onTimeUp={onTimeUp} gameCode={gameCode} joueurId={joueurId} />;
+    return <BoostQuestion question={question} onBack={onBack} onBackToChoice={onBackToChoice} onTimeUp={onTimeUp} gameCode={gameCode} joueurId={joueurId} />;
 
   if (question.type === "VF")
-    return <TFQuestion question={question} onBack={onBack} onTimeUp={onTimeUp} gameCode={gameCode} joueurId={joueurId} />;
+    return <TFQuestion question={question} onBack={onBack} onBackToChoice={onBackToChoice} onTimeUp={onTimeUp} gameCode={gameCode} joueurId={joueurId} />;
 
   if (question.type === "ouverte")
-    return <OpenQuestion question={question} onBack={onBack} onTimeUp={onTimeUp} gameCode={gameCode} joueurId={joueurId} />;
+    return <OpenQuestion question={question} onBack={onBack} onBackToChoice={onBackToChoice} onTimeUp={onTimeUp} gameCode={gameCode} joueurId={joueurId} />;
 
   return null;
 }
-

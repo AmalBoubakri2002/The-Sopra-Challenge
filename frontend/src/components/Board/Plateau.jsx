@@ -6,6 +6,8 @@ import Board from "./Board";
 import AnimatorQuestionDisplay from "../Question/AnimatorQuestionDisplay";
 import RollAnimation from "../Game/RollAnimation";
 import ActionFeedback from "./ActionFeedback";
+import GameEnd from "../Game/GameEnd";
+import InfoModal from "./InfoModal";
 
 export default function Plateau({ isMobileView = false }) {
   const params = useParams();
@@ -17,6 +19,8 @@ export default function Plateau({ isMobileView = false }) {
   const managerName = location.state?.managerName || sessionStorage.getItem('managerName');
 
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [ranking, setRanking] = useState(null);
+  const [showInfo, setShowInfo] = useState(false);
 
   const handleEndGame = () => {
     if (!confirmEnd) {
@@ -26,12 +30,37 @@ export default function Plateau({ isMobileView = false }) {
     socket.emit('end_game', gameCode);
   };
 
+  // Fermer l'écran de fin → retour à la page de création
+  const handleCloseEnd = () => {
+    setRanking(null);
+    navigate('/create', { replace: true, state: { managerId, managerName } });
+  };
+
+  // Nouvelle partie → retour à la page de création
+  const handleNewGame = () => {
+    setRanking(null);
+    navigate('/create', { replace: true, state: { managerId, managerName } });
+  };
+
   useEffect(() => {
-    if (isMobileView) return; // Le redirect joueur est géré par MobileGame
-    socket.on('game_ended', () => {
-      navigate('/create', { replace: true, state: { managerId, managerName } });
+    if (isMobileView) return;
+
+    socket.on('game_finished', (rankingData) => {
+      setRanking(rankingData);
     });
-    return () => socket.off('game_ended');
+
+    socket.on('game_ended', () => {
+      // Si on n'a pas encore le classement, rediriger directement
+      setRanking(prev => {
+        if (!prev) navigate('/create', { replace: true, state: { managerId, managerName } });
+        return prev;
+      });
+    });
+
+    return () => {
+      socket.off('game_finished');
+      socket.off('game_ended');
+    };
   }, [navigate, managerId, managerName, isMobileView]);
 
   const formatPlayers = (list) => {
@@ -43,19 +72,18 @@ export default function Plateau({ isMobileView = false }) {
   );
   const [showRollAnimation, setShowRollAnimation] = useState(false);
   const [currentRollPlayer, setCurrentRollPlayer] = useState(null);
-  const [actionFeedbacks, setActionFeedbacks] = useState([]); // Track active feedback notifications
+  const [actionFeedbacks, setActionFeedbacks] = useState([]);
 
   useEffect(() => {
     if (teams.length === 0 && gameCode) {
       socket.emit('get_initial_players', gameCode);
     }
-    
+
     socket.on("update_positions", (updatedPlayers) => {
       setTeams(formatPlayers(updatedPlayers));
     });
 
     socket.on("player_rolling", (data) => {
-      console.log("player_rolling data:", data);
       setCurrentRollPlayer(data);
       setShowRollAnimation(true);
     });
@@ -65,7 +93,6 @@ export default function Plateau({ isMobileView = false }) {
       setCurrentRollPlayer(null);
     });
 
-    // ✅ Listen for player answer feedback
     socket.on("player_answered", (data) => {
       if (data.steps > 0) {
         const feedbackId = `${data.joueurId}-${data.timestamp}`;
@@ -86,18 +113,9 @@ export default function Plateau({ isMobileView = false }) {
     };
   }, [gameCode, teams]);
 
-  const handleMovePlayer = (joueurId, steps) => {
-    socket.emit("move_player", { gameCode, joueurId, steps });
-  };
-
-  const handleAskQuestion = (playerId) => {
-    socket.emit('open_question_for_player', { gameCode, playerId });
-  };
-
   const containerStyle = {
     position: isMobileView ? "relative" : "fixed",
-    top: 0,
-    left: 0,
+    top: 0, left: 0,
     width: "100%",
     height: isMobileView ? "100%" : "100vh",
     background: isMobileView ? "transparent" : "#F5F5F5",
@@ -112,18 +130,29 @@ export default function Plateau({ isMobileView = false }) {
     justifyContent: isMobileView ? "center" : "flex-start"
   };
 
+  // Écran de fin pour l'animateur
+  if (!isMobileView && ranking) {
+    return (
+      <GameEnd
+        ranking={ranking}
+        isAnimator={true}
+        onClose={handleCloseEnd}
+        onNewGame={handleNewGame}
+      />
+    );
+  }
+
   return (
     <div style={containerStyle}>
       {showRollAnimation && currentRollPlayer && (
-      <RollAnimation 
-        playerName={currentRollPlayer.playerName}
-        playerColor={currentRollPlayer.playerColor}
-        finalValue={currentRollPlayer.steps}
-        onComplete={() => setShowRollAnimation(false)}
-      />
-)}
+        <RollAnimation
+          playerName={currentRollPlayer.playerName}
+          playerColor={currentRollPlayer.playerColor}
+          finalValue={currentRollPlayer.steps}
+          onComplete={() => setShowRollAnimation(false)}
+        />
+      )}
 
-      {/* ✅ Action Feedback Notifications */}
       {actionFeedbacks.map((feedback) => (
         <ActionFeedback
           key={feedback.id}
@@ -138,97 +167,76 @@ export default function Plateau({ isMobileView = false }) {
 
       {!isMobileView && (
         <div style={{ position: "absolute", top: 15, left: 20, color: "#999", fontSize: "12px" }}>
-          Room: <span style={{color: "#4D1D82", fontWeight: "bold"}}>{gameCode}</span>
+          Room: <span style={{ color: "#4D1D82", fontWeight: "bold" }}>{gameCode}</span>
         </div>
       )}
 
-      {/* ── Bouton Terminer — fixé en haut à droite ── */}
+      {/* Boutons animateur : ℹ️ + Terminer */}
       {!isMobileView && (
-        <div style={{
-          position: "fixed",
-          top: 16,
-          right: 20,
-          zIndex: 99999,
-          display: "flex",
-          gap: "8px",
-          alignItems: "center"
-        }}>
-          {confirmEnd && (
+        <>
+          {/* Bouton Terminer + ℹ️ en dessous */}
+          <div style={{
+            position: "fixed", top: 16, right: 20, zIndex: 99999,
+            display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px"
+          }}>
+          {/* Ligne bouton Terminer */}
+          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+            {confirmEnd && (
+              <button
+                onClick={() => setConfirmEnd(false)}
+                style={{
+                  padding: "10px 18px", fontSize: "0.85rem", fontWeight: "bold",
+                  background: "#95a5a6", color: "white", border: "none",
+                  borderRadius: "8px", cursor: "pointer", boxShadow: "0 3px 8px rgba(0,0,0,0.2)"
+                }}
+              >
+                Annuler
+              </button>
+            )}
             <button
-              onClick={() => setConfirmEnd(false)}
+              onClick={handleEndGame}
               style={{
-                padding: "10px 18px",
-                fontSize: "0.85rem",
-                fontWeight: "bold",
-                background: "#95a5a6",
-                color: "white",
-                border: "none",
-                borderRadius: "8px",
-                cursor: "pointer",
-                boxShadow: "0 3px 8px rgba(0,0,0,0.2)"
+                padding: "10px 22px", fontSize: "0.9rem", fontWeight: "bold",
+                background: confirmEnd ? "#c0392b" : "#e74c3c",
+                color: "white", border: "none", borderRadius: "8px",
+                cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+                transition: "background 0.2s", whiteSpace: "nowrap"
               }}
             >
-              Annuler
+              {confirmEnd ? "⚠️ Confirmer ?" : "🏁 Terminer la partie"}
             </button>
-          )}
+          </div>
+          {/* ℹ️ Bouton info — plus petit, centré sous Terminer */}
           <button
-            onClick={handleEndGame}
+            onClick={() => setShowInfo(true)}
             style={{
-              padding: "10px 22px",
-              fontSize: "0.9rem",
-              fontWeight: "bold",
-              background: confirmEnd ? "#c0392b" : "#e74c3c",
-              color: "white",
-              border: "none",
-              borderRadius: "8px",
+              width: "32px", height: "32px",
+              borderRadius: "50%",
+              background: "white",
+              border: "2px solid #1e1e1e",
+              boxShadow: "3px 3px 0 #1e1e1e",
+              fontSize: "16px",
               cursor: "pointer",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
-              transition: "background 0.2s",
-              whiteSpace: "nowrap"
+              display: "flex", alignItems: "center", justifyContent: "center",
             }}
           >
-            {confirmEnd ? "⚠️ Confirmer ?" : "🏁 Terminer la partie"}
+            ℹ️
           </button>
         </div>
+        </>
       )}
-      
+
+      {showInfo && <InfoModal onClose={() => setShowInfo(false)} />}
+
       {teams.length > 0 ? (
-       <div style={{ 
+        <div style={{
           width: "100%",
           height: isMobileView ? "100%" : "auto",
           maxWidth: isMobileView ? "none" : "1100px",
           marginTop: isMobileView ? "0" : "20px"
         }}>
-          
           <Board teams={teams} showDebug={false} isMobileView={isMobileView} />
-
-          {/* ✅ Affichage de la question UNIQUEMENT pour l'animateur */}
           {!isMobileView && <AnimatorQuestionDisplay gameCode={gameCode} />}
-
-          {/* Contrôles Animateur : Uniquement si pas mobile */}
-          {!isMobileView && (
-            <div style={{
-                marginTop: "30px",
-                padding: "20px",
-                background: "white",
-                borderRadius: "15px",
-                boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
-                marginBottom: "40px"
-            }}>
-              <h3 style={{textAlign: "center", marginBottom: "20px", color: "#333"}}>🎮 Contrôles Animateur</h3>
-              <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
-                {teams.map(p => (
-                  <div key={p.joueurId} style={{ border: "1px solid #eee", padding: "10px", borderRadius: "10px", textAlign: "center", minWidth: "150px" }}>
-                    <strong style={{display:"block", marginBottom:"8px"}}>{p.name}</strong>
-                    <div style={{ display: "flex", gap: "5px" }}>
-                        <button onClick={() => handleMovePlayer(p.joueurId, 1)} style={{ flex: 1, padding: "8px", background: "#4CAF50", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>+1</button>
-                        <button onClick={() => handleAskQuestion(p.id)} style={{ flex: 1, padding: "8px", background: "#2196F3", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>❓</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       ) : (
         <div style={{ textAlign: "center", marginTop: "100px", color: "#888" }}>
