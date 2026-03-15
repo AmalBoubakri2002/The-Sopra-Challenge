@@ -607,9 +607,18 @@ io.on('connection', (socket) => {
       else console.log(`[end_game] Partie ${room.partieId} terminée`);
     });
 
+    // Émettre le classement final à tous (joueurs + animateur)
+    const ranking = [...room.players].sort((a, b) => b.currentCell - a.currentCell);
+    io.to(gameCode).emit('game_finished', ranking);
+
     room.status = 'termine';
-    io.to(gameCode).emit('game_ended', { gameCode });
-    delete rooms[gameCode];
+    room.gamePhase = null;
+
+    // Petit délai pour laisser l'écran de fin s'afficher avant la redirection animateur
+    setTimeout(() => {
+      io.to(gameCode).emit('game_ended', { gameCode });
+      delete rooms[gameCode];
+    }, 500);
   });
 
   // ANNULATION — l'animateur annule avant le lancement
