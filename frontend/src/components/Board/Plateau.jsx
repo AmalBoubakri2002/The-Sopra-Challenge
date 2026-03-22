@@ -30,13 +30,11 @@ export default function Plateau({ isMobileView = false }) {
     socket.emit('end_game', gameCode);
   };
 
-  // Fermer l'écran de fin → retour à la page de création
   const handleCloseEnd = () => {
     setRanking(null);
     navigate('/create', { replace: true, state: { managerId, managerName } });
   };
 
-  // Nouvelle partie → retour à la page de création
   const handleNewGame = () => {
     setRanking(null);
     navigate('/create', { replace: true, state: { managerId, managerName } });
@@ -50,7 +48,6 @@ export default function Plateau({ isMobileView = false }) {
     });
 
     socket.on('game_ended', () => {
-      // Si on n'a pas encore le classement, rediriger directement
       setRanking(prev => {
         if (!prev) navigate('/create', { replace: true, state: { managerId, managerName } });
         return prev;
@@ -94,15 +91,15 @@ export default function Plateau({ isMobileView = false }) {
     });
 
     socket.on("player_answered", (data) => {
-      if (data.steps > 0) {
-        const feedbackId = `${data.joueurId}-${data.timestamp}`;
-        setActionFeedbacks(prev => [...prev, {
-          id: feedbackId,
-          playerName: data.playerName,
-          steps: data.steps,
-          playerColor: data.playerColor
-        }]);
-      }
+      // ✅ MODIFICATION : On a supprimé la condition "if (data.steps !== 0)"
+      // L'icone apparaîtra donc pour +X, -X, et aussi pour 0.
+      const feedbackId = `${data.joueurId}-${data.timestamp || Date.now()}`;
+      setActionFeedbacks(prev => [...prev, {
+        id: feedbackId,
+        playerName: data.playerName,
+        steps: data.steps,
+        playerColor: data.playerColor
+      }]);
     });
 
     return () => {
@@ -130,7 +127,6 @@ export default function Plateau({ isMobileView = false }) {
     justifyContent: isMobileView ? "center" : "flex-start"
   };
 
-  // Écran de fin pour l'animateur
   if (!isMobileView && ranking) {
     return (
       <GameEnd
@@ -171,15 +167,12 @@ export default function Plateau({ isMobileView = false }) {
         </div>
       )}
 
-      {/* Boutons animateur : ℹ️ + Terminer */}
       {!isMobileView && (
         <>
-          {/* Bouton Terminer + ℹ️ en dessous */}
           <div style={{
             position: "fixed", top: 16, right: 20, zIndex: 99999,
             display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px"
           }}>
-          {/* Ligne bouton Terminer */}
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             {confirmEnd && (
               <button
@@ -206,7 +199,6 @@ export default function Plateau({ isMobileView = false }) {
               {confirmEnd ? "⚠️ Confirmer ?" : "🏁 Terminer la partie"}
             </button>
           </div>
-          {/* ℹ️ Bouton info — plus petit, centré sous Terminer */}
           <button
             onClick={() => setShowInfo(true)}
             style={{

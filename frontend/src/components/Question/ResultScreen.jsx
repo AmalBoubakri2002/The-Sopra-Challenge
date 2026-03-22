@@ -5,21 +5,22 @@ import "../../styles/Question/ResultScreen.css";
 export default function ResultScreen({ isCorrect, niveau, onContinue, gameCode, joueurId }) {
   const scoreSent = useRef(false);
 
-  // ✅ "steps" remplacé par "niveau" partout (bug de ton collègue)
-  const steps = isCorrect ? niveau : 0;
+  // On prend directement la valeur de "niveau" (qui contient le nombre de pas exact, ex: -2, 0, ou 3)
+  const steps = niveau;
+  
+  // Pour l'UI, on considère que > 0 c'est "correct", sinon c'est un échec ou un recul
+  const isPositive = steps > 0;
 
   useEffect(() => {
-    // ✅ Envoi du score via socket si bonne réponse
-    if (isCorrect && gameCode && joueurId && !scoreSent.current) {
+    // ✅ CORRECTION : On a enlevé "steps !== 0". 
+    // L'événement est maintenant envoyé pour TOUTES les réponses (bonnes, fausses, reculs)
+    if (gameCode && joueurId && !scoreSent.current) {
       scoreSent.current = true;
-      socket.emit("update_score", { gameCode, joueurId, points: niveau });
+      socket.emit("update_score", { gameCode, joueurId, points: steps });
       
-      // ✅ Emit action for visual feedback on all clients
-      // Get player name and color from sessionStorage (set during join)
       const playerName = sessionStorage.getItem('playerNickname') || 'Joueur';
       const playerColor = sessionStorage.getItem('playerColor') || '#3498db';
       
-      // Map hex color to color name for CSS
       const colorMap = {
         '#2ecc71': 'vert',
         '#3498db': 'bleu',
@@ -29,36 +30,43 @@ export default function ResultScreen({ isCorrect, niveau, onContinue, gameCode, 
       };
       const colorName = colorMap[playerColor] || 'bleu';
       
+      // C'est cet événement qui déclenche la notification sur le plateau
       socket.emit("player_answered", {
         gameCode,
         joueurId,
-        isCorrect: true,
-        steps: niveau,
+        isCorrect: isPositive,
+        steps: steps, // On envoie 0 quand c'est faux
         playerName: playerName,
         playerColor: colorName,
         timestamp: Date.now()
       });
     }
 
-    // ✅ Retour automatique après 3 secondes
-    const timer = setTimeout(() => onContinue(isCorrect ? niveau : 0), 3000);
+    // Retour automatique après 3 secondes en renvoyant le nombre de pas
+    const timer = setTimeout(() => onContinue(steps), 3000);
     return () => clearTimeout(timer);
-  }, [isCorrect, niveau, gameCode, joueurId, onContinue]); // ✅ Deps correctes
+  }, [steps, gameCode, joueurId, onContinue, isPositive]);
 
-  // Gestion du texte des points
+  // Gestion du texte des points affiché à l'écran
   let pointsText = "+0 case";
   if (steps > 0) pointsText = `+${steps} case${steps > 1 ? "s" : ""}`;
   else if (steps < 0) pointsText = `${steps} case${steps < -1 ? "s" : ""}`;
+
+  // Gestion du titre (Bonne réponse, Mauvaise réponse, ou Recul)
+  let titleLabel = "Oups...";
+  if (steps > 0) titleLabel = "Bonne réponse !";
+  else if (steps < 0) titleLabel = "Aïe, recul !";
+  else titleLabel = "Mauvaise réponse !";
 
   return (
     <div className="result-screen">
       <div className="result-bg" />
       <div className="result-content">
-        <div className={`result-icon ${isCorrect ? "result-icon--correct" : "result-icon--wrong"}`}>
-          {isCorrect ? "✅" : "❌"}
+        <div className={`result-icon ${isPositive ? "result-icon--correct" : "result-icon--wrong"}`}>
+          {isPositive ? "✅" : (steps < 0 ? "📉" : "❌")}
         </div>
-        <div className={`result-label ${isCorrect ? "result-label--correct" : "result-label--wrong"}`}>
-          {isCorrect ? "Bonne réponse !" : "Mauvaise réponse !"}
+        <div className={`result-label ${isPositive ? "result-label--correct" : "result-label--wrong"}`}>
+          {titleLabel}
         </div>
         <div className="result-points">
           {pointsText}

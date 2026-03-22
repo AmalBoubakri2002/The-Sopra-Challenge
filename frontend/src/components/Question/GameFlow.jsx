@@ -26,7 +26,7 @@ const THEME_BACKGROUNDS = {
   6: boostBg,
 };
 
-export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onAnswered, onBack, joueurId, partieId, tour = 1 }) {
+export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onAnswered, onBack, joueurId, joueurNom, partieId, tour = 1 }) {
   const [screen, setScreen] = useState(null);
   const [question, setQuestion] = useState(null);
   const [carteId, setCarteId] = useState(null);
@@ -90,7 +90,14 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
               };
               setQuestion(boostQuestion);
               setScreen("question");
-              if (gameCode) socket.emit("question_selected", { gameCode, question: boostQuestion });
+              if (gameCode) {
+                socket.emit("question_selected", { 
+                  gameCode, 
+                  question: boostQuestion,
+                  // ✅ Récupération du nom robuste (props OU session du navigateur)
+                  playerName: joueurNom || sessionStorage.getItem('playerNickname') || sessionStorage.getItem('nickname') || "Joueur"
+                });
+              }
             })
             .catch(err => console.error("Erreur question BOOST:", err));
         } else {
@@ -98,7 +105,7 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
         }
       })
       .catch(err => console.error("Erreur:", err));
-  }, [forcedCarteId, gameCode]);
+  }, [forcedCarteId, gameCode, joueurNom, partieId]);
 
   // Réponse Boost/Ouverte validée par l'animateur
   useEffect(() => {
@@ -140,9 +147,9 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
     }
   };
 
-  const handleFinishResult = (steps) => {
+  const handleFinishResult = () => {
     if (onAnswered) {
-      onAnswered(steps);
+      onAnswered(resultSteps); // ✅ Force l'utilisation de la valeur exacte (même négative)
     } else {
       setScreen("choice");
       setQuestion(null);
@@ -201,7 +208,14 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
     setQuestion(newQuestion);
     setScreen("question");
 
-    if (gameCode) socket.emit("question_selected", { gameCode, question: newQuestion });
+    if (gameCode) {
+      socket.emit("question_selected", { 
+        gameCode, 
+        question: newQuestion,
+        // ✅ Récupération du nom robuste (props OU session du navigateur)
+        playerName: joueurNom || sessionStorage.getItem('playerNickname') || sessionStorage.getItem('nickname') || "Joueur"
+      });
+    }
   };
 
   return (

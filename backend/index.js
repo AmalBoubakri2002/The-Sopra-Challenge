@@ -57,7 +57,7 @@ function assignUniqueStartingSteps(playerCount) {
   return shuffled.slice(0, playerCount);
 }
 
-// ✅ Helper function to automatically open question for a player in auto flow
+// Helper function to automatically open question for a player in auto flow
 function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
   const room = rooms[gameCode];
   if (!room) return;
@@ -91,7 +91,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
     
     const r = rows[0];
 
-    // ✅ Check if it's a Boost card (theme_id = 6)
+    // Check if it's a Boost card (theme_id = 6)
     if (r.theme_id === 6) {
       const sqlCheck = `
         SELECT COUNT(*) AS total FROM Question q
@@ -160,7 +160,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
   });
 }
 
-// ✅ Helper function to move to the next player in the automatic flow
+// Helper function to move to the next player in the automatic flow
 function moveToNextPlayerAuto(gameCode) {
   const room = rooms[gameCode];
   if (!room || !room.turnOrder) return;
@@ -326,7 +326,7 @@ io.on('connection', (socket) => {
         if (playerIndex >= rollSequence.length) {
           // All players have finished rolling and moving
           
-          // ✅ CREATE TURN ORDER based on dice rolls (smallest first)
+          // CREATE TURN ORDER based on dice rolls (smallest first)
           const turnOrder = rollSequence
             .map((rollData, index) => ({
               ...rollData,
@@ -335,7 +335,7 @@ io.on('connection', (socket) => {
             .sort((a, b) => a.steps - b.steps) // Sort by dice roll (smallest first)
             .map(rollData => rollData.joueurId);
           
-          // ✅ Set up automatic game flow
+          // Set up automatic game flow
           room.turnOrder = turnOrder;
           room.currentTurnIndex = 0;
           room.gamePhase = 'auto_flow'; // Mark game as in automatic flow
@@ -345,7 +345,7 @@ io.on('connection', (socket) => {
             turnOrder: turnOrder
           });
           
-          // ✅ Automatically ask the first player a question after a short delay
+          // Automatically ask the first player a question after a short delay
           setTimeout(() => {
             const firstPlayerJoueurId = turnOrder[0];
             const firstPlayer = room.players.find(p => p.joueurId === firstPlayerJoueurId);
@@ -405,7 +405,7 @@ io.on('connection', (socket) => {
     }, 1500); // Delay 1.5 seconds before starting the first player's roll
   });
 
-  // DEPLACEMENT
+  // DEPLACEMENT (CORRIGÉ POUR GÉRER LE RECUL)
   socket.on("move_player", ({ gameCode, joueurId, steps }) => {
     const room = rooms[gameCode];
     if (!room) return;
@@ -413,55 +413,61 @@ io.on('connection', (socket) => {
     const player = room.players.find(p => p.joueurId === joueurId);
     if (!player) return;
 
-    // ✅ If steps = 0 (wrong answer or timeout), skip animation and go to next player immediately
+    // Si steps = 0 (mauvaise réponse ou timeout), on passe direct au suivant
     if (steps === 0) {
       if (room.gamePhase === 'auto_flow' && room.turnOrder) {
         setTimeout(() => {
           moveToNextPlayerAuto(gameCode);
-        }, 500); // Quick progression to next player
+        }, 500);
       }
       return;
     }
 
-    // Add delay before starting animation so result screen is visible (500ms)
+    // Délai avant animation
     setTimeout(() => {
       let currentStep = 0;
-      const totalSteps = steps;
+      
+      // On gère la direction (+1 ou -1) et le nombre total d'étapes (en absolu)
+      const totalSteps = Math.abs(steps);
+      const direction = steps > 0 ? 1 : -1;
 
       const stepInterval = setInterval(() => {
         currentStep++;
-        player.currentCell = Math.max(0, Math.min(player.currentCell + 1, 31));
+        
+        // On applique la direction (+ ou -) et on bloque à 0 ou 31
+        player.currentCell = Math.max(0, Math.min(player.currentCell + direction, 31));
 
-        // Emit position update for smooth step animation
+        // Met à jour la position sur le frontend
         io.to(gameCode).emit("update_positions", room.players);
 
-        if (currentStep >= totalSteps) {
+        // On arrête si on a fini les étapes OU si on recule contre le mur (case 0)
+        if (currentStep >= totalSteps || (direction === -1 && player.currentCell === 0)) {
           clearInterval(stepInterval);
 
-          // After movement animation completes, check for game end
+          // Vérifie la victoire
           if (player.currentCell >= 31) {
             const ranking = [...room.players].sort((a, b) => b.currentCell - a.currentCell);
             io.to(gameCode).emit("game_finished", ranking);
             room.status = 'finished';
-            room.gamePhase = null; // Stop auto flow
+            room.gamePhase = null;
             return;
           }
 
-          // ✅ In automatic flow, automatically move to next player
+          // Passage au joueur suivant
           if (room.gamePhase === 'auto_flow' && room.turnOrder) {
             setTimeout(() => {
               moveToNextPlayerAuto(gameCode);
-            }, 1000); // Wait 1 second before asking next player
+            }, 1000);
           }
 
-          // Update database with final position
+          // Sauvegarde en BDD
           const sql = `UPDATE joueur_partie SET position = ? WHERE joueur_id = ? AND partie_id = ?`;
           db.query(sql, [player.currentCell, joueurId, room.partieId], (err) => {
             if (err) console.error("Erreur update position:", err);
           });
         }
-      }, 600); // 600ms per step for smooth animation
-    }, 500); // Wait 500ms before starting animation
+      }, 600); // 600ms par pas
+    }, 500); 
   });
 
   // MISE À JOUR DU SCORE
@@ -486,7 +492,7 @@ io.on('connection', (socket) => {
     const room = rooms[gameCode];
     if (!room) return socket.emit('error_message', "Salle introuvable");
     
-    // ✅ Check if auto flow is running - cannot request manual questions during auto flow
+    // Check if auto flow is running - cannot request manual questions during auto flow
     if (room.gamePhase === 'auto_flow') {
       return socket.emit('error_message', "Le jeu est en mode automatique. Les questions sont gérées automatiquement.");
     }
@@ -513,7 +519,7 @@ io.on('connection', (socket) => {
       }
       const r = rows[0];
 
-      // ✅ Si c'est une carte Boost (theme_id = 6), vérifier qu'il reste des questions disponibles
+      // Si c'est une carte Boost (theme_id = 6), vérifier qu'il reste des questions disponibles
       if (r.theme_id === 6) {
         const sqlCheck = `
           SELECT COUNT(*) AS total FROM Question q
@@ -529,7 +535,7 @@ io.on('connection', (socket) => {
           const questionsRestantes = countRows[0].total;
 
           if (questionsRestantes === 0) {
-            // ✅ Plus de questions Boost disponibles → on saute la case, le joueur avance de 1
+            // Plus de questions Boost disponibles → on saute la case, le joueur avance de 1
             console.log(`[Boost épuisé] Partie ${room.partieId} — case ${caseNum} skippée pour joueur ${player.joueurId}`);
             return io.to(playerId).emit('open_gameflow', {
               ok: false,
@@ -539,7 +545,7 @@ io.on('connection', (socket) => {
             });
           }
 
-          // ✅ Il reste des questions → on ouvre normalement
+          // Il reste des questions → on ouvre normalement
           io.to(playerId).emit('open_gameflow', {
             ok: true, gameCode, joueurId: player.joueurId, caseNum: r.case_num, carteId: r.carte_id,
             partieId: room.partieId,
@@ -584,7 +590,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  // ✅ Broadcast player answer feedback to all clients for visual feedback
+  // Broadcast player answer feedback to all clients for visual feedback
   socket.on('player_answered', (data) => {
     if(data && data.gameCode) {
       io.to(data.gameCode).emit('player_answered', data);

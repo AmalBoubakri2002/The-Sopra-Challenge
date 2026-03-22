@@ -3,22 +3,24 @@ import { socket } from "../../socket";
 
 export default function AnimatorQuestionDisplay({ gameCode }) {
   const [currentQuestionData, setCurrentQuestionData] = useState(null);
-  const [playerAnswer, setPlayerAnswer] = useState(null); // ✅ Stocke la réponse écrite du joueur
+  const [playerAnswer, setPlayerAnswer] = useState(null);
+  const [isMinimized, setIsMinimized] = useState(false); // ✅ Nouvel état pour gérer la réduction
 
   useEffect(() => {
     if (!gameCode) return;
 
     const handleQuestionSelected = (data) => {
       setCurrentQuestionData(data);
-      setPlayerAnswer(null); // On réinitialise la réponse quand une nouvelle question arrive
+      setPlayerAnswer(null);
+      setIsMinimized(false); // ✅ On affiche la fenêtre en grand à chaque nouvelle question
     };
 
     const handlePlayerAnswer = (data) => {
-      setPlayerAnswer(data.answer); // On sauvegarde le texte envoyé par le joueur
+      setPlayerAnswer(data.answer);
     };
 
     socket.on("question_selected", handleQuestionSelected);
-    socket.on("player_submitted_answer", handlePlayerAnswer); // ✅ Écoute la réponse
+    socket.on("player_submitted_answer", handlePlayerAnswer);
 
     return () => {
       socket.off("question_selected", handleQuestionSelected);
@@ -28,7 +30,25 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
 
   if (!currentQuestionData) return null;
 
-  const { question } = currentQuestionData;
+  // ✅ Si la fenêtre est réduite, on affiche un bouton flottant pour la rouvrir
+  if (isMinimized) {
+    return (
+      <button 
+        onClick={() => setIsMinimized(false)}
+        style={{
+          position: "fixed", bottom: "30px", right: "30px", zIndex: 10000,
+          background: "#4D1D82", color: "white", padding: "15px 25px",
+          borderRadius: "10px", border: "2px solid white", cursor: "pointer",
+          fontWeight: "bold", boxShadow: "0 10px 20px rgba(0,0,0,0.5)",
+          fontSize: "16px", animation: "fadeIn 0.3s"
+        }}
+      >
+        👀 Rouvrir la question {currentQuestionData.playerName ? `de ${currentQuestionData.playerName}` : ""}
+      </button>
+    );
+  }
+
+  const { question, playerName } = currentQuestionData; // ✅ Récupération du nom du joueur
   const options = Array.isArray(question.options) ? question.options : [];
   const letters = ["A", "B", "C", "D", "E"];
 
@@ -47,7 +67,6 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
   }
 
   const handleBoostEvaluation = (steps) => {
-    // On réutilise l'événement boost pour faire avancer le joueur, ça marche parfaitement pour les questions ouvertes aussi !
     socket.emit("animateur_evalue_boost", { gameCode, steps });
     setCurrentQuestionData(null); 
   };
@@ -68,12 +87,14 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
         animation: "fadeIn 0.3s ease-in-out"
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }}>
-          <h3 style={{ margin: 0 }}>En cours : Question du joueur</h3>
+          {/* ✅ Affichage dynamique du nom du joueur */}
+          <h3 style={{ margin: 0 }}>En cours : Question {playerName ? `de ${playerName}` : "du joueur"}</h3>
+          
           <button 
-            onClick={() => setCurrentQuestionData(null)}
+            onClick={() => setIsMinimized(true)} // ✅ On réduit au lieu de mettre à null
             style={{ background: "transparent", color: "white", border: "1px solid white", padding: "5px 10px", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}
           >
-            ✖ Fermer
+            ➖ Réduire
           </button>
         </div>
         
@@ -118,11 +139,8 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
             </div>
           )}
 
-          {/* ✅ NOUVEAU : INTERFACE POUR LES QUESTIONS OUVERTES */}
           {question.type === "ouverte" && (
             <div style={{ marginTop: "20px", borderTop: "2px dashed rgba(255,255,255,0.3)", paddingTop: "15px" }}>
-              
-              {/* Affichage de la réponse du joueur en direct */}
               {playerAnswer ? (
                 <div style={{ background: "rgba(255, 255, 255, 0.2)", padding: "15px", borderRadius: "10px", marginBottom: "15px", borderLeft: "4px solid #FFD700" }}>
                   <strong style={{ color: "#FFD700", fontSize: "14px", textTransform: "uppercase" }}>🗣 Réponse du joueur :</strong>
@@ -136,7 +154,6 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
                 </div>
               )}
 
-              {/* Boutons d'évaluation pour l'animateur */}
               <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
                 <button 
                   onClick={() => handleBoostEvaluation(question.niveau)} 
@@ -157,7 +174,7 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
           {question.type === "Boost" && parsedBoostOptions && (
             <div style={{ marginTop: "20px", borderTop: "2px dashed rgba(255,255,255,0.3)", paddingTop: "15px" }}>
               <strong style={{ display: "block", marginBottom: "15px", color: "#FFD700", fontSize: "16px" }}>
-                ⚡ Cliquez sur un bouton pour faire avancer le joueur :
+                ⚡ Cliquez sur un bouton pour faire avancer/reculer le joueur :
               </strong>
               
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -169,7 +186,7 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
                       key={idx}
                       onClick={() => handleBoostEvaluation(points)}
                       style={{
-                        background: isPositive ? "#4CAF50" : "#F44336", color: "white", border: "none",
+                        background: isPositive ? "#4CAF50" : (points < 0 ? "#F44336" : "#757575"), color: "white", border: "none",
                         padding: "12px 15px", borderRadius: "8px", cursor: "pointer", fontSize: "16px",
                         fontWeight: "bold", display: "flex", justifyContent: "space-between"
                       }}
@@ -179,11 +196,9 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
                     </button>
                   );
                 })}
-               
               </div>
             </div>
           )}
-
         </div>
       </div>
     </div>
