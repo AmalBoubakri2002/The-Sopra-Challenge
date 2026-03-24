@@ -30,6 +30,11 @@ export default function Plateau({ isMobileView = false }) {
     socket.emit('end_game', gameCode);
   };
 
+  // ✅ Toggle pause handler
+  const handleTogglePause = () => {
+    socket.emit('toggle_pause', { gameCode });
+  };
+
   const handleCloseEnd = () => {
     setRanking(null);
     navigate('/create', { replace: true, state: { managerId, managerName } });
@@ -54,9 +59,15 @@ export default function Plateau({ isMobileView = false }) {
       });
     });
 
+    // ✅ Listen to pause status changes
+    socket.on('pause_status_changed', (data) => {
+      setIsPaused(data.isPaused);
+    });
+
     return () => {
       socket.off('game_finished');
       socket.off('game_ended');
+      socket.off('pause_status_changed');
     };
   }, [navigate, managerId, managerName, isMobileView]);
 
@@ -68,6 +79,7 @@ export default function Plateau({ isMobileView = false }) {
     location.state?.players ? formatPlayers(location.state.players) : []
   );
   const [showRollAnimation, setShowRollAnimation] = useState(false);
+  const [isPaused, setIsPaused] = useState(false); // ✅ Pause state
   const [currentRollPlayer, setCurrentRollPlayer] = useState(null);
   const [actionFeedbacks, setActionFeedbacks] = useState([]);
 
@@ -199,6 +211,19 @@ export default function Plateau({ isMobileView = false }) {
               {confirmEnd ? "⚠️ Confirmer ?" : "🏁 Terminer la partie"}
             </button>
           </div>
+          {/* ✅ Pause/Resume Button */}
+          <button
+            onClick={handleTogglePause}
+            style={{
+              padding: "10px 18px", fontSize: "0.9rem", fontWeight: "bold",
+              background: isPaused ? "#27ae60" : "#f39c12",
+              color: "white", border: "none", borderRadius: "8px",
+              cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+              transition: "background 0.2s", whiteSpace: "nowrap"
+            }}
+          >
+            {isPaused ? "▶️ Reprendre" : "⏸️ Pause"}
+          </button>
           <button
             onClick={() => setShowInfo(true)}
             style={{

@@ -62,6 +62,9 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
   const room = rooms[gameCode];
   if (!room) return;
   
+  // ✅ Mark that a question is in progress
+  room.isQuestionInProgress = true;
+  
   const player = room.players.find(p => p.id === playerId);
   if (!player) return;
   
@@ -69,6 +72,8 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
 
   // No question on start cell
   if (!caseNum || caseNum <= 0) {
+    // Mark question as finished
+    room.isQuestionInProgress = false;
     // Move to next player automatically
     moveToNextPlayerAuto(gameCode);
     return;
@@ -85,6 +90,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
   db.query(sql, [caseNum], (err, rows) => {
     if (err || !rows || rows.length === 0) {
       // Move to next player on error
+      room.isQuestionInProgress = false; // ✅ Mark question as finished
       moveToNextPlayerAuto(gameCode);
       return;
     }
@@ -102,6 +108,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
       `;
       db.query(sqlCheck, [r.carte_id, room.partieId], (err2, countRows) => {
         if (err2 || !countRows) {
+          room.isQuestionInProgress = false; // ✅ Mark question as finished
           moveToNextPlayerAuto(gameCode);
           return;
         }
@@ -111,6 +118,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
         if (questionsRestantes === 0) {
           // No questions left, skip to next player with automatic move
           console.log(`[Boost épuisé] Partie ${room.partieId} — case ${caseNum} skippée pour joueur ${joueurId}`);
+          room.isQuestionInProgress = false; // ✅ Mark question as finished
           io.to(playerId).emit('open_gameflow', {
             ok: false,
             reason: "BOOST_EXHAUSTED",
@@ -164,6 +172,11 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
 function moveToNextPlayerAuto(gameCode) {
   const room = rooms[gameCode];
   if (!room || !room.turnOrder) return;
+
+  // ✅ If game is paused, don't proceed to next player
+  if (room.isPaused) {
+    return;
+  }
 
   // Move to next player in the turn order
   room.currentTurnIndex = (room.currentTurnIndex + 1) % room.turnOrder.length;
@@ -293,6 +306,8 @@ io.on('connection', (socket) => {
     if (!room || room.hostId !== socket.id) return;
 
     room.status = 'playing';
+    room.isPaused = false; // ✅ Initialize pause state
+    room.isQuestionInProgress = false; // ✅ Track question progress
 
     // 1. Reset all players to cell 0
     room.players.forEach((player) => {
@@ -412,6 +427,9 @@ io.on('connection', (socket) => {
 
     const player = room.players.find(p => p.joueurId === joueurId);
     if (!player) return;
+
+    // ✅ Mark question as finished since the answer is being processed
+    room.isQuestionInProgress = false;
 
     // Si steps = 0 (mauvaise réponse ou timeout), on passe direct au suivant
     if (steps === 0) {
@@ -644,6 +662,30 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => { console.log(`Déconnexion : ${socket.id}`); });
+
+  // ✅ PAUSE/RESUME TOGGLE
+  socket.on('toggle_pause', ({ gameCode }) => {
+    const room = rooms[gameCode];
+    if (!room) return;
+
+    // Toggle pause state
+    room.isPaused = !room.isPaused;
+
+    // Broadcast pause status to all clients
+    io.to(gameCode).emit('pause_status_changed', {
+      isPaused: room.isPaused,
+      isQuestionInProgress: room.isQuestionInProgress
+    });
+
+    console.log(`[toggle_pause] Partie ${room.partieId} - isPaused: ${room.isPaused}`);
+
+    // If resuming and no question is in progress, continue to next player
+    if (!room.isPaused && !room.isQuestionInProgress && room.gamePhase === 'auto_flow') {
+      setTimeout(() => {
+        moveToNextPlayerAuto(gameCode);
+      }, 500);
+    }
+  });
 });
 
 server.listen(port, '0.0.0.0', () => {
