@@ -43,16 +43,6 @@ const RollAnimation = ({ playerName, playerColor, finalValue, onComplete, rollDu
     return () => clearInterval(interval);
   }, []); // Only run once on mount
 
-  const colorMap = {
-    'vert': '#2ecc71',
-    'bleu': '#3498db',
-    'rouge': '#cf022b',
-    'jaune': '#f1c40f',
-    'violet': '#8b1d82',
-  };
-
-  const bgColor = colorMap[playerColor] || '#3498db';
-
   return (
     <div className={`roll-animation-overlay ${phase === 'fading' ? 'roll-complete' : ''}`}>
       <div className="roll-animation-content">
@@ -64,7 +54,6 @@ const RollAnimation = ({ playerName, playerColor, finalValue, onComplete, rollDu
         <div className="roll-dice-container">
           <div
             className={`roll-dice ${phase === 'rolling' ? 'rolling' : 'stopped'}`}
-            style={{ backgroundColor: bgColor }}
           >
             <span className="dice-number">{diceValue}</span>
           </div>
