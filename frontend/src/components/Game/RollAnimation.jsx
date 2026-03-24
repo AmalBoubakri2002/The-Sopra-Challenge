@@ -69,14 +69,6 @@ const RollAnimation = ({ playerName, playerColor, finalValue, onComplete, rollDu
             <span className="dice-number">{diceValue}</span>
           </div>
         </div>
-
-        {phase !== 'rolling' && (
-        <div className="roll-result">
-          <p className="result-text">
-            Résultat : <span className="result-value">{finalValue ?? diceValue}</span>
-          </p>
-        </div>
-      )}
       </div>
     </div>
   );
