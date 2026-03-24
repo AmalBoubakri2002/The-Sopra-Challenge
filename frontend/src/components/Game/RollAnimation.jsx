@@ -53,9 +53,14 @@ const RollAnimation = ({ playerName, playerColor, finalValue, onComplete, rollDu
 
         <div className="roll-dice-container">
           <div
-            className={`roll-dice ${phase === 'rolling' ? 'rolling' : 'stopped'}`}
+            className={`roll-dice roll-dice-${diceValue} ${phase === 'rolling' ? 'rolling' : 'stopped'}`}
           >
-            <span className="dice-number">{diceValue}</span>
+            <div className="dice-dot dot-1"></div>
+            <div className="dice-dot dot-2"></div>
+            <div className="dice-dot dot-3"></div>
+            <div className="dice-dot dot-4"></div>
+            <div className="dice-dot dot-5"></div>
+            <div className="dice-dot dot-6"></div>
           </div>
         </div>
       </div>
