@@ -51,9 +51,8 @@ function generateRoomCode() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
-// Returns a shuffled array of unique steps [1–6], one per player
 function assignUniqueStartingSteps(playerCount) {
-  const shuffled = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5);
+  const shuffled = [1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, playerCount);
 }
 
@@ -62,7 +61,6 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
   const room = rooms[gameCode];
   if (!room) return;
   
-  // ✅ Mark that a question is in progress
   room.isQuestionInProgress = true;
   
   const player = room.players.find(p => p.id === playerId);
@@ -70,11 +68,11 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
   
   const caseNum = player.currentCell;
 
-  // No question on start cell
+  
   if (!caseNum || caseNum <= 0) {
-    // Mark question as finished
+    
     room.isQuestionInProgress = false;
-    // Move to next player automatically
+    
     moveToNextPlayerAuto(gameCode);
     return;
   }
@@ -90,7 +88,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
   db.query(sql, [caseNum], (err, rows) => {
     if (err || !rows || rows.length === 0) {
       // Move to next player on error
-      room.isQuestionInProgress = false; // ✅ Mark question as finished
+      room.isQuestionInProgress = false;
       moveToNextPlayerAuto(gameCode);
       return;
     }
@@ -108,7 +106,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
       `;
       db.query(sqlCheck, [r.carte_id, room.partieId], (err2, countRows) => {
         if (err2 || !countRows) {
-          room.isQuestionInProgress = false; // ✅ Mark question as finished
+          room.isQuestionInProgress = false; 
           moveToNextPlayerAuto(gameCode);
           return;
         }
@@ -118,7 +116,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
         if (questionsRestantes === 0) {
           // No questions left, skip to next player with automatic move
           console.log(`[Boost épuisé] Partie ${room.partieId} — case ${caseNum} skippée pour joueur ${joueurId}`);
-          room.isQuestionInProgress = false; // ✅ Mark question as finished
+          room.isQuestionInProgress = false; 
           io.to(playerId).emit('open_gameflow', {
             ok: false,
             reason: "BOOST_EXHAUSTED",
@@ -306,8 +304,8 @@ io.on('connection', (socket) => {
     if (!room || room.hostId !== socket.id) return;
 
     room.status = 'playing';
-    room.isPaused = false; // ✅ Initialize pause state
-    room.isQuestionInProgress = false; // ✅ Track question progress
+    room.isPaused = false; 
+    room.isQuestionInProgress = false;
 
     // 1. Reset all players to cell 0
     room.players.forEach((player) => {

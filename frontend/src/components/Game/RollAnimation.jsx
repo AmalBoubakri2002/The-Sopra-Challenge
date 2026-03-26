@@ -15,14 +15,10 @@ const RollAnimation = ({ playerName, playerColor, finalValue, onComplete, rollDu
 
       if (progressRatio >= 1) {
         clearInterval(interval);
-        // Show the real final value passed from server
         setDiceValue(finalValue);
-        setPhase('stopped'); // Show result clearly
-
-        // Hold result visible for 2.5s, then fade out
+        setPhase('stopped');
         setTimeout(() => {
           setPhase('fading');
-          // After fade animation (0.8s), notify parent
           setTimeout(() => {
             onComplete?.(finalValue);
           }, 800);
@@ -30,7 +26,6 @@ const RollAnimation = ({ playerName, playerColor, finalValue, onComplete, rollDu
         return;
       }
 
-      // Ease-out: starts fast, slows down
       const easeOut = 1 - Math.pow(1 - progressRatio, 3);
       const updateInterval = 50 + easeOut * 450;
 
@@ -41,7 +36,7 @@ const RollAnimation = ({ playerName, playerColor, finalValue, onComplete, rollDu
     }, 50);
 
     return () => clearInterval(interval);
-  }, []); // Only run once on mount
+  }, []); 
 
   return (
     <div className={`roll-animation-overlay ${phase === 'fading' ? 'roll-complete' : ''}`}>
