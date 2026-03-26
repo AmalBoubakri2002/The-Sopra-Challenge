@@ -7,7 +7,7 @@ export default function MCQQuestion({ question, onBack, gameCode: gameCodeProp, 
   const { gameCode: gameCodeParam } = useParams();
   const gameCode = gameCodeProp || gameCodeParam;
 
-  const [timeLeft, setTimeLeft] = useState(30);
+  const [timeLeft, setTimeLeft] = useState(60);
   const [selected, setSelected] = useState(null);
   const [spectatorChoice, setSpectatorChoice] = useState(null); // choix vu par spectateurs
   const intervalRef = useRef(null);
@@ -35,6 +35,8 @@ export default function MCQQuestion({ question, onBack, gameCode: gameCodeProp, 
     if (!isSpectator) return;
     const handleChoice = (data) => {
       setSpectatorChoice(data.choiceIndex);
+      clearInterval(intervalRef.current);
+
     };
     socket.on("player_choice_made", handleChoice);
     return () => socket.off("player_choice_made", handleChoice);

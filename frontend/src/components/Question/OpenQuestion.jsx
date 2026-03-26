@@ -5,7 +5,7 @@ import "../../styles/Question/QuestionScreen.css";
 
 export default function OpenQuestion({ question, onBack, onTimeUp, isSpectator = false, activePlayerName = null }) {
   const { gameCode } = useParams();
-  const [timeLeft, setTimeLeft] = useState(30);
+  const [timeLeft, setTimeLeft] = useState(90);
   const [text, setText] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [spectatorSubmitted, setSpectatorSubmitted] = useState(false);
@@ -30,13 +30,25 @@ export default function OpenQuestion({ question, onBack, onTimeUp, isSpectator =
 
   // Spectateur : écoute quand le joueur actif soumet sa réponse
   useEffect(() => {
-    if (!isSpectator) return;
-    const handleSubmitted = () => setSpectatorSubmitted(true);
-    socket.on("player_submitted_answer", handleSubmitted);
-    return () => socket.off("player_submitted_answer", handleSubmitted);
-  }, [isSpectator]);
+  if (!isSpectator) return;
 
-  const formatTime = (t) => `00:${String(Math.max(0, t)).padStart(2, "0")}`;
+  const handleSubmitted = () => {
+    setSpectatorSubmitted(true);
+
+    // 🛑 STOP le timer chez les spectateurs
+    clearInterval(intervalRef.current);
+  };
+
+  socket.on("player_submitted_answer", handleSubmitted);
+
+  return () => socket.off("player_submitted_answer", handleSubmitted);
+}, [isSpectator]);
+
+  const formatTime = (t) => {
+    const minutes = Math.floor(Math.max(0, t) / 60);
+    const seconds = Math.max(0, t) % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  };
 
   const submit = () => {
     if (isSpectator) return;
