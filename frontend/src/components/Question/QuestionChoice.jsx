@@ -2,12 +2,13 @@ import React, { useEffect, useState } from "react";
 import "../../styles/Question/QuestionChoice.css";
 import { API_URL } from "../../config";
 
-export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, partieId }) {
+export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, partieId, disabled = false, activePlayerName = null }) {
   const levels = [1, 2, 3, 4, 5];
   const themeColor = theme?.color || theme?.theme_couleur || theme?.couleur || "#000";
 
   const [exhaustedLevels, setExhaustedLevels] = useState(new Set());
   const [toastLevel, setToastLevel] = useState(null);
+  const [highlightedLevel, setHighlightedLevel] = useState(null); // niveau que le joueur actif a choisi
 
   useEffect(() => {
     if (!carteId) return;
@@ -15,16 +16,13 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, 
     Promise.all(
       levels.map(async (level) => {
         try {
-          // 1. Récupérer les types disponibles pour ce niveau
           const typesRes = await fetch(
             `${API_URL}/questions/types?carteId=${carteId}&niveau=${level}`
           );
           const types = await typesRes.json();
 
-          // Pas de types du tout → niveau inexistant, on le grise
           if (!Array.isArray(types) || types.length === 0) return level;
 
-          // 2. Vérifier s'il reste au moins une question pour n'importe quel type
           const checks = await Promise.all(
             types.map(async (type) => {
               let url = `${API_URL}/questions/random?carteId=${carteId}&niveau=${level}&type=${type}`;
@@ -36,7 +34,6 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, 
             })
           );
 
-          // Si aucun type n'a de question restante → niveau épuisé
           const hasAny = checks.some(Boolean);
           return hasAny ? null : level;
         } catch {
@@ -48,7 +45,6 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, 
     });
   }, [carteId, partieId]);
 
-  // Masquer le toast après 3s
   useEffect(() => {
     if (toastLevel === null) return;
     const t = setTimeout(() => setToastLevel(null), 3000);
@@ -56,6 +52,7 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, 
   }, [toastLevel]);
 
   const handleLevelClick = (level) => {
+    if (disabled) return;
     if (exhaustedLevels.has(level)) {
       setToastLevel(level);
       return;
@@ -67,7 +64,7 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, 
     <div className="choice-screen">
       <div className="qs-bg" style={{ "--theme-bg": `url(${theme.background})` }} />
 
-      <button className="back-circle" onClick={onBack}>↩</button>
+      {!disabled && <button className="back-circle" onClick={onBack}>↩</button>}
 
       <div className="choice-container">
         <h2 className="theme-title">{theme?.name || "Choisis un niveau"}</h2>
@@ -75,10 +72,11 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, 
         <div className="levels-grid">
           {levels.map((level) => {
             const isExhausted = exhaustedLevels.has(level);
+            const isHighlighted = highlightedLevel === level;
             return (
               <button
                 key={level}
-                className={`level-card${isExhausted ? " level-card--exhausted" : ""}`}
+                className={`level-card${isExhausted ? " level-card--exhausted" : ""}${isHighlighted ? " level-card--chosen" : ""}`}
                 style={isExhausted ? {} : { borderColor: themeColor }}
                 onClick={() => handleLevelClick(level)}
                 title={isExhausted ? "Toutes les questions de ce niveau ont déjà été posées" : undefined}
@@ -95,6 +93,22 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, 
             );
           })}
         </div>
+
+        {/* Bandeau spectateur */}
+        {disabled && (
+          <div style={{
+            marginTop: "24px",
+            padding: "12px 20px",
+            background: "rgba(0,0,0,0.5)",
+            borderRadius: "12px",
+            color: "rgba(255,255,255,0.8)",
+            fontSize: "14px",
+            textAlign: "center",
+            backdropFilter: "blur(4px)",
+          }}>
+            👀 {activePlayerName ? `${activePlayerName} choisit son niveau…` : "Le joueur choisit son niveau…"}
+          </div>
+        )}
       </div>
 
       {theme?.logo && (
