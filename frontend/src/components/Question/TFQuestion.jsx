@@ -90,12 +90,7 @@ export default function TFQuestion({ question, onBack, gameCode: gameCodeProp, j
               ✅ {activePlayerName || "Le joueur"} a choisi : {visibleChoice ? "VRAI" : "FAUX"}
             </div>
           ) : (
-            <div style={{
-              display: "inline-block", padding: "6px 16px",
-              background: "rgba(0,0,0,0.6)", borderRadius: "20px",
-              color: "rgba(255,255,255,0.7)", fontSize: "13px",
-            }}>
-              ⏳ {activePlayerName || "Le joueur"} réfléchit…
+            <div>
             </div>
           )}
         </div>

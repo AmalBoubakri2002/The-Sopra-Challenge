@@ -43,7 +43,7 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
           fontSize: "16px", animation: "fadeIn 0.3s"
         }}
       >
-        👀 Rouvrir la question {currentQuestionData.playerName ? `de ${currentQuestionData.playerName}` : ""}
+      Rouvrir la question {currentQuestionData.playerName ? `de ${currentQuestionData.playerName}` : ""}
       </button>
     );
   }

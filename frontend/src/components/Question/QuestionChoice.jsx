@@ -106,7 +106,7 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, 
             textAlign: "center",
             backdropFilter: "blur(4px)",
           }}>
-            👀 {activePlayerName ? `${activePlayerName} choisit son niveau…` : "Le joueur choisit son niveau…"}
+            {activePlayerName ? `${activePlayerName} choisit son niveau…` : "Le joueur choisit son niveau…"}
           </div>
         )}
       </div>

@@ -82,13 +82,7 @@ export default function OpenQuestion({ question, onBack, onTimeUp, isSpectator =
           position: "fixed", top: 40, left: 0, right: 0, textAlign: "center",
           zIndex: 9999, pointerEvents: "none",
         }}>
-          <div style={{
-            display: "inline-block", padding: "6px 16px",
-            background: "rgba(0,0,0,0.6)", borderRadius: "20px",
-            color: "rgba(255,255,255,0.7)", fontSize: "13px",
-          }}>
-            ⏳ {activePlayerName || "Le joueur"} rédige sa réponse…
-          </div>
+          <div></div>
         </div>
       )}
 
@@ -104,8 +98,8 @@ export default function OpenQuestion({ question, onBack, onTimeUp, isSpectator =
           <div style={{ textAlign: "center", marginTop: "40px", padding: "20px", background: "rgba(0,0,0,0.4)", borderRadius: "10px", color: "white" }}>
             <h3 style={{ marginBottom: "10px" }}>
               {isSpectator
-                ? `🚀 ${activePlayerName || "Le joueur"} a envoyé sa réponse !`
-                : "Réponse envoyée ! 🚀"}
+                ? ` ${activePlayerName || "Le joueur"} a envoyé sa réponse !`
+                : "Réponse envoyée ! "}
             </h3>
             <p style={{ fontSize: "16px" }}>
               {isSpectator

@@ -241,7 +241,7 @@ export default function GameFlow({
             textAlign: "center", padding: "8px",
             fontSize: "13px", fontWeight: "bold", zIndex: 9999,
           }}>
-            👀 Mode spectateur{activePlayerName ? ` — ${activePlayerName} joue` : ""}
+            Mode spectateur{activePlayerName ? ` : ${activePlayerName} joue` : ""}
           </div>
         )}
         {isSpectator && theme ? (
@@ -384,7 +384,7 @@ export default function GameFlow({
           zIndex: 9999, pointerEvents: "none",
           letterSpacing: "0.04em",
         }}>
-          👀 Mode spectateur{activePlayerName ? ` — ${activePlayerName} joue` : ""}
+        Mode spectateur{activePlayerName ? ` : ${activePlayerName} joue` : ""}
         </div>
       )}
 

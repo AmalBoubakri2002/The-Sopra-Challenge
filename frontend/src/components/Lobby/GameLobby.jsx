@@ -165,7 +165,7 @@ const GameLobby = () => {
                     }}
                     disabled={!isLobbyFull}
                 >
-                  LANCER LA PARTIE 🚀
+                  LANCER LA PARTIE 
                 </button>
 
                 {/* Bouton annuler la partie */}

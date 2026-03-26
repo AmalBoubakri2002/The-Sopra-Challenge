@@ -764,5 +764,5 @@ io.on('connection', (socket) => {
 });
 
 server.listen(port, '0.0.0.0', () => {
-  console.log(`Serveur lancé sur http://localhost:${port} 🚀`);
+  console.log(`Serveur lancé sur http://localhost:${port} `);
 });
