@@ -4,6 +4,7 @@ const { Server } = require('socket.io');
 const cors = require('cors');
 const mysql = require('mysql2');
 
+
 const app = express();
 const port = 3001;
 
@@ -111,7 +112,9 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
         if (questionsRestantes === 0) {
           // No questions left, skip to next player with automatic move
           console.log(`[Boost épuisé] Partie ${room.partieId} — case ${caseNum} skippée pour joueur ${joueurId}`);
-          io.to(playerId).emit('open_gameflow', {
+          io.to(gameCode).emit('open_gameflow', {
+            activePlayerSocketId: playerId,
+            activePlayerName: player.name,
             ok: false,
             reason: "BOOST_EXHAUSTED",
             message: "Plus de questions Boost disponibles, la case est zappée !",
@@ -143,18 +146,44 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
         }
 
         // Open the question normally
-        io.to(playerId).emit('open_gameflow', {
-          ok: true, gameCode, joueurId, caseNum: r.case_num, carteId: r.carte_id,
-          partieId: room.partieId, isAutoFlow: true,
-          theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
+        io.to(gameCode).emit('open_gameflow', {
+          ok: true,
+          gameCode,
+          joueurId,
+          caseNum: r.case_num,
+          carteId: r.carte_id,
+          partieId: room.partieId,
+          isAutoFlow: true,
+          activePlayerSocketId: playerId,
+          activePlayerName: player.name,
+          theme: {
+            id: r.theme_id,
+            name: r.theme_nom,
+            subtitle: r.carte_titre,
+            color: r.theme_couleur,
+            logo: r.theme_logo
+          }
         });
       });
     } else {
       // Normal card - open directly
-      io.to(playerId).emit('open_gameflow', {
-        ok: true, gameCode, joueurId, caseNum: r.case_num, carteId: r.carte_id,
-        partieId: room.partieId, isAutoFlow: true,
-        theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
+      io.to(gameCode).emit('open_gameflow', {
+        ok: true,
+        gameCode,
+        joueurId,
+        caseNum: r.case_num,
+        carteId: r.carte_id,
+        partieId: room.partieId,
+        isAutoFlow: true,
+        activePlayerSocketId: playerId,
+        activePlayerName: player.name,
+        theme: {
+          id: r.theme_id,
+          name: r.theme_nom,
+          subtitle: r.carte_titre,
+          color: r.theme_couleur,
+          logo: r.theme_logo
+        }
       });
     }
   });
@@ -502,7 +531,13 @@ io.on('connection', (socket) => {
     const caseNum = player.currentCell;
 
     if (!caseNum || caseNum <= 0) {
-      return io.to(playerId).emit('open_gameflow', { ok: false, message: "Pas de question sur la case départ.", reason: "START_CELL", gameCode });
+      return io.to(gameCode).emit('open_gameflow', {
+        ok: false,
+        message: "Pas de question sur la case départ.",
+        reason: "START_CELL",
+        gameCode,
+        activePlayerSocketId: playerId
+      });
     }
 
     const sql = `
@@ -515,7 +550,12 @@ io.on('connection', (socket) => {
 
     db.query(sql, [caseNum], (err, rows) => {
       if (err || !rows || rows.length === 0) {
-        return io.to(playerId).emit('open_gameflow', { ok: false, message: "Erreur/Pas de question", gameCode });
+        return io.to(gameCode).emit('open_gameflow', {
+          ok: false,
+          message: "Erreur/Pas de question",
+          gameCode,
+          activePlayerSocketId: playerId
+        });
       }
       const r = rows[0];
 
@@ -530,14 +570,21 @@ io.on('connection', (socket) => {
         `;
         db.query(sqlCheck, [r.carte_id, room.partieId], (err2, countRows) => {
           if (err2 || !countRows) {
-            return io.to(playerId).emit('open_gameflow', { ok: false, message: "Erreur vérification Boost", gameCode });
+            return io.to(gameCode).emit('open_gameflow', {
+              ok: false,
+              message: "Erreur vérification Boost",
+              gameCode,
+              activePlayerSocketId: playerId
+            });
           }
           const questionsRestantes = countRows[0].total;
 
           if (questionsRestantes === 0) {
             // Plus de questions Boost disponibles → on saute la case, le joueur avance de 1
             console.log(`[Boost épuisé] Partie ${room.partieId} — case ${caseNum} skippée pour joueur ${player.joueurId}`);
-            return io.to(playerId).emit('open_gameflow', {
+            io.to(gameCode).emit('open_gameflow', {
+              activePlayerSocketId: playerId,
+              activePlayerName: player.name,
               ok: false,
               reason: "BOOST_EXHAUSTED",
               message: "Plus de questions Boost disponibles, la case est zappée !",
@@ -546,7 +593,9 @@ io.on('connection', (socket) => {
           }
 
           // Il reste des questions → on ouvre normalement
-          io.to(playerId).emit('open_gameflow', {
+         io.to(gameCode).emit('open_gameflow', {
+            activePlayerSocketId: playerId,
+            activePlayerName: player.name,
             ok: true, gameCode, joueurId: player.joueurId, caseNum: r.case_num, carteId: r.carte_id,
             partieId: room.partieId,
             theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
@@ -554,10 +603,22 @@ io.on('connection', (socket) => {
         });
       } else {
         // Carte normale → on ouvre directement
-        io.to(playerId).emit('open_gameflow', {
-          ok: true, gameCode, joueurId: player.joueurId, caseNum: r.case_num, carteId: r.carte_id,
+        io.to(gameCode).emit('open_gameflow', {
+          ok: true,
+          gameCode,
+          joueurId: player.joueurId,
+          caseNum: r.case_num,
+          carteId: r.carte_id,
           partieId: room.partieId,
-          theme: { id: r.theme_id, name: r.theme_nom, subtitle: r.carte_titre, color: r.theme_couleur, logo: r.theme_logo }
+          activePlayerSocketId: playerId,
+          activePlayerName: player.name,
+          theme: {
+            id: r.theme_id,
+            name: r.theme_nom,
+            subtitle: r.carte_titre,
+            color: r.theme_couleur,
+            logo: r.theme_logo
+          }
         });
       }
     });
@@ -570,6 +631,20 @@ io.on('connection', (socket) => {
 
   socket.on('question_selected', (data) => {
     io.to(data.gameCode).emit('question_selected', data);
+  });
+
+  // Broadcast quand le joueur actif choisit un niveau
+  socket.on('level_selected', (data) => {
+    if (data && data.gameCode) {
+      io.to(data.gameCode).emit('level_selected', data);
+    }
+  });
+
+  // Broadcast quand le joueur actif clique une réponse (pour que spectateurs voient)
+  socket.on('player_choice_made', (data) => {
+    if (data && data.gameCode) {
+      io.to(data.gameCode).emit('player_choice_made', data);
+    }
   });
 
   socket.on('question_closed', (data) => {
@@ -626,7 +701,9 @@ io.on('connection', (socket) => {
       delete rooms[gameCode];
     }, 500);
   });
-
+  socket.on('carte_revealed', (data) => {
+  io.to(data.gameCode).emit('carte_revealed', data);
+  });
   // ANNULATION — l'animateur annule avant le lancement
   socket.on('cancel_game', (gameCode) => {
     const room = rooms[gameCode];

@@ -26,7 +26,25 @@ const THEME_BACKGROUNDS = {
   6: boostBg,
 };
 
-export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onAnswered, onBack, joueurId, joueurNom, partieId, tour = 1 }) {
+export default function GameFlow({
+  // --- Joueur actif ---
+  forcedCarteId = null,       // caseNum (numéro de case) pour fetch la carte
+  forcedTheme = null,
+  onAnswered,
+  onBack,
+  joueurId,
+  joueurNom,
+  partieId,
+  tour = 1,
+  // --- Commun ---
+  isSpectator = false,
+  activePlayerName = null,
+  // --- Spectateur : données initiales déjà connues au montage ---
+  spectatorInitTheme = null,  // theme déjà reçu via open_gameflow
+  spectatorInitCarteId = null, // carteId déjà reçu via open_gameflow
+  spectatorInitPartieId = null,
+  spectatorIsBoost = false,   // true si theme_id === 6
+}) {
   const [screen, setScreen] = useState(null);
   const [question, setQuestion] = useState(null);
   const [carteId, setCarteId] = useState(null);
@@ -34,12 +52,21 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
   const [resultSteps, setResultSteps] = useState(0);
   const [showNoQuestion, setShowNoQuestion] = useState(false);
 
-  // IDs des questions déjà vues cette session (bloquage immédiat côté frontend)
   const questionsVuesRef = useRef(new Set());
-
   const { gameCode } = useParams();
 
-  // Un seul INSERT avec toutes les données quand le joueur a répondu
+  // ─── RÉINITIALISATION à chaque nouveau tour ───────────────────────────────
+  // Quand forcedCarteId change (nouveau tour joueur actif) ou quand le spectateur
+  // reçoit de nouvelles données initiales, on repart de zéro
+  useEffect(() => {
+    setScreen(null);
+    setQuestion(null);
+    setCarteId(null);
+    setTheme(null);
+    setResultSteps(0);
+    questionsVuesRef.current = new Set();
+  }, [forcedCarteId, spectatorInitCarteId]);
+
   const sauvegarderQuestion = ({ questionId, reponseDonnee, tempsRep }) => {
     if (!partieId || !questionId) return;
     fetch(`${API_URL}/questions/posee`, {
@@ -51,17 +78,39 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
         questionId,
         reponseDonnee: reponseDonnee ?? null,
         tempsRep: tempsRep ?? null,
-        tour: tour,
+        tour,
       }),
-    }).catch(err => console.error("Erreur POST question_posee:", err));
+    }).catch((err) => console.error("Erreur POST question_posee:", err));
   };
 
+  // ─── SPECTATEUR : initialisation immédiate depuis les données open_gameflow ──
   useEffect(() => {
-    if (!forcedCarteId) return;
+    if (!isSpectator) return;
+    if (!spectatorInitTheme || !spectatorInitCarteId) return;
+
+    const builtTheme = {
+      ...spectatorInitTheme,
+      background: THEME_BACKGROUNDS[spectatorInitTheme.id] || null,
+    };
+    setTheme(builtTheme);
+    setCarteId(spectatorInitCarteId);
+
+    if (spectatorIsBoost) {
+      // Pour Boost, on attend question_selected
+      // (le joueur actif va émettre question_selected juste après)
+      setScreen("waiting_question");
+    } else {
+      setScreen("choice");
+    }
+  }, [spectatorInitCarteId, spectatorInitTheme]);
+
+  // ─── JOUEUR ACTIF : chargement de la carte ───────────────────────────────
+  useEffect(() => {
+    if (!forcedCarteId || isSpectator) return;
 
     fetch(`${API_URL}/cartes/case/${forcedCarteId}`)
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         setCarteId(data.id);
         const builtTheme = {
           id: data.theme_id,
@@ -79,8 +128,8 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
             : `${API_URL}/questions/random?carteId=${data.id}&niveau=1&type=Boost`;
 
           fetch(url)
-            .then(r => r.json())
-            .then(q => {
+            .then((r) => r.json())
+            .then((q) => {
               questionsVuesRef.current.add(q.id);
               const boostQuestion = {
                 ...q,
@@ -91,30 +140,73 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
               setQuestion(boostQuestion);
               setScreen("question");
               if (gameCode) {
-                socket.emit("question_selected", { 
-                  gameCode, 
+                socket.emit("question_selected", {
+                  gameCode,
                   question: boostQuestion,
-                  // ✅ Récupération du nom robuste (props OU session du navigateur)
-                  playerName: joueurNom || sessionStorage.getItem('playerNickname') || sessionStorage.getItem('nickname') || "Joueur"
+                  playerName: joueurNom || sessionStorage.getItem("playerNickname") || "Joueur",
                 });
               }
             })
-            .catch(err => console.error("Erreur question BOOST:", err));
+            .catch((err) => console.error("Erreur question BOOST:", err));
         } else {
+          if (gameCode) {
+            socket.emit("carte_revealed", {
+              gameCode,
+              theme: builtTheme,
+              carteId: data.id,
+              partieId,
+              activePlayerName: joueurNom || sessionStorage.getItem("playerNickname") || "Joueur",
+            });
+          }
           setScreen("choice");
         }
       })
-      .catch(err => console.error("Erreur:", err));
-  }, [forcedCarteId, gameCode, joueurNom, partieId]);
+      .catch((err) => console.error("Erreur fetch carte:", err));
+  }, [forcedCarteId]);
 
-  // Réponse Boost/Ouverte validée par l'animateur
+  // ─── SPECTATEUR : écoute question_selected ───────────────────────────────
+  useEffect(() => {
+    if (!isSpectator) return;
+
+    const handleQuestionSelected = (data) => {
+      const q = data.question;
+      // S'assurer que le thème/background est présent
+      const enriched = {
+        ...q,
+        theme_background: q.theme_background || (theme ? theme.background : null),
+        theme_couleur: q.theme_couleur || (theme ? theme.color : "#000"),
+        theme_logo: q.theme_logo || (theme ? theme.logo : null),
+      };
+      setQuestion(enriched);
+      setScreen("question");
+    };
+
+    socket.on("question_selected", handleQuestionSelected);
+    return () => socket.off("question_selected", handleQuestionSelected);
+  }, [isSpectator, theme]);
+
+  // ─── SPECTATEUR : écoute player_answered pour afficher le résultat ────────
+  useEffect(() => {
+    if (!isSpectator) return;
+
+    const handlePlayerAnswered = (data) => {
+      setResultSteps(data.steps);
+      setScreen("result");
+    };
+
+    socket.on("player_answered", handlePlayerAnswered);
+    return () => socket.off("player_answered", handlePlayerAnswered);
+  }, [isSpectator]);
+
+  // ─── JOUEUR ACTIF + SPECTATEUR : Boost évalué par animateur ───────────────
   useEffect(() => {
     const handleBoostEvaluated = (data) => {
-      if (gameCode) socket.emit("question_closed", { gameCode });
+      if (gameCode && !isSpectator)
+        socket.emit("question_closed", { gameCode });
       setResultSteps(data.steps);
       setScreen("result");
 
-      if (question) {
+      if (!isSpectator && question) {
         sauvegarderQuestion({
           questionId: question.id,
           reponseDonnee: data.answer ?? null,
@@ -125,13 +217,65 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
 
     socket.on("boost_evaluated", handleBoostEvaluated);
     return () => socket.off("boost_evaluated", handleBoostEvaluated);
-  }, [gameCode, question, partieId, joueurId]);
+  }, [gameCode, question, partieId, joueurId, isSpectator]);
 
-  if (!theme || !carteId || screen === null) {
-    return <div>Chargement...</div>;
+  // ─── CHARGEMENT (écran intermédiaire) ─────────────────────────────────────
+  if (!screen || screen === "waiting_question") {
+    const bgColor = theme ? theme.color : "#1a0533";
+    const bgImg = theme ? theme.background : null;
+    return (
+      <div style={{
+        position: "fixed", inset: 0,
+        display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center",
+        background: bgColor,
+        backgroundImage: bgImg ? `url(${bgImg})` : undefined,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        color: "#fff", fontFamily: "sans-serif", fontSize: "16px",
+      }}>
+        {isSpectator && (
+          <div style={{
+            position: "fixed", top: 0, left: 0, right: 0,
+            background: "rgba(0,0,0,0.5)", color: "white",
+            textAlign: "center", padding: "8px",
+            fontSize: "13px", fontWeight: "bold", zIndex: 9999,
+          }}>
+            👀 Mode spectateur{activePlayerName ? ` — ${activePlayerName} joue` : ""}
+          </div>
+        )}
+        {isSpectator && theme ? (
+          // Spectateur voit la carte pendant que le joueur choisit le niveau
+          <div style={{ textAlign: "center", padding: "24px" }}>
+            {theme.logo && (
+              <img src={theme.logo} alt="logo" style={{ width: 60, marginBottom: 16 }} />
+            )}
+            <div style={{
+              background: "white", color: "#1a0533",
+              padding: "12px 28px", borderRadius: "12px",
+              fontSize: "20px", fontWeight: "bold", marginBottom: "12px",
+              border: "3px solid #1a0533",
+            }}>
+              {theme.name}
+            </div>
+            <div style={{ fontSize: "16px", fontWeight: "bold", color: "white", marginBottom: "24px" }}>
+              {theme.subtitle}
+            </div>
+            <div style={{
+              background: "rgba(0,0,0,0.4)", padding: "10px 20px",
+              borderRadius: "20px", fontSize: "14px", color: "rgba(255,255,255,0.8)",
+            }}>
+              ⏳ {activePlayerName || "Le joueur"} choisit son niveau…
+            </div>
+          </div>
+        ) : (
+          <div>Chargement…</div>
+        )}
+      </div>
+    );
   }
 
-  // Appelé par MCQQuestion / TFQuestion avec { reponseDonnee, tempsRep }
+  // ─── HANDLERS (joueur actif) ──────────────────────────────────────────────
   const goChoice = (steps = 0, reponseData = {}) => {
     const stepsToMove = typeof steps === "number" ? steps : 0;
     if (gameCode) socket.emit("question_closed", { gameCode });
@@ -148,8 +292,9 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
   };
 
   const handleFinishResult = () => {
+    if (isSpectator) return; // spectateur géré via back_to_board dans MobileGame
     if (onAnswered) {
-      onAnswered(resultSteps); // ✅ Force l'utilisation de la valeur exacte (même négative)
+      onAnswered(resultSteps);
     } else {
       setScreen("choice");
       setQuestion(null);
@@ -157,18 +302,29 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
   };
 
   const handleBack = () => {
+    if (isSpectator) return;
     if (gameCode) socket.emit("question_closed", { gameCode });
     if (onBack) onBack();
   };
 
-  // Retour au choix de niveau depuis la question (sans déclencher de résultat)
   const goBackToChoice = () => {
+    if (isSpectator) return;
     if (gameCode) socket.emit("question_closed", { gameCode });
     setQuestion(null);
     setScreen("choice");
   };
 
   const startQuestion = async (level) => {
+    if (isSpectator) return;
+
+    if (gameCode) {
+      socket.emit("level_selected", {
+        gameCode,
+        level,
+        playerName: joueurNom || sessionStorage.getItem("playerNickname") || "Joueur",
+      });
+    }
+
     const typesRes = await fetch(
       `${API_URL}/questions/types?carteId=${carteId}&niveau=${level}`
     );
@@ -180,8 +336,6 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
     }
 
     const type = types[Math.floor(Math.random() * types.length)];
-
-    // Exclusion : questions déjà en DB + questions vues en mémoire cette session
     const vuesParam = [...questionsVuesRef.current].join(",");
     let url = partieId
       ? `${API_URL}/questions/random?carteId=${carteId}&niveau=${level}&type=${type}&partieId=${partieId}`
@@ -209,26 +363,45 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
     setScreen("question");
 
     if (gameCode) {
-      socket.emit("question_selected", { 
-        gameCode, 
+      socket.emit("question_selected", {
+        gameCode,
         question: newQuestion,
-        // ✅ Récupération du nom robuste (props OU session du navigateur)
-        playerName: joueurNom || sessionStorage.getItem('playerNickname') || sessionStorage.getItem('nickname') || "Joueur"
+        playerName: joueurNom || sessionStorage.getItem("playerNickname") || "Joueur",
       });
     }
   };
 
+  // ─── RENDU ─────────────────────────────────────────────────────────────────
   return (
     <>
-      {screen === "choice" && (
+      {/* Bandeau spectateur */}
+      {isSpectator && (
+        <div style={{
+          position: "fixed", top: 0, left: 0, right: 0,
+          background: "rgba(0,0,0,0.55)", color: "white",
+          textAlign: "center", padding: "6px 0",
+          fontSize: "13px", fontWeight: "bold",
+          zIndex: 9999, pointerEvents: "none",
+          letterSpacing: "0.04em",
+        }}>
+          👀 Mode spectateur{activePlayerName ? ` — ${activePlayerName} joue` : ""}
+        </div>
+      )}
+
+      {/* Choix de niveau */}
+      {screen === "choice" && theme && carteId && (
         <QuestionChoice
           theme={theme}
           onSelectLevel={startQuestion}
           onBack={handleBack}
           carteId={carteId}
-          partieId={partieId}
+          partieId={partieId || spectatorInitPartieId}
+          disabled={isSpectator}
+          activePlayerName={activePlayerName}
         />
       )}
+
+      {/* Question */}
       {screen === "question" && question && (
         <QuestionRouter
           question={question}
@@ -237,8 +410,12 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
           gameCode={gameCode}
           joueurId={joueurId}
           onTimeUp={() => goChoice(0)}
+          isSpectator={isSpectator}
+          activePlayerName={activePlayerName}
         />
       )}
+
+      {/* Résultat */}
       {screen === "result" && (
         <ResultScreen
           isCorrect={resultSteps > 0}
@@ -246,8 +423,11 @@ export default function GameFlow({ forcedCarteId = null, forcedTheme = null, onA
           onContinue={handleFinishResult}
           gameCode={gameCode}
           joueurId={joueurId}
+          isSpectator={isSpectator}
+          activePlayerName={activePlayerName}
         />
       )}
+
       {screen === "timeup" && <TimeUp onRestart={() => goChoice(0)} />}
 
       {showNoQuestion && (
