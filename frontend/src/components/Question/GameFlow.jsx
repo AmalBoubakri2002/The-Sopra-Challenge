@@ -236,7 +236,7 @@ export default function GameFlow({
       }}>
         {isSpectator && (
           <div style={{
-            position: "fixed", top: 0, left: 0, right: 0,
+            position: "fixed", bottom: 0, left: 0, right: 0,
             background: "rgba(0,0,0,0.5)", color: "white",
             textAlign: "center", padding: "8px",
             fontSize: "13px", fontWeight: "bold", zIndex: 9999,
@@ -377,7 +377,7 @@ export default function GameFlow({
       {/* Bandeau spectateur */}
       {isSpectator && (
         <div style={{
-          position: "fixed", top: 0, left: 0, right: 0,
+          position: "fixed", bottom: 0, left: 0, right: 0,
           background: "rgba(0,0,0,0.55)", color: "white",
           textAlign: "center", padding: "6px 0",
           fontSize: "13px", fontWeight: "bold",

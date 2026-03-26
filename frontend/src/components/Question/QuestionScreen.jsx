@@ -32,7 +32,10 @@ export default function QuestionScreen({ question, onBack, onTimeUp }) {
   }, [timeLeft, selectedAnswer, onTimeUp]);
 
   const formatTime = (t) => `00:${String(Math.max(t, 0)).padStart(2, "0")}`;
-
+  const handleBack = () => {
+    console.log("CLICK BACK");
+    onBack?.();
+  };
   const chooseAnswer = (letter) => {
     // on enregistre la réponse
     setSelectedAnswer(letter);
