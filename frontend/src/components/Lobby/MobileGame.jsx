@@ -37,10 +37,14 @@ const MobileGame = () => {
   // (ne change PAS lors d'un simple aller-retour plateau ↔ question)
   const [gameFlowKey, setGameFlowKey] = useState(0);
 
+  // Écran courant dans GameFlow : null | 'choice' | 'question' | 'result' | 'waiting_question'
+  const [gameFlowScreen, setGameFlowScreen] = useState(null);
+
   // true dès qu'un tour est en cours (GameFlow doit rester monté)
   const [tourEnCours, setTourEnCours] = useState(false);
 
   const [boostExhausted, setBoostExhausted] = useState(false);
+  const [exhaustedReason, setExhaustedReason] = useState(null);
   const [showInfo, setShowInfo] = useState(false);
   const [tour, setTour] = useState(1);
   const [actionFeedbacks, setActionFeedbacks] = useState([]);
@@ -82,6 +86,7 @@ const MobileGame = () => {
     setSpectatorInitCarteId(null);
     setJoueurId(null);
     setPartieId(null);
+    setGameFlowScreen(null);
     spectatorShowingResultRef.current = false;
     isSpectatorRef.current = false;
   };
@@ -97,9 +102,11 @@ const MobileGame = () => {
     // 📩 Nouveau tour — reçu par TOUS
     socket.on('open_gameflow', (data) => {
       if (!data?.ok) {
-        if (data?.reason === 'BOOST_EXHAUSTED') {
+        if (data?.reason === 'BOOST_EXHAUSTED' || data?.reason === 'CARTE_EXHAUSTED') {
+          setExhaustedReason(data.reason);
           setBoostExhausted(true);
-          socket.emit('move_player', { gameCode, joueurId: data.joueurId || joueurId, steps: 1 });
+          // Le backend gère lui-même l'avancement de TOUS les joueurs sur la case
+          // via advancePlayersOnCell — pas besoin d'émettre move_player ici
         }
         return;
       }
@@ -225,9 +232,10 @@ const MobileGame = () => {
   }
 
   // Bouton de navigation pendant un tour :
-  // - Sur le PLATEAU : bouton ▶ violet (haut gauche) pour revenir à la carte/question
-  // - Sur la QUESTION : bouton ↩ blanc (haut gauche) pour voir le plateau
-  // Visible pour TOUS (joueur actif ET spectateur)
+  // - Sur le PLATEAU : bouton ▶ violet toujours visible (pour revenir à la carte/question)
+  // - Sur la vue QUESTION, écran CHOICE uniquement : bouton ↩ blanc (pour voir le plateau)
+  //   → n'apparaît PAS sur la question ni le résultat
+  const showBackOnQuestion = viewMode === 'question' && gameFlowScreen === 'choice';
   const toggleButton = tourEnCours ? (
     viewMode === 'board' ? (
       // Plateau → bouton ▶ pour revoir la carte/question
@@ -245,8 +253,8 @@ const MobileGame = () => {
       >
         ▶
       </button>
-    ) : (
-      // Question/carte → bouton ↩ pour voir le plateau
+    ) : showBackOnQuestion ? (
+      // Choix de niveau → bouton ↩ pour voir le plateau
       <button
         onClick={goToBoard}
         style={{
@@ -261,7 +269,7 @@ const MobileGame = () => {
       >
         ↩
       </button>
-    )
+    ) : null
   ) : null;
 
   return (
@@ -302,6 +310,7 @@ const MobileGame = () => {
             spectatorIsBoost={isSpectator ? spectatorIsBoost : false}
             // Commun
             activePlayerName={activePlayerName}
+            onScreenChange={setGameFlowScreen}
           />
           {/* Bouton "Voir le plateau" visible sur la vue question pour tous */}
           {toggleButton}
@@ -411,7 +420,14 @@ const MobileGame = () => {
 
             {showInfo && <InfoModal onClose={() => setShowInfo(false)} />}
             {boostExhausted && (
-              <NoQuestionLeft onClose={() => setBoostExhausted(false)} />
+              <NoQuestionLeft
+                onClose={() => { setBoostExhausted(false); setExhaustedReason(null); }}
+                message={
+                  exhaustedReason === 'CARTE_EXHAUSTED'
+                    ? 'Toutes les questions de cette carte ont été posées. Tous les joueurs sur cette case avancent d\'une case !'
+                    : 'Plus de questions Boost disponibles. Tous les joueurs sur cette case avancent d\'une case !'
+                }
+              />
             )}
           </div>
         )}

@@ -115,38 +115,20 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
         const questionsRestantes = countRows[0].total;
 
         if (questionsRestantes === 0) {
-          // No questions left, skip to next player with automatic move
-          console.log(`[Boost épuisé] Partie ${room.partieId} — case ${caseNum} skippée pour joueur ${joueurId}`);
-          room.isQuestionInProgress = false; 
+          // Plus de questions Boost -> tous les joueurs sur la case avancent d'1
+          console.log(`[Boost epuise] Partie ${room.partieId} — case ${caseNum} skippee pour tous les joueurs sur cette case`);
+          room.isQuestionInProgress = false;
           io.to(gameCode).emit('open_gameflow', {
             activePlayerSocketId: playerId,
             activePlayerName: player.name,
             ok: false,
-            reason: "BOOST_EXHAUSTED",
-            message: "Plus de questions Boost disponibles, la case est zappée !",
-            gameCode
+            reason: 'BOOST_EXHAUSTED',
+            message: 'Plus de questions Boost disponibles, la case est zappee !',
+            gameCode,
+            caseNum,
           });
-          // Automatically move player +1 and proceed to next player in auto flow
           setTimeout(() => {
-            // Simulate move_player call
-            if (player) {
-              player.currentCell = Math.max(0, Math.min(player.currentCell + 1, 31));
-              io.to(gameCode).emit("update_positions", room.players);
-              
-              // Check game end
-              if (player.currentCell >= 31) {
-                const ranking = [...room.players].sort((a, b) => b.currentCell - a.currentCell);
-                io.to(gameCode).emit("game_finished", ranking);
-                room.status = 'finished';
-                room.gamePhase = null;
-                return;
-              }
-              
-              // Proceed to next player
-              setTimeout(() => {
-                moveToNextPlayerAuto(gameCode);
-              }, 1000);
-            }
+            advancePlayersOnCell(gameCode, caseNum, 'BOOST_EXHAUSTED');
           }, 500);
           return;
         }
@@ -172,27 +154,122 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
         });
       });
     } else {
-      // Normal card - open directly
-      io.to(gameCode).emit('open_gameflow', {
-        ok: true,
-        gameCode,
-        joueurId,
-        caseNum: r.case_num,
-        carteId: r.carte_id,
-        partieId: room.partieId,
-        isAutoFlow: true,
-        activePlayerSocketId: playerId,
-        activePlayerName: player.name,
-        theme: {
-          id: r.theme_id,
-          name: r.theme_nom,
-          subtitle: r.carte_titre,
-          color: r.theme_couleur,
-          logo: r.theme_logo
+      // Carte normale — vérifier qu'il reste des questions avant d'ouvrir
+      const sqlCheckNormal = `
+        SELECT COUNT(*) AS total FROM Question q
+        WHERE q.carte_id = ?
+          AND q.id NOT IN (
+            SELECT question_id FROM question_posee WHERE partie_id = ?
+          )
+      `;
+      db.query(sqlCheckNormal, [r.carte_id, room.partieId], (err2, countRows) => {
+        if (err2 || !countRows) {
+          // En cas d'erreur DB, on ouvre quand même la carte normalement
+          io.to(gameCode).emit('open_gameflow', {
+            ok: true,
+            gameCode,
+            joueurId,
+            caseNum: r.case_num,
+            carteId: r.carte_id,
+            partieId: room.partieId,
+            isAutoFlow: true,
+            activePlayerSocketId: playerId,
+            activePlayerName: player.name,
+            theme: {
+              id: r.theme_id,
+              name: r.theme_nom,
+              subtitle: r.carte_titre,
+              color: r.theme_couleur,
+              logo: r.theme_logo
+            }
+          });
+          return;
         }
+
+        const questionsRestantes = countRows[0].total;
+
+        if (questionsRestantes === 0) {
+          // Plus de questions sur cette carte → tous les joueurs de la case avancent d'1
+          console.log(`[Carte épuisée] Partie ${room.partieId} — case ${caseNum} (carte ${r.carte_id}) épuisée`);
+          room.isQuestionInProgress = false;
+          io.to(gameCode).emit('open_gameflow', {
+            ok: false,
+            reason: 'CARTE_EXHAUSTED',
+            message: `Plus de questions disponibles sur cette carte, la case est zappée !`,
+            gameCode,
+            caseNum,
+            activePlayerSocketId: playerId,
+            activePlayerName: player.name,
+          });
+          setTimeout(() => {
+            advancePlayersOnCell(gameCode, caseNum, 'CARTE_EXHAUSTED');
+          }, 500);
+          return;
+        }
+
+        // Il reste des questions → ouverture normale
+        io.to(gameCode).emit('open_gameflow', {
+          ok: true,
+          gameCode,
+          joueurId,
+          caseNum: r.case_num,
+          carteId: r.carte_id,
+          partieId: room.partieId,
+          isAutoFlow: true,
+          activePlayerSocketId: playerId,
+          activePlayerName: player.name,
+          theme: {
+            id: r.theme_id,
+            name: r.theme_nom,
+            subtitle: r.carte_titre,
+            color: r.theme_couleur,
+            logo: r.theme_logo
+          }
+        });
       });
     }
   });
+}
+
+// Helper : avance TOUS les joueurs présents sur une case donnée d'une case (+1)
+// reason : "BOOST_EXHAUSTED" | "CARTE_EXHAUSTED"
+function advancePlayersOnCell(gameCode, cellNum, reason) {
+  const room = rooms[gameCode];
+  if (!room) return;
+
+  const playersOnCell = room.players.filter(p => p.currentCell === cellNum);
+  if (playersOnCell.length === 0) {
+    moveToNextPlayerAuto(gameCode);
+    return;
+  }
+
+  let finished = false;
+
+  playersOnCell.forEach(p => {
+    p.currentCell = Math.max(0, Math.min(p.currentCell + 1, 31));
+
+    // Sauvegarder la nouvelle position en BDD
+    const sql = `UPDATE joueur_partie SET position = ? WHERE joueur_id = ? AND partie_id = ?`;
+    db.query(sql, [p.currentCell, p.joueurId, room.partieId], (err) => {
+      if (err) console.error(`Erreur update position (${reason}):`, err);
+    });
+
+    if (p.currentCell >= 31) finished = true;
+  });
+
+  io.to(gameCode).emit('update_positions', room.players);
+
+  if (finished) {
+    const ranking = [...room.players].sort((a, b) => b.currentCell - a.currentCell);
+    io.to(gameCode).emit('game_finished', ranking);
+    room.status = 'finished';
+    room.gamePhase = null;
+    return;
+  }
+
+  setTimeout(() => {
+    moveToNextPlayerAuto(gameCode);
+  }, 1000);
 }
 
 // Helper function to move to the next player in the automatic flow

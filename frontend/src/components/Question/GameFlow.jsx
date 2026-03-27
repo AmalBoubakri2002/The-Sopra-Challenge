@@ -32,6 +32,7 @@ export default function GameFlow({
   forcedTheme = null,
   onAnswered,
   onBack,
+  onScreenChange,   // callback(screenName) pour notifier le parent
   joueurId,
   joueurNom,
   partieId,
@@ -46,6 +47,12 @@ export default function GameFlow({
   spectatorIsBoost = false,   // true si theme_id === 6
 }) {
   const [screen, setScreen] = useState(null);
+
+  // Notifie le parent à chaque changement d'écran
+  const changeScreen = (s) => {
+    setScreen(s);
+    if (onScreenChange) onScreenChange(s);
+  };
   const [question, setQuestion] = useState(null);
   const [carteId, setCarteId] = useState(null);
   const [theme, setTheme] = useState(null);
@@ -59,7 +66,7 @@ export default function GameFlow({
   // Quand forcedCarteId change (nouveau tour joueur actif) ou quand le spectateur
   // reçoit de nouvelles données initiales, on repart de zéro
   useEffect(() => {
-    setScreen(null);
+    changeScreen(null);
     setQuestion(null);
     setCarteId(null);
     setTheme(null);
@@ -98,9 +105,9 @@ export default function GameFlow({
     if (spectatorIsBoost) {
       // Pour Boost, on attend question_selected
       // (le joueur actif va émettre question_selected juste après)
-      setScreen("waiting_question");
+      changeScreen("waiting_question");
     } else {
-      setScreen("choice");
+      changeScreen("choice");
     }
   }, [spectatorInitCarteId, spectatorInitTheme]);
 
@@ -138,7 +145,7 @@ export default function GameFlow({
                 theme_logo: data.theme_logo || null,
               };
               setQuestion(boostQuestion);
-              setScreen("question");
+              changeScreen("question");
               if (gameCode) {
                 socket.emit("question_selected", {
                   gameCode,
@@ -158,7 +165,7 @@ export default function GameFlow({
               activePlayerName: joueurNom || sessionStorage.getItem("playerNickname") || "Joueur",
             });
           }
-          setScreen("choice");
+          changeScreen("choice");
         }
       })
       .catch((err) => console.error("Erreur fetch carte:", err));
@@ -178,7 +185,7 @@ export default function GameFlow({
         theme_logo: q.theme_logo || (theme ? theme.logo : null),
       };
       setQuestion(enriched);
-      setScreen("question");
+      changeScreen("question");
     };
 
     socket.on("question_selected", handleQuestionSelected);
@@ -191,7 +198,7 @@ export default function GameFlow({
 
     const handlePlayerAnswered = (data) => {
       setResultSteps(data.steps);
-      setScreen("result");
+      changeScreen("result");
     };
 
     socket.on("player_answered", handlePlayerAnswered);
@@ -204,7 +211,7 @@ export default function GameFlow({
       if (gameCode && !isSpectator)
         socket.emit("question_closed", { gameCode });
       setResultSteps(data.steps);
-      setScreen("result");
+      changeScreen("result");
 
       if (!isSpectator && question) {
         sauvegarderQuestion({
@@ -280,7 +287,7 @@ export default function GameFlow({
     const stepsToMove = typeof steps === "number" ? steps : 0;
     if (gameCode) socket.emit("question_closed", { gameCode });
     setResultSteps(stepsToMove);
-    setScreen("result");
+    changeScreen("result");
 
     if (question) {
       sauvegarderQuestion({
@@ -296,7 +303,7 @@ export default function GameFlow({
     if (onAnswered) {
       onAnswered(resultSteps);
     } else {
-      setScreen("choice");
+      changeScreen("choice");
       setQuestion(null);
     }
   };
@@ -311,7 +318,7 @@ export default function GameFlow({
     if (isSpectator) return;
     if (gameCode) socket.emit("question_closed", { gameCode });
     setQuestion(null);
-    setScreen("choice");
+    changeScreen("choice");
   };
 
   const startQuestion = async (level) => {
@@ -360,7 +367,7 @@ export default function GameFlow({
     };
 
     setQuestion(newQuestion);
-    setScreen("question");
+    changeScreen("question");
 
     if (gameCode) {
       socket.emit("question_selected", {

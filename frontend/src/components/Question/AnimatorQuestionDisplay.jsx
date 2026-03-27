@@ -36,14 +36,23 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
       <button 
         onClick={() => setIsMinimized(false)}
         style={{
-          position: "fixed", bottom: "30px", right: "30px", zIndex: 10000,
-          background: "#4D1D82", color: "white", padding: "15px 25px",
-          borderRadius: "10px", border: "2px solid white", cursor: "pointer",
+          position: "fixed",
+          bottom: "clamp(12px, 2vh, 30px)",
+          right: "clamp(12px, 2vw, 30px)",
+          zIndex: 10000,
+          background: "#4D1D82", color: "white",
+          padding: "clamp(6px, 1vh, 15px) clamp(10px, 1.5vw, 25px)",
+          borderRadius: "clamp(6px, 0.7vw, 10px)",
+          border: "2px solid white", cursor: "pointer",
           fontWeight: "bold", boxShadow: "0 10px 20px rgba(0,0,0,0.5)",
-          fontSize: "16px", animation: "fadeIn 0.3s"
+          fontSize: "clamp(0.6rem, 1.2vw, 1rem)",
+          animation: "fadeIn 0.3s",
+          whiteSpace: "nowrap",
+          maxWidth: "clamp(160px, 30vw, 400px)",
+          overflow: "hidden", textOverflow: "ellipsis"
         }}
       >
-      Rouvrir la question {currentQuestionData.playerName ? `de ${currentQuestionData.playerName}` : ""}
+        Rouvrir la question {currentQuestionData.playerName ? `de ${currentQuestionData.playerName}` : ""}
       </button>
     );
   }

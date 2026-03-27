@@ -11,11 +11,11 @@ import pionJaune from "../../assets/Joueur_4.png";
 import pionBleu from "../../assets/Joueur_5.png";
 
 const PLAYER_ASSETS = {
-  vert: pionVert,
-  bleu_ciel: pionBleuCiel,
-  rose: pionRose,
-  jaune: pionJaune,
-  bleu: pionBleu
+  vert:   pionVert,
+  bleu:   pionBleuCiel,
+  rouge:  pionRose,
+  jaune:  pionJaune,
+  violet: pionBleu,
 };
 
 export default function Board({ teams, onCellClick, showDebug = false, isMobileView = false }) {

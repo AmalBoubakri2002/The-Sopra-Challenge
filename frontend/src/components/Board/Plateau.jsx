@@ -182,64 +182,81 @@ export default function Plateau({ isMobileView = false }) {
       {!isMobileView && (
         <>
           <div style={{
-            position: "fixed", top: 16, right: 20, zIndex: 99999,
-            display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px"
+            position: "fixed", top: "clamp(6px, 1.2vh, 16px)", right: "clamp(8px, 1.5vw, 20px)",
+            zIndex: 99999,
+            display: "flex", flexDirection: "column", alignItems: "flex-end",
+            gap: "clamp(3px, 0.5vh, 6px)"
           }}>
-          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            {confirmEnd && (
+            <div style={{ display: "flex", gap: "clamp(4px, 0.6vw, 8px)", alignItems: "center" }}>
+              {confirmEnd && (
+                <button
+                  onClick={() => setConfirmEnd(false)}
+                  style={{
+                    padding: "clamp(4px, 0.7vh, 10px) clamp(8px, 1.2vw, 18px)",
+                    fontSize: "clamp(0.55rem, 1.1vw, 0.85rem)",
+                    fontWeight: "bold",
+                    background: "#95a5a6", color: "white", border: "none",
+                    borderRadius: "clamp(4px, 0.5vw, 8px)",
+                    cursor: "pointer", boxShadow: "0 3px 8px rgba(0,0,0,0.2)",
+                    whiteSpace: "nowrap"
+                  }}
+                >
+                  Annuler
+                </button>
+              )}
               <button
-                onClick={() => setConfirmEnd(false)}
+                onClick={handleEndGame}
                 style={{
-                  padding: "10px 18px", fontSize: "0.85rem", fontWeight: "bold",
-                  background: "#95a5a6", color: "white", border: "none",
-                  borderRadius: "8px", cursor: "pointer", boxShadow: "0 3px 8px rgba(0,0,0,0.2)"
+                  padding: "clamp(4px, 0.7vh, 10px) clamp(8px, 1.4vw, 22px)",
+                  fontSize: "clamp(0.55rem, 1.1vw, 0.9rem)",
+                  fontWeight: "bold",
+                  background: confirmEnd ? "#c0392b" : "#e74c3c",
+                  color: "white", border: "none",
+                  borderRadius: "clamp(4px, 0.5vw, 8px)",
+                  cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+                  transition: "background 0.2s", whiteSpace: "nowrap"
                 }}
               >
-                Annuler
+                {confirmEnd ? "⚠️ Confirmer ?" : "🏁 Terminer la partie"}
               </button>
-            )}
+            </div>
+
+            {/* Pause/Resume Button */}
             <button
-              onClick={handleEndGame}
+              onClick={handleTogglePause}
               style={{
-                padding: "10px 22px", fontSize: "0.9rem", fontWeight: "bold",
-                background: confirmEnd ? "#c0392b" : "#e74c3c",
-                color: "white", border: "none", borderRadius: "8px",
+                padding: "clamp(4px, 0.7vh, 10px) clamp(8px, 1.2vw, 18px)",
+                fontSize: "clamp(0.55rem, 1.1vw, 0.9rem)",
+                fontWeight: "bold",
+                background: isPaused ? "#27ae60" : "#f39c12",
+                color: "white", border: "none",
+                borderRadius: "clamp(4px, 0.5vw, 8px)",
                 cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
                 transition: "background 0.2s", whiteSpace: "nowrap"
               }}
             >
-              {confirmEnd ? "⚠️ Confirmer ?" : "🏁 Terminer la partie"}
+              {isPaused ? "▶️ Reprendre" : "⏸️ Pause"}
+            </button>
+
+            {/* Info Button */}
+            <button
+              onClick={() => setShowInfo(true)}
+              style={{
+                width: "clamp(22px, 2.2vw, 32px)",
+                height: "clamp(22px, 2.2vw, 32px)",
+                borderRadius: "50%",
+                background: "white",
+                border: "2px solid #1e1e1e",
+                boxShadow: "3px 3px 0 #1e1e1e",
+                fontSize: "clamp(10px, 1.1vw, 16px)",
+                cursor: "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                flexShrink: 0
+              }}
+            >
+              ℹ️
             </button>
           </div>
-          {/* ✅ Pause/Resume Button */}
-          <button
-            onClick={handleTogglePause}
-            style={{
-              padding: "10px 18px", fontSize: "0.9rem", fontWeight: "bold",
-              background: isPaused ? "#27ae60" : "#f39c12",
-              color: "white", border: "none", borderRadius: "8px",
-              cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
-              transition: "background 0.2s", whiteSpace: "nowrap"
-            }}
-          >
-            {isPaused ? "▶️ Reprendre" : "⏸️ Pause"}
-          </button>
-          <button
-            onClick={() => setShowInfo(true)}
-            style={{
-              width: "32px", height: "32px",
-              borderRadius: "50%",
-              background: "white",
-              border: "2px solid #1e1e1e",
-              boxShadow: "3px 3px 0 #1e1e1e",
-              fontSize: "16px",
-              cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}
-          >
-            ℹ️
-          </button>
-        </div>
         </>
       )}
 
