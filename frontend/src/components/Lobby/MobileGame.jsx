@@ -37,6 +37,9 @@ const MobileGame = () => {
   // (ne change PAS lors d'un simple aller-retour plateau ↔ question)
   const [gameFlowKey, setGameFlowKey] = useState(0);
 
+  // Écran courant dans GameFlow : null | 'choice' | 'question' | 'result' | 'waiting_question'
+  const [gameFlowScreen, setGameFlowScreen] = useState(null);
+
   // true dès qu'un tour est en cours (GameFlow doit rester monté)
   const [tourEnCours, setTourEnCours] = useState(false);
 
@@ -82,6 +85,7 @@ const MobileGame = () => {
     setSpectatorInitCarteId(null);
     setJoueurId(null);
     setPartieId(null);
+    setGameFlowScreen(null);
     spectatorShowingResultRef.current = false;
     isSpectatorRef.current = false;
   };
@@ -225,9 +229,10 @@ const MobileGame = () => {
   }
 
   // Bouton de navigation pendant un tour :
-  // - Sur le PLATEAU : bouton ▶ violet (haut gauche) pour revenir à la carte/question
-  // - Sur la QUESTION : bouton ↩ blanc (haut gauche) pour voir le plateau
-  // Visible pour TOUS (joueur actif ET spectateur)
+  // - Sur le PLATEAU : bouton ▶ violet toujours visible (pour revenir à la carte/question)
+  // - Sur la vue QUESTION, écran CHOICE uniquement : bouton ↩ blanc (pour voir le plateau)
+  //   → n'apparaît PAS sur la question ni le résultat
+  const showBackOnQuestion = viewMode === 'question' && gameFlowScreen === 'choice';
   const toggleButton = tourEnCours ? (
     viewMode === 'board' ? (
       // Plateau → bouton ▶ pour revoir la carte/question
@@ -245,8 +250,8 @@ const MobileGame = () => {
       >
         ▶
       </button>
-    ) : (
-      // Question/carte → bouton ↩ pour voir le plateau
+    ) : showBackOnQuestion ? (
+      // Choix de niveau → bouton ↩ pour voir le plateau
       <button
         onClick={goToBoard}
         style={{
@@ -261,7 +266,7 @@ const MobileGame = () => {
       >
         ↩
       </button>
-    )
+    ) : null
   ) : null;
 
   return (
@@ -302,6 +307,7 @@ const MobileGame = () => {
             spectatorIsBoost={isSpectator ? spectatorIsBoost : false}
             // Commun
             activePlayerName={activePlayerName}
+            onScreenChange={setGameFlowScreen}
           />
           {/* Bouton "Voir le plateau" visible sur la vue question pour tous */}
           {toggleButton}

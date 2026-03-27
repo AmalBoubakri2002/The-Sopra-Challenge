@@ -64,7 +64,6 @@ export default function QuestionChoice({ theme, onSelectLevel, onBack, carteId, 
     <div className="choice-screen">
       <div className="qs-bg" style={{ "--theme-bg": `url(${theme.background})` }} />
 
-      {!disabled && <button className="back-circle" onClick={onBack}>↩</button>}
 
       <div className="choice-container">
         <h2 className="theme-title">{theme?.name || "Choisis un niveau"}</h2>
