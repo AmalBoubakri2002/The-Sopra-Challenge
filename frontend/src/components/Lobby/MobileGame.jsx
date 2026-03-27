@@ -45,6 +45,7 @@ const MobileGame = () => {
 
   const [boostExhausted, setBoostExhausted] = useState(false);
   const [exhaustedReason, setExhaustedReason] = useState(null);
+  const [isPaused, setIsPaused] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const [tour, setTour] = useState(1);
   const [actionFeedbacks, setActionFeedbacks] = useState([]);
@@ -102,11 +103,9 @@ const MobileGame = () => {
     // 📩 Nouveau tour — reçu par TOUS
     socket.on('open_gameflow', (data) => {
       if (!data?.ok) {
-        if (data?.reason === 'BOOST_EXHAUSTED' || data?.reason === 'CARTE_EXHAUSTED') {
-          setExhaustedReason(data.reason);
+        if (data?.reason === 'BOOST_EXHAUSTED') {
           setBoostExhausted(true);
-          // Le backend gère lui-même l'avancement de TOUS les joueurs sur la case
-          // via advancePlayersOnCell — pas besoin d'émettre move_player ici
+          socket.emit('move_player', { gameCode, joueurId: data.joueurId || joueurId, steps: 1 });
         }
         return;
       }
@@ -174,6 +173,11 @@ const MobileGame = () => {
       }
     });
 
+    // ⏸️ Pause / Reprise
+    socket.on('pause_status_changed', (data) => {
+      setIsPaused(data.isPaused);
+    });
+
     // 🔙 back_to_board
     socket.on('back_to_board', () => {
       if (spectatorShowingResultRef.current) return;
@@ -208,6 +212,7 @@ const MobileGame = () => {
       socket.off('game_finished');
       socket.off('game_ended');
       socket.off('player_answered');
+      socket.off('pause_status_changed');
       if (spectatorResultTimerRef.current) clearTimeout(spectatorResultTimerRef.current);
     };
   }, [gameCode, navigate, joueurId]);
@@ -420,18 +425,53 @@ const MobileGame = () => {
 
             {showInfo && <InfoModal onClose={() => setShowInfo(false)} />}
             {boostExhausted && (
-              <NoQuestionLeft
-                onClose={() => { setBoostExhausted(false); setExhaustedReason(null); }}
-                message={
-                  exhaustedReason === 'CARTE_EXHAUSTED'
-                    ? 'Toutes les questions de cette carte ont été posées. Tous les joueurs sur cette case avancent d\'une case !'
-                    : 'Plus de questions Boost disponibles. Tous les joueurs sur cette case avancent d\'une case !'
-                }
-              />
+              <NoQuestionLeft onClose={() => setBoostExhausted(false)} />
             )}
           </div>
         )}
       </div>
+
+      {/* ⏸️ OVERLAY PAUSE — visible par tous, couvre plateau ET vue question */}
+      {isPaused && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 999999,
+          background: 'rgba(0, 0, 0, 0.72)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex', flexDirection: 'column',
+          alignItems: 'center', justifyContent: 'center',
+          gap: 'clamp(12px, 3vh, 24px)',
+          pointerEvents: 'none',
+        }}>
+          <div style={{
+            fontSize: 'clamp(3.5rem, 18vw, 7rem)',
+            lineHeight: 1,
+            animation: 'mobilePausePulse 1.8s ease-in-out infinite',
+          }}>⏸️</div>
+          <div style={{
+            fontSize: 'clamp(1.6rem, 7vw, 3rem)',
+            fontWeight: 900,
+            color: 'white',
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em',
+            textShadow: '0 4px 20px rgba(0,0,0,0.7)',
+            textAlign: 'center',
+          }}>Jeu en pause</div>
+          <div style={{
+            fontSize: 'clamp(0.75rem, 3vw, 1rem)',
+            color: 'rgba(255,255,255,0.55)',
+            fontWeight: 600,
+            letterSpacing: '0.05em',
+            textAlign: 'center',
+            padding: '0 24px',
+          }}>En attente de l'animateur…</div>
+          <style>{`
+            @keyframes mobilePausePulse {
+              0%, 100% { transform: scale(1);    opacity: 1; }
+              50%       { transform: scale(1.1);  opacity: 0.7; }
+            }
+          `}</style>
+        </div>
+      )}
     </div>
   );
 };
