@@ -65,9 +65,9 @@ export default function ResultScreen({ isCorrect, niveau, onContinue, gameCode, 
         {/* Nom du joueur actif visible par tous */}
         {activePlayerName && (
           <div style={{
-            fontSize: "14px",
+            fontSize: "clamp(0.7rem, 2.5vw, 0.9rem)",
             color: "rgba(255,255,255,0.7)",
-            marginBottom: "8px",
+            marginBottom: "clamp(4px, 1vh, 8px)",
             fontWeight: "bold",
             letterSpacing: "0.05em",
           }}>
@@ -87,8 +87,8 @@ export default function ResultScreen({ isCorrect, niveau, onContinue, gameCode, 
 
         {isSpectator && (
           <div style={{
-            marginTop: "16px",
-            fontSize: "12px",
+            marginTop: "clamp(8px, 2vh, 16px)",
+            fontSize: "clamp(0.6rem, 2vw, 0.75rem)",
             color: "rgba(255,255,255,0.5)",
           }}>
             Retour au plateau dans quelques instants…

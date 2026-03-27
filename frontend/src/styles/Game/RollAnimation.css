@@ -1,18 +1,14 @@
 /* Roll Animation Styling */
 .roll-animation-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
   z-index: 9999;
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 1;
-  transition: opacity 0.5s ease-out;
   padding: 20px;
   box-sizing: border-box;
   opacity: 1;
@@ -26,225 +22,117 @@
 
 .roll-animation-content {
   background: rgba(255, 255, 255, 0.15);
-  border-radius: 20px;
-  padding: 60px 40px;
-  max-width: 500px;
+  border-radius: clamp(12px, 2vw, 20px);
+  padding: clamp(24px, 5vw, 60px) clamp(20px, 4vw, 40px);
+  max-width: min(500px, 92vw);
   width: 100%;
   color: white;
   text-align: center;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.2);
   backdrop-filter: blur(20px);
   border: 2px solid rgba(255, 255, 255, 0.25);
   animation: rollContentFadeIn 0.5s ease-out;
 }
 
 @keyframes rollContentFadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
 .roll-player-info {
-  margin-bottom: 40px;
+  margin-bottom: clamp(16px, 3vh, 40px);
 }
 
 .roll-player-name {
-  font-size: 2rem;
+  font-size: clamp(1.2rem, 4vw, 2rem);
   font-weight: 900;
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 1px;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
 }
 
 .roll-label {
-  font-size: 1.1rem;
+  font-size: clamp(0.85rem, 2.5vw, 1.1rem);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.9);
-  margin: 10px 0 0 0;
+  margin: clamp(4px, 1vh, 10px) 0 0 0;
   letter-spacing: 0.5px;
 }
 
 .roll-dice-container {
   display: flex;
   justify-content: center;
-  margin: 40px 0;
+  margin: clamp(16px, 3vh, 40px) 0;
   perspective: 1200px;
 }
 
+/* Dé : taille fluide basée sur vmin pour rester carré et lisible */
 .roll-dice {
-  width: 140px;
-  height: 140px;
-  border-radius: 8px;
+  width: clamp(70px, 22vmin, 140px);
+  height: clamp(70px, 22vmin, 140px);
+  border-radius: clamp(5px, 1vmin, 8px);
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-rows: 1fr 1fr 1fr;
-  gap: 8px;
+  gap: clamp(4px, 1vmin, 8px);
   align-items: center;
   justify-items: center;
-  padding: 12px;
-  color: #1a1a1a;
+  padding: clamp(6px, 2vmin, 12px);
   background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 50%, #e8e8e8 100%);
-  box-shadow: 
-    0 20px 50px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    inset 0 -1px 3px rgba(0, 0, 0, 0.2),
-    inset 0 0 10px rgba(0, 0, 0, 0.05);
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.8),
+    inset 0 -1px 3px rgba(0,0,0,0.2),
+    inset 0 0 10px rgba(0,0,0,0.05);
   border: 1px solid #ccc;
   transition: all 0.4s ease-out;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
   position: relative;
 }
 
+/* Points : taille proportionnelle au dé via vmin */
 .dice-dot {
-  width: 32px;
-  height: 32px;
+  width: clamp(10px, 6vmin, 32px);
+  height: clamp(10px, 6vmin, 32px);
   border-radius: 50%;
   background-color: #1a1a1a;
   display: none;
 }
 
-/* Hide all dots by default */
-.roll-dice .dice-dot {
-  display: none;
-}
+.roll-dice .dice-dot { display: none; }
 
-/* Dice face 1: center dot */
-.roll-dice-1 .dot-5 {
-  display: block;
-  grid-column: 2;
-  grid-row: 2;
-}
+/* Face 1 */
+.roll-dice-1 .dot-5 { display: block; grid-column: 2; grid-row: 2; }
 
-/* Dice face 2: opposite corners */
-.roll-dice-2 .dot-1 {
-  display: block;
-  grid-column: 1;
-  grid-row: 1;
-}
-.roll-dice-2 .dot-6 {
-  display: block;
-  grid-column: 3;
-  grid-row: 3;
-}
+/* Face 2 */
+.roll-dice-2 .dot-1 { display: block; grid-column: 1; grid-row: 1; }
+.roll-dice-2 .dot-6 { display: block; grid-column: 3; grid-row: 3; }
 
-/* Dice face 3: diagonal */
-.roll-dice-3 .dot-1 {
-  display: block;
-  grid-column: 1;
-  grid-row: 1;
-}
-.roll-dice-3 .dot-5 {
-  display: block;
-  grid-column: 2;
-  grid-row: 2;
-}
-.roll-dice-3 .dot-6 {
-  display: block;
-  grid-column: 3;
-  grid-row: 3;
-}
+/* Face 3 */
+.roll-dice-3 .dot-1 { display: block; grid-column: 1; grid-row: 1; }
+.roll-dice-3 .dot-5 { display: block; grid-column: 2; grid-row: 2; }
+.roll-dice-3 .dot-6 { display: block; grid-column: 3; grid-row: 3; }
 
-/* Dice face 4: all corners */
-.roll-dice-4 .dot-1 {
-  display: block;
-  grid-column: 1;
-  grid-row: 1;
-}
-.roll-dice-4 .dot-2 {
-  display: block;
-  grid-column: 3;
-  grid-row: 1;
-}
-.roll-dice-4 .dot-5 {
-  display: block;
-  grid-column: 1;
-  grid-row: 3;
-}
-.roll-dice-4 .dot-6 {
-  display: block;
-  grid-column: 3;
-  grid-row: 3;
-}
+/* Face 4 */
+.roll-dice-4 .dot-1 { display: block; grid-column: 1; grid-row: 1; }
+.roll-dice-4 .dot-2 { display: block; grid-column: 3; grid-row: 1; }
+.roll-dice-4 .dot-5 { display: block; grid-column: 1; grid-row: 3; }
+.roll-dice-4 .dot-6 { display: block; grid-column: 3; grid-row: 3; }
 
-/* Dice face 5: all corners + center */
-.roll-dice-5 .dot-1 {
-  display: block;
-  grid-column: 1;
-  grid-row: 1;
-}
-.roll-dice-5 .dot-2 {
-  display: block;
-  grid-column: 3;
-  grid-row: 1;
-}
-.roll-dice-5 .dot-3 {
-  display: block;
-  grid-column: 2;
-  grid-row: 2;
-}
-.roll-dice-5 .dot-4 {
-  display: block;
-  grid-column: 1;
-  grid-row: 3;
-}
-.roll-dice-5 .dot-6 {
-  display: block;
-  grid-column: 3;
-  grid-row: 3;
-}
+/* Face 5 */
+.roll-dice-5 .dot-1 { display: block; grid-column: 1; grid-row: 1; }
+.roll-dice-5 .dot-2 { display: block; grid-column: 3; grid-row: 1; }
+.roll-dice-5 .dot-3 { display: block; grid-column: 2; grid-row: 2; }
+.roll-dice-5 .dot-4 { display: block; grid-column: 1; grid-row: 3; }
+.roll-dice-5 .dot-6 { display: block; grid-column: 3; grid-row: 3; }
 
-/* Dice face 6: two columns of three */
-.roll-dice-6 .dot-1 {
-  display: block;
-  grid-column: 1;
-  grid-row: 1;
-}
-.roll-dice-6 .dot-2 {
-  display: block;
-  grid-column: 1;
-  grid-row: 2;
-}
-.roll-dice-6 .dot-3 {
-  display: block;
-  grid-column: 1;
-  grid-row: 3;
-}
-.roll-dice-6 .dot-4 {
-  display: block;
-  grid-column: 3;
-  grid-row: 1;
-}
-.roll-dice-6 .dot-5 {
-  display: block;
-  grid-column: 3;
-  grid-row: 2;
-}
-.roll-dice-6 .dot-6 {
-  display: block;
-  grid-column: 3;
-  grid-row: 3;
-}
-
-.dice-number {
-  display: block;
-  line-height: 1;
-  color: #1a1a1a;
-  font-size: inherit;
-  font-weight: 900;
-  text-shadow: 
-    0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.3),
-    inset -1px 0 1px rgba(0, 0, 0, 0.2),
-    inset 1px 0 1px rgba(255, 255, 255, 0.2);
-  letter-spacing: 2px;
-}
+/* Face 6 — deux colonnes */
+.roll-dice-6 .dot-1 { display: block; grid-column: 1; grid-row: 1; }
+.roll-dice-6 .dot-2 { display: block; grid-column: 1; grid-row: 2; }
+.roll-dice-6 .dot-3 { display: block; grid-column: 1; grid-row: 3; }
+.roll-dice-6 .dot-4 { display: block; grid-column: 3; grid-row: 1; }
+.roll-dice-6 .dot-5 { display: block; grid-column: 3; grid-row: 2; }
+.roll-dice-6 .dot-6 { display: block; grid-column: 3; grid-row: 3; }
 
 .roll-dice.rolling {
   animation: diceSpin 0.1s linear infinite;
@@ -252,174 +140,65 @@
 }
 
 @keyframes diceSpin {
-  0% {
-    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
-  }
-  33% {
-    transform: rotateX(180deg) rotateY(360deg) rotateZ(0deg) scale(1.05);
-  }
-  66% {
-    transform: rotateX(360deg) rotateY(180deg) rotateZ(360deg) scale(1.05);
-  }
-  100% {
-    transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg) scale(1);
-  }
+  0%   { transform: rotateX(0deg)   rotateY(0deg)   rotateZ(0deg)   scale(1); }
+  33%  { transform: rotateX(180deg) rotateY(360deg) rotateZ(0deg)   scale(1.05); }
+  66%  { transform: rotateX(360deg) rotateY(180deg) rotateZ(360deg) scale(1.05); }
+  100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg) scale(1); }
 }
 
 .roll-dice.stopped {
   animation: diceSettled 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 
-    0 30px 70px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.15),
-    inset 0 0 15px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 30px 70px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.8),
+    inset 0 -2px 5px rgba(0,0,0,0.15),
+    inset 0 0 15px rgba(0,0,0,0.08);
 }
 
 @keyframes diceSettled {
-  0% {
-    transform: scale(1.15) rotateX(10deg) rotateY(10deg);
-  }
-  50% {
-    transform: scale(0.98) rotateX(-3deg) rotateY(-3deg);
-  }
-  75% {
-    transform: scale(1.02) rotateX(2deg) rotateY(-1deg);
-  }
-  100% {
-    transform: scale(1) rotateX(0deg) rotateY(0deg);
-  }
+  0%   { transform: scale(1.15) rotateX(10deg)  rotateY(10deg); }
+  50%  { transform: scale(0.98) rotateX(-3deg)  rotateY(-3deg); }
+  75%  { transform: scale(1.02) rotateX(2deg)   rotateY(-1deg); }
+  100% { transform: scale(1)    rotateX(0deg)   rotateY(0deg); }
 }
 
-.roll-result {
-  animation: resultFadeIn 0.5s ease-out;
-}
-
-@keyframes resultFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.result-text {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 30px 0 15px 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.95);
-}
-
-.result-value {
-  font-size: 3rem;
-  font-weight: 900;
-  color: #ffd700;
-  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
-  display: inline-block;
-  letter-spacing: 2px;
-}
-
-.roll-lucky {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #2ecc71;
-  margin: 10px 0 0 0;
-  animation: resultPulse 0.6s ease-in-out;
-}
-
-.roll-unlucky {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #ff6b6b;
-  margin: 10px 0 0 0;
-  animation: resultPulse 0.6s ease-in-out;
-}
-
-@keyframes resultPulse {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1.05);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-/* Responsive */
-@media (max-width: 768px) {
+/* ─── LANDSCAPE MOBILE ─── */
+@media (orientation: landscape) and (max-height: 500px) {
   .roll-animation-content {
-    padding: 40px 30px;
-  }
-
-  .roll-player-name {
-    font-size: 1.5rem;
-  }
-
-  .roll-dice {
-    width: 100px;
-    height: 100px;
-    font-size: 3rem;
-    border-radius: 6px;
-    box-shadow: 
-      0 15px 40px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.7),
-      inset 0 -1px 2px rgba(0, 0, 0, 0.15);
-  }
-
-  .dice-number {
-    letter-spacing: 1px;
-  }
-
-  .result-text {
-    font-size: 1.1rem;
-  }
-
-  .result-value {
-    font-size: 1.5rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .roll-animation-content {
-    padding: 30px 20px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(16px, 3vw, 32px);
+    padding: clamp(14px, 2vh, 24px) clamp(16px, 3vw, 32px);
+    max-width: 95vw;
+    text-align: left;
   }
 
   .roll-player-info {
-    margin-bottom: 30px;
+    margin-bottom: 0;
+    flex: 1;
   }
 
   .roll-player-name {
-    font-size: 1.3rem;
+    font-size: clamp(1rem, 3.5vh, 1.6rem);
   }
 
   .roll-label {
-    font-size: 1rem;
+    font-size: clamp(0.75rem, 2.5vh, 1rem);
   }
 
   .roll-dice-container {
-    margin: 30px 0;
+    margin: 0;
+    flex-shrink: 0;
   }
 
   .roll-dice {
-    width: 85px;
-    height: 85px;
-    font-size: 2.2rem;
-    border-radius: 5px;
-    box-shadow: 
-      0 12px 30px rgba(0, 0, 0, 0.25),
-      inset 0 1px 0 rgba(255, 255, 255, 0.6),
-      inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+    width: clamp(60px, 18vh, 100px);
+    height: clamp(60px, 18vh, 100px);
   }
 
-  .dice-number {
-    letter-spacing: 1px;
+  .dice-dot {
+    width: clamp(8px, 4.5vh, 22px);
+    height: clamp(8px, 4.5vh, 22px);
   }
 }

@@ -44,6 +44,7 @@ const MobileGame = () => {
   const [tourEnCours, setTourEnCours] = useState(false);
 
   const [boostExhausted, setBoostExhausted] = useState(false);
+  const [exhaustedReason, setExhaustedReason] = useState(null);
   const [showInfo, setShowInfo] = useState(false);
   const [tour, setTour] = useState(1);
   const [actionFeedbacks, setActionFeedbacks] = useState([]);
@@ -101,9 +102,11 @@ const MobileGame = () => {
     // 📩 Nouveau tour — reçu par TOUS
     socket.on('open_gameflow', (data) => {
       if (!data?.ok) {
-        if (data?.reason === 'BOOST_EXHAUSTED') {
+        if (data?.reason === 'BOOST_EXHAUSTED' || data?.reason === 'CARTE_EXHAUSTED') {
+          setExhaustedReason(data.reason);
           setBoostExhausted(true);
-          socket.emit('move_player', { gameCode, joueurId: data.joueurId || joueurId, steps: 1 });
+          // Le backend gère lui-même l'avancement de TOUS les joueurs sur la case
+          // via advancePlayersOnCell — pas besoin d'émettre move_player ici
         }
         return;
       }
@@ -417,7 +420,14 @@ const MobileGame = () => {
 
             {showInfo && <InfoModal onClose={() => setShowInfo(false)} />}
             {boostExhausted && (
-              <NoQuestionLeft onClose={() => setBoostExhausted(false)} />
+              <NoQuestionLeft
+                onClose={() => { setBoostExhausted(false); setExhaustedReason(null); }}
+                message={
+                  exhaustedReason === 'CARTE_EXHAUSTED'
+                    ? 'Toutes les questions de cette carte ont été posées. Tous les joueurs sur cette case avancent d\'une case !'
+                    : 'Plus de questions Boost disponibles. Tous les joueurs sur cette case avancent d\'une case !'
+                }
+              />
             )}
           </div>
         )}

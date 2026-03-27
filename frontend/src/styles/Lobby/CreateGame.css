@@ -8,12 +8,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   z-index: 1;
   padding: 20px;
   box-sizing: border-box;
   gap: 3vh;
 }
+
+.create-container > * { flex-shrink: 0; }
 
 .main-title {
   font-size: clamp(2rem, 6vw, 4rem);
@@ -21,10 +24,8 @@
   margin: 0;
   font-weight: 900;
   text-shadow:
-    -3px -3px 0 #000,
-     3px -3px 0 #000,
-    -3px  3px 0 #000,
-     3px  3px 0 #000;
+    -3px -3px 0 #000, 3px -3px 0 #000,
+    -3px  3px 0 #000, 3px  3px 0 #000;
   z-index: 10;
   text-align: center;
   color: white;
@@ -34,8 +35,8 @@
 /* ===== MANAGER BADGE ===== */
 .manager-badge {
   z-index: 10;
-  background: rgba(255, 255, 255, 0.15);
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255,255,255,0.15);
+  border: 2px solid rgba(255,255,255,0.3);
   border-radius: 50px;
   padding: 8px 20px;
   font-family: 'Montserrat', sans-serif;
@@ -43,17 +44,13 @@
   color: white;
   letter-spacing: 0.04em;
 }
-
-.manager-badge strong {
-  font-weight: 800;
-  color: white;
-}
+.manager-badge strong { font-weight: 800; color: white; }
 
 /* ===== FORMULAIRE CONTEXTE ===== */
 .contexte-form {
   z-index: 10;
-  background: rgba(0, 0, 0, 0.25);
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0,0,0,0.25);
+  border: 2px solid rgba(255,255,255,0.25);
   border-radius: 16px;
   padding: 20px 28px;
   width: 100%;
@@ -70,45 +67,30 @@
   font-weight: 900;
   font-size: clamp(0.8rem, 1.4vw, 1rem);
   letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255,255,255,0.85);
   text-transform: uppercase;
   text-align: center;
 }
 
-.contexte-form__fields {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
+.contexte-form__fields { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.contexte-field {
-  flex: 1 1 200px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.contexte-field--full {
-  flex: 1 1 100%;
-}
+.contexte-field { flex: 1 1 200px; display: flex; flex-direction: column; gap: 5px; }
+.contexte-field--full { flex: 1 1 100%; }
 
 .contexte-field__label {
   font-family: 'Montserrat', sans-serif;
   font-weight: 700;
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255,255,255,0.75);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
-.required {
-  color: #ff8a80;
-  margin-left: 2px;
-}
+.required { color: #ff8a80; margin-left: 2px; }
 
 .contexte-field__input {
-  background: rgba(255, 255, 255, 0.15);
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255,255,255,0.15);
+  border: 2px solid rgba(255,255,255,0.3);
   border-radius: 8px;
   padding: 10px 14px;
   font-family: 'Montserrat', sans-serif;
@@ -120,19 +102,9 @@
   width: 100%;
   box-sizing: border-box;
 }
-
-.contexte-field__input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.contexte-field__input:focus {
-  border-color: white;
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.contexte-field__textarea {
-  line-height: 1.5;
-}
+.contexte-field__input::placeholder { color: rgba(255,255,255,0.4); }
+.contexte-field__input:focus { border-color: white; background: rgba(255,255,255,0.22); }
+.contexte-field__textarea { line-height: 1.5; }
 
 .contexte-form__error {
   margin: 0;
@@ -153,10 +125,7 @@
   max-width: 1200px;
 }
 
-.action-side {
-  display: flex;
-  justify-content: center;
-}
+.action-side { display: flex; justify-content: center; }
 
 .create-btn {
   background-color: white;
@@ -173,40 +142,18 @@
   transition: transform 0.1s, box-shadow 0.1s, opacity 0.2s;
   white-space: nowrap;
 }
+.create-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: 6px 6px 0px #000; }
+.create-btn:not(:disabled):hover { transform: translate(-2px,-2px); box-shadow: 14px 14px 0px #000; }
+.create-btn:not(:disabled):active { transform: translate(6px,6px); box-shadow: 6px 6px 0px #000; }
 
-.create-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  box-shadow: 6px 6px 0px #000;
-}
+/* ===== SELECTEUR JOUEURS ===== */
+.selector-side { display: flex; align-items: center; gap: 2vw; }
 
-.create-btn:not(:disabled):hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 14px 14px 0px #000;
-}
-
-.create-btn:not(:disabled):active {
-  transform: translate(6px, 6px);
-  box-shadow: 6px 6px 0px #000;
-}
-
-/* ===== SÉLECTEUR JOUEURS ===== */
-.selector-side {
-  display: flex;
-  align-items: center;
-  gap: 2vw;
-}
-
-.number-wheel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
+.number-wheel { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
 .number-selected {
   background: white;
-  border: 2px solid rgba(255, 255, 255, 0.5);
+  border: 2px solid rgba(255,255,255,0.5);
   color: black;
   font-size: clamp(2.5rem, 5vh, 4rem);
   font-weight: 900;
@@ -216,7 +163,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 15px;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
   margin: 1vh 0;
   z-index: 2;
 }
@@ -224,7 +171,7 @@
 .number-faded {
   font-size: clamp(1.5rem, 3vh, 2.5rem);
   font-weight: bold;
-  color: rgba(0, 0, 0, 0.4);
+  color: rgba(0,0,0,0.4);
   cursor: pointer;
   height: 6vh;
   min-height: 40px;
@@ -235,8 +182,7 @@
   transition: color 0.2s;
   width: 100%;
 }
-
-.number-faded:hover { color: rgba(0, 0, 0, 0.8); }
+.number-faded:hover { color: rgba(0,0,0,0.8); }
 
 .label-players {
   font-size: clamp(2rem, 4vw, 3.5rem);
@@ -248,7 +194,7 @@
      1px  1px 0 rgba(255,255,255,0.3);
 }
 
-/* ===== DÉCORATIONS ===== */
+/* ===== DECORATIONS ===== */
 .corner-decoration {
   position: absolute;
   width: 20vw; height: 20vw;
@@ -256,39 +202,78 @@
   background: #1a1a1a;
   transform: rotate(45deg);
   z-index: 1;
+  pointer-events: none;
 }
+.top-left    { top: -10vw; left: -10vw; border: 5px solid rgba(255,255,255,0.1); }
+.bottom-right { bottom: -10vw; right: -10vw; background: var(--sopra-orange, #ff5e13); border: 5px solid rgba(0,0,0,0.1); }
 
-.top-left { top: -10vw; left: -10vw; border: 5px solid rgba(255,255,255,0.1); }
-.bottom-right {
-  bottom: -10vw; right: -10vw;
-  background: var(--sopra-orange, #ff5e13);
-  border: 5px solid rgba(0,0,0,0.1);
-}
-
-/* ===== RESPONSIVE ===== */
+/* ===== RESPONSIVE MOBILE ===== */
 @media (max-width: 1000px) {
+  .create-container {
+    justify-content: flex-start;
+    padding: 24px 16px 40px;
+    gap: 20px;
+    /* Bloque tout debordement horizontal */
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
   .configuration-area {
     flex-direction: column-reverse;
-    gap: 4vh;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    /* S'assure que la zone ne depasse pas */
+    max-width: 100%;
+    box-sizing: border-box;
   }
+
+  .action-side { width: 100%; display: flex; justify-content: center; }
 
   .create-btn {
-    width: 80vw;
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
     text-align: center;
-    box-shadow: 8px 8px 0px #000;
+    font-size: clamp(1rem, 4vw, 1.4rem);
+    padding: 16px 20px;
+    box-shadow: 6px 6px 0px #000;
+    white-space: normal;
   }
 
-  .contexte-form { padding: 16px 18px; }
+  .selector-side {
+    justify-content: center;
+    gap: clamp(12px, 4vw, 32px);
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+  }
+
+  .label-players {
+    font-size: clamp(1.6rem, 7vw, 3rem);
+    white-space: nowrap;
+  }
+
+  .contexte-form { padding: 16px 18px; width: 100%; max-width: 100%; }
 
   .corner-decoration { width: 30vw; height: 30vw; top: -15vw; left: -15vw; }
   .bottom-right { bottom: -15vw; right: -15vw; }
 }
 
 @media (max-height: 600px) {
-  .main-title { font-size: 1.6rem; }
-  .contexte-form { padding: 12px 16px; gap: 8px; }
+  .create-container {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 14px 16px 32px;
+    overflow-x: hidden;
+  }
+
+  .main-title            { font-size: 1.6rem; }
+  .contexte-form         { padding: 12px 16px; gap: 8px; }
   .contexte-field__input { padding: 7px 10px; font-size: 0.82rem; }
-  .configuration-area { flex-direction: row; gap: 30px; scale: 0.85; }
-  .number-selected { width: 80px; height: 80px; font-size: 2rem; }
-  .corner-decoration { display: none; }
+  .configuration-area    { flex-direction: row; gap: 20px; }
+  .create-btn            { font-size: 1rem; padding: 12px 16px; white-space: nowrap; }
+  .number-selected       { width: 70px; height: 70px; font-size: 2rem; }
+  .label-players         { font-size: 1.6rem; }
+  .corner-decoration     { display: none; }
 }
