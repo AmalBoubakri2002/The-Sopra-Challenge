@@ -267,9 +267,19 @@ function advancePlayersOnCell(gameCode, cellNum, reason) {
     return;
   }
 
-  setTimeout(() => {
-    moveToNextPlayerAuto(gameCode);
-  }, 1000);
+// ✅ FIX : on rejoue le joueur ACTIF sur sa nouvelle case
+  const activePlayerJoueurId = room.turnOrder[room.currentTurnIndex];
+  const activePlayer = room.players.find(p => p.joueurId === activePlayerJoueurId);
+
+  if (activePlayer) {
+    setTimeout(() => {
+      openQuestionForPlayerAuto(gameCode, activePlayer.id, activePlayerJoueurId);
+    }, 1000);
+  } else {
+    setTimeout(() => {
+      moveToNextPlayerAuto(gameCode);
+    }, 1000);
+  }
 }
 
 // Helper function to move to the next player in the automatic flow
