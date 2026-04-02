@@ -8,8 +8,8 @@ const db = mysql.createConnection({
   database: 'sopra_challenge'
 });
 
-const identifiant = 'manager2'; // ← change ici
-const mdp = 'manager2'; // ← change ici
+const identifiant = 'nouveau-manager'; // ← change ici
+const mdp = 'mot-de-passe'; // ← change ici
 
 // On récupère d'abord le max id existant
 db.query('SELECT MAX(id) AS maxId FROM manager', (err, rows) => {
