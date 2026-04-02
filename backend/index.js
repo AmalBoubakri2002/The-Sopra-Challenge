@@ -57,7 +57,7 @@ function assignUniqueStartingSteps(playerCount) {
   return shuffled.slice(0, playerCount);
 }
 
-// Helper function to automatically open question for a player in auto flow
+// Ouvre automatiquement une question pour un joueur dans le flux automatique
 function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
   const room = rooms[gameCode];
   if (!room) return;
@@ -88,7 +88,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
 
   db.query(sql, [caseNum], (err, rows) => {
     if (err || !rows || rows.length === 0) {
-      // Move to next player on error
+      // En cas d'erreur, on passe au joueur suivant
       room.isQuestionInProgress = false;
       moveToNextPlayerAuto(gameCode);
       return;
@@ -96,7 +96,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
     
     const r = rows[0];
 
-    // Check if it's a Boost card (theme_id = 6)
+    // Vérifier si c'est une carte Boost (theme_id = 6)
     if (r.theme_id === 6) {
       const sqlCheck = `
         SELECT COUNT(*) AS total FROM Question q
@@ -133,7 +133,7 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
           return;
         }
 
-        // Open the question normally
+        // Ouvrir la question normalement
         io.to(gameCode).emit('open_gameflow', {
           ok: true,
           gameCode,
@@ -232,7 +232,9 @@ function openQuestionForPlayerAuto(gameCode, playerId, joueurId) {
 }
 
 // Helper : avance TOUS les joueurs présents sur une case donnée d'une case (+1)
-// reason : "BOOST_EXHAUSTED" | "CARTE_EXHAUSTED"
+// Puis rejoue UNIQUEMENT le joueur actif (celui dont c'est le tour) sur sa nouvelle case.
+// Les autres joueurs sur la même case avancent aussi visuellement mais ne jouent pas.
+// raison : "BOOST_EXHAUSTED" | "CARTE_EXHAUSTED"
 function advancePlayersOnCell(gameCode, cellNum, reason) {
   const room = rooms[gameCode];
   if (!room) return;
@@ -267,7 +269,8 @@ function advancePlayersOnCell(gameCode, cellNum, reason) {
     return;
   }
 
-// ✅ FIX : on rejoue le joueur ACTIF sur sa nouvelle case
+  // on rejoue le joueur ACTIF sur sa nouvelle case
+  // (au lieu de passer au joueur suivant)
   const activePlayerJoueurId = room.turnOrder[room.currentTurnIndex];
   const activePlayer = room.players.find(p => p.joueurId === activePlayerJoueurId);
 
@@ -276,32 +279,33 @@ function advancePlayersOnCell(gameCode, cellNum, reason) {
       openQuestionForPlayerAuto(gameCode, activePlayer.id, activePlayerJoueurId);
     }, 1000);
   } else {
+    // Sécurité : si le joueur actif n'est pas trouvé, on passe au suivant
     setTimeout(() => {
       moveToNextPlayerAuto(gameCode);
     }, 1000);
   }
 }
 
-// Helper function to move to the next player in the automatic flow
+// Passe au joueur suivant dans le flux automatique
 function moveToNextPlayerAuto(gameCode) {
   const room = rooms[gameCode];
   if (!room || !room.turnOrder) return;
 
-  // ✅ If game is paused, don't proceed to next player
+  // Si la partie est en pause, on ne passe pas au joueur suivant
   if (room.isPaused) {
     return;
   }
 
-  // Move to next player in the turn order
+  // Passer au joueur suivant dans l'ordre des tours
   room.currentTurnIndex = (room.currentTurnIndex + 1) % room.turnOrder.length;
   const nextPlayerJoueurId = room.turnOrder[room.currentTurnIndex];
   const nextPlayer = room.players.find(p => p.joueurId === nextPlayerJoueurId);
 
   if (nextPlayer) {
-    // Auto-open question for next player after a short delay
+    // Ouvrir automatiquement une question pour le joueur suivant après un court délai
     setTimeout(() => {
       openQuestionForPlayerAuto(gameCode, nextPlayer.id, nextPlayerJoueurId);
-    }, 800); // Wait for animations to settle
+    }, 800); // Attendre que les animations se terminent
   }
 }
 
@@ -414,7 +418,7 @@ io.on('connection', (socket) => {
     });
   });
 
-  // START GAME
+  // LANCEMENT DE LA PARTIE
   socket.on('start_game', (roomId) => {
     const room = rooms[roomId];
     if (!room || room.hostId !== socket.id) return;
@@ -423,12 +427,12 @@ io.on('connection', (socket) => {
     room.isPaused = false; 
     room.isQuestionInProgress = false;
 
-    // 1. Reset all players to cell 0
+    // 1. Remettre tous les joueurs à la case 0
     room.players.forEach((player) => {
       player.currentCell = 0;
     });
 
-    // Emit initial game started event
+    // Émettre l'événement de début de partie
     io.to(roomId).emit('game_started', {
       gameCode: roomId,
       players: room.players
@@ -436,12 +440,12 @@ io.on('connection', (socket) => {
 
     io.to(roomId).emit('update_positions', room.players);
 
-    // Start the game flow after tips timeout
+    // Démarrer le flux de jeu après le délai des conseils
     setTimeout(() => {
-      // Generate random permutation of 1-6
+      // Générer une permutation aléatoire de 1 à 5
       const startingSteps = assignUniqueStartingSteps(room.players.length);
 
-      // Create roll sequence data
+      // Créer les données de séquence de lancer de dés
       const rollSequence = room.players.map((player, index) => ({
         id: player.id,
         joueurId: player.joueurId,
@@ -450,45 +454,45 @@ io.on('connection', (socket) => {
         steps: startingSteps[index]
       }));
 
-      // Execute roll sequence sequentially (wait for each player to complete before next)
+      // Exécuter la séquence de lancers de façon séquentielle (attendre la fin de chaque joueur)
       function executeRollSequence(playerIndex) {
         if (playerIndex >= rollSequence.length) {
-          // All players have finished rolling and moving
+          // Tous les joueurs ont fini de lancer et de se déplacer
           
-          // CREATE TURN ORDER based on dice rolls (smallest first)
+          // CRÉER L'ORDRE DES TOURS selon les lancers (le plus petit en premier)
           const turnOrder = rollSequence
             .map((rollData, index) => ({
               ...rollData,
               steps: rollData.steps
             }))
-            .sort((a, b) => a.steps - b.steps) // Sort by dice roll (smallest first)
+            .sort((a, b) => a.steps - b.steps) // Trier par lancer (le plus petit en premier)
             .map(rollData => rollData.joueurId);
           
-          // Set up automatic game flow
+          // Mettre en place le flux automatique de jeu
           room.turnOrder = turnOrder;
           room.currentTurnIndex = 0;
-          room.gamePhase = 'auto_flow'; // Mark game as in automatic flow
+          room.gamePhase = 'auto_flow'; // Marquer la partie comme étant en flux automatique
           
           io.to(roomId).emit('starting_sequence_complete', {
             players: room.players,
             turnOrder: turnOrder
           });
           
-          // Automatically ask the first player a question after a short delay
+          // Poser automatiquement une question au premier joueur après un court délai
           setTimeout(() => {
             const firstPlayerJoueurId = turnOrder[0];
             const firstPlayer = room.players.find(p => p.joueurId === firstPlayerJoueurId);
             if (firstPlayer) {
               openQuestionForPlayerAuto(roomId, firstPlayer.id, firstPlayerJoueurId);
             }
-          }, 1000); // 1 second delay before first question
+          }, 1000); // 1 seconde de délai avant la première question
           
           return;
         }
 
         const rollData = rollSequence[playerIndex];
 
-        // Tell everyone to show this player's roll animation
+        // Demander à tous d'afficher l'animation de lancer de ce joueur
         io.to(roomId).emit('player_rolling', {
           playerId: rollData.id,
           playerName: rollData.name,
@@ -496,11 +500,11 @@ io.on('connection', (socket) => {
           steps: rollData.steps
         });
 
-        // Wait for roll animation to complete (2500ms roll + 500ms delay)
+        // Attendre la fin de l'animation de lancer
         setTimeout(() => {
           const player = room.players.find(p => p.joueurId === rollData.joueurId);
           if (player) {
-            // Move pawn step by step
+            // Déplacer le pion case par case
             let currentStep = 0;
             const steps = rollData.steps;
 
@@ -508,30 +512,30 @@ io.on('connection', (socket) => {
               currentStep++;
               player.currentCell += 1;
 
-              // Emit position update for smooth step animation
+              // Émettre la mise à jour de position pour une animation fluide
               io.to(roomId).emit('update_positions', room.players);
 
               if (currentStep >= steps) {
                 clearInterval(stepInterval);
 
-                // This player is done, move to next player
+                // Ce joueur a terminé, passer au joueur suivant
                 setTimeout(() => {
                   executeRollSequence(playerIndex + 1);
-                }, 800); // Small delay before next player rolls
+                }, 800); // Court délai avant que le joueur suivant lance
               }
-            }, 600); // 600ms per step for smooth animation
+            }, 600); // 600ms par pas pour une animation fluide
           } else {
-            // Skip to next player if not found
+            // Passer au joueur suivant s'il n'est pas trouvé
             setTimeout(() => {
               executeRollSequence(playerIndex + 1);
             }, 500);
           }
-        }, 5500); // Wait for roll animation to slow down and land (3500ms) + display result (2000ms)
+        }, 5500); // Attendre la fin de l'animation de lancer (3500ms) + affichage du résultat (2000ms)
       }
 
-      // Start the sequential roll sequence
+      // Démarrer la séquence de lancers séquentielle
       executeRollSequence(0);
-    }, 1500); // Delay 1.5 seconds before starting the first player's roll
+    }, 1500); // 1,5 seconde de délai avant le lancer du premier joueur
   });
 
   // DEPLACEMENT (CORRIGÉ POUR GÉRER LE RECUL)
@@ -542,7 +546,7 @@ io.on('connection', (socket) => {
     const player = room.players.find(p => p.joueurId === joueurId);
     if (!player) return;
 
-    // ✅ Mark question as finished since the answer is being processed
+    // Mark question as finished since the answer is being processed
     room.isQuestionInProgress = false;
 
     // Si steps = 0 (mauvaise réponse ou timeout), on passe direct au suivant
@@ -624,7 +628,7 @@ io.on('connection', (socket) => {
     const room = rooms[gameCode];
     if (!room) return socket.emit('error_message', "Salle introuvable");
     
-    // Check if auto flow is running - cannot request manual questions during auto flow
+    // Vérifier si le flux automatique est actif — les questions manuelles sont bloquées
     if (room.gamePhase === 'auto_flow') {
       return socket.emit('error_message', "Le jeu est en mode automatique. Les questions sont gérées automatiquement.");
     }
@@ -825,15 +829,15 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', () => { console.log(`Déconnexion : ${socket.id}`); });
 
-  // ✅ PAUSE/RESUME TOGGLE
+  // PAUSE/RESUME TOGGLE
   socket.on('toggle_pause', ({ gameCode }) => {
     const room = rooms[gameCode];
     if (!room) return;
 
-    // Toggle pause state
+    // Basculer l'état de pause
     room.isPaused = !room.isPaused;
 
-    // Broadcast pause status to all clients
+    // Diffuser l'état de pause à tous les clients
     io.to(gameCode).emit('pause_status_changed', {
       isPaused: room.isPaused,
       isQuestionInProgress: room.isQuestionInProgress
@@ -841,7 +845,7 @@ io.on('connection', (socket) => {
 
     console.log(`[toggle_pause] Partie ${room.partieId} - isPaused: ${room.isPaused}`);
 
-    // If resuming and no question is in progress, continue to next player
+    // Si on reprend et qu'aucune question n'est en cours, passer au joueur suivant
     if (!room.isPaused && !room.isQuestionInProgress && room.gamePhase === 'auto_flow') {
       setTimeout(() => {
         moveToNextPlayerAuto(gameCode);

@@ -48,7 +48,7 @@ router.post('/login', async (req, res) => {
 
 // POST /manager/hash-passwords — route utilitaire (à appeler UNE SEULE FOIS)
 // Permet de hasher tous les mots de passe en clair déjà présents en BDD
-// ⚠️  À supprimer ou protéger après utilisation !
+// À supprimer ou protéger après utilisation !
 router.post('/hash-passwords', async (req, res) => {
   try {
     db.query('SELECT id, mdp FROM manager', async (err, rows) => {
