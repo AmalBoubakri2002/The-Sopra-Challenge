@@ -17,7 +17,6 @@
 9. [Événements Socket.io](#événements-socketio)
 10. [Dépendances principales](#dépendances-principales)
 11. [Problèmes courants](#problèmes-courants)
-12. [Bonnes pratiques de sécurité](#bonnes-pratiques-de-sécurité)
 
 ---
 
