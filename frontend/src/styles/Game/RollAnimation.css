@@ -162,7 +162,7 @@
   100% { transform: scale(1)    rotateX(0deg)   rotateY(0deg); }
 }
 
-/* ─── LANDSCAPE MOBILE ─── */
+/* LANDSCAPE MOBILE */
 @media (orientation: landscape) and (max-height: 500px) {
   .roll-animation-content {
     display: flex;

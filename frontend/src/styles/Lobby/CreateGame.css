@@ -1,4 +1,4 @@
-/* ===== BASE ===== */
+/* BASE */
 .create-container {
   position: fixed;
   top: 0; left: 0;
@@ -32,7 +32,7 @@
   line-height: 1.2;
 }
 
-/* ===== MANAGER BADGE ===== */
+/* MANAGER BADGE */
 .manager-badge {
   z-index: 10;
   background: rgba(255,255,255,0.15);
@@ -46,7 +46,7 @@
 }
 .manager-badge strong { font-weight: 800; color: white; }
 
-/* ===== FORMULAIRE CONTEXTE ===== */
+/* FORMULAIRE CONTEXTE */
 .contexte-form {
   z-index: 10;
   background: rgba(0,0,0,0.25);
@@ -114,7 +114,7 @@
   text-align: center;
 }
 
-/* ===== CONFIGURATION AREA ===== */
+/* CONFIGURATION AREA */
 .configuration-area {
   display: flex;
   align-items: center;
@@ -146,7 +146,7 @@
 .create-btn:not(:disabled):hover { transform: translate(-2px,-2px); box-shadow: 14px 14px 0px #000; }
 .create-btn:not(:disabled):active { transform: translate(6px,6px); box-shadow: 6px 6px 0px #000; }
 
-/* ===== SELECTEUR JOUEURS ===== */
+/* SELECTEUR JOUEURS */
 .selector-side { display: flex; align-items: center; gap: 2vw; }
 
 .number-wheel { display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -194,7 +194,7 @@
      1px  1px 0 rgba(255,255,255,0.3);
 }
 
-/* ===== DECORATIONS ===== */
+/* DECORATIONS */
 .corner-decoration {
   position: absolute;
   width: 20vw; height: 20vw;
@@ -207,7 +207,7 @@
 .top-left    { top: -10vw; left: -10vw; border: 5px solid rgba(255,255,255,0.1); }
 .bottom-right { bottom: -10vw; right: -10vw; background: var(--sopra-orange, #ff5e13); border: 5px solid rgba(0,0,0,0.1); }
 
-/* ===== RESPONSIVE MOBILE ===== */
+/* RESPONSIVE MOBILE */
 @media (max-width: 1000px) {
   .create-container {
     justify-content: flex-start;

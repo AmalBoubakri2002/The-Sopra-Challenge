@@ -58,7 +58,7 @@ const GameLobby = () => {
     };
   }, [navigate, managerId, managerName]);
 
-  // ✅ Nouvelle condition : le lobby est plein uniquement si on a atteint maxPlayers
+  // Nouvelle condition : le lobby est plein uniquement si on a atteint maxPlayers
   const isLobbyFull = players.length === maxPlayers;
 
   const handleStartGame = () => {
@@ -126,7 +126,7 @@ const GameLobby = () => {
                       Joueur {currentPage * PLAYERS_PER_PAGE + index + 1}
                     </span>
                     
-                    {/* ✅ 2. Utilisation du dictionnaire ici */}
+                    {/* Utilisation du dictionnaire ici */}
                     <strong
                         className="player-name"
                         style={{ 

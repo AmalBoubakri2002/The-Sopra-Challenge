@@ -29,7 +29,7 @@ const PawnSelection = ({ onSelect, selectedColor, playerName, takenColors = [] }
 
       <div className="pawns-row">
         {pawns.map((pawn) => {
-          // ✅ Vérification si pris
+          // Vérification si pris
           const isTaken = takenColors.includes(pawn.color);
           const isSelected = selectedColor === pawn.color;
 
@@ -37,7 +37,7 @@ const PawnSelection = ({ onSelect, selectedColor, playerName, takenColors = [] }
             <div 
               key={pawn.id} 
               className={`pawn-card ${isSelected ? 'active' : ''} ${isTaken ? 'disabled' : ''}`}
-              // ✅ Empêche le clic si pris
+              // Empêche le clic si pris
               onClick={() => !isTaken && onSelect(pawn.color)}
             >
               <div className="pawn-image-wrapper">

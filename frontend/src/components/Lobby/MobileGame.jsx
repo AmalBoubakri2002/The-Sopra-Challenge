@@ -17,17 +17,17 @@ const MobileGame = () => {
   const [viewMode, setViewMode] = useState('board'); // 'board' | 'question' | 'end'
   const [ranking, setRanking] = useState(null);
 
-  // --- Données communes ---
+  // Données communes 
   const [isSpectator, setIsSpectator] = useState(false);
   const [activePlayerName, setActivePlayerName] = useState(null);
   const [currentTurnPlayerName, setCurrentTurnPlayerName] = useState(null);
 
-  // --- Joueur actif ---
+  // Joueur actif 
   const [forcedCarteId, setForcedCarteId] = useState(null);
   const [joueurId, setJoueurId] = useState(null);
   const [partieId, setPartieId] = useState(null);
 
-  // --- Spectateur ---
+  // Spectateur 
   const [spectatorInitTheme, setSpectatorInitTheme] = useState(null);
   const [spectatorInitCarteId, setSpectatorInitCarteId] = useState(null);
   const [spectatorInitPartieId, setSpectatorInitPartieId] = useState(null);
@@ -100,7 +100,7 @@ const MobileGame = () => {
   const goToQuestion = () => setViewMode('question');
 
   useEffect(() => {
-    // 📩 Nouveau tour — reçu par TOUS
+    // Nouveau tour — reçu par TOUS
     socket.on('open_gameflow', (data) => {
       if (!data?.ok) {
         if (data?.reason === 'BOOST_EXHAUSTED') {
@@ -151,7 +151,7 @@ const MobileGame = () => {
       setViewMode('question');
     });
 
-    // 📊 player_answered
+    // player_answered
     socket.on('player_answered', (data) => {
       if (data.steps > 0) {
         const feedbackId = `${data.joueurId}-${data.timestamp}`;
@@ -173,12 +173,12 @@ const MobileGame = () => {
       }
     });
 
-    // ⏸️ Pause / Reprise
+    // Pause / Reprise
     socket.on('pause_status_changed', (data) => {
       setIsPaused(data.isPaused);
     });
 
-    // 🔙 back_to_board
+    // back_to_board
     socket.on('back_to_board', () => {
       if (spectatorShowingResultRef.current) return;
       if (spectatorResultTimerRef.current) {
@@ -188,7 +188,7 @@ const MobileGame = () => {
       returnToBoard();
     });
 
-    // 🏁 Fin de partie
+    // Fin de partie
     socket.on('game_finished', (rankingData) => {
       if (spectatorResultTimerRef.current) {
         clearTimeout(spectatorResultTimerRef.current);
@@ -231,7 +231,7 @@ const MobileGame = () => {
     }, steps !== 0 ? 1500 : 1200);
   };
 
-  // 🏆 Fin
+  // Fin
   if (viewMode === 'end') {
     return <GameEnd ranking={ranking} isAnimator={false} />;
   }
@@ -285,7 +285,7 @@ const MobileGame = () => {
         overflow: 'hidden',
       }}
     >
-      {/* ───── VUE QUESTION (GameFlow) ───── */}
+      {/* VUE QUESTION (GameFlow) */}
       {/* Rendu via display pour ne JAMAIS démonter GameFlow en cours de tour */}
       {tourEnCours && (
         <div
@@ -322,7 +322,7 @@ const MobileGame = () => {
         </div>
       )}
 
-      {/* ───── VUE PLATEAU ───── */}
+      {/* VUE PLATEAU */}
       <div
         className="mobile-game-screen"
         style={{
@@ -431,7 +431,7 @@ const MobileGame = () => {
         )}
       </div>
 
-      {/* ⏸️ OVERLAY PAUSE — visible par tous, couvre plateau ET vue question */}
+      {/* OVERLAY PAUSE — visible par tous, couvre plateau ET vue question */}
       {isPaused && (
         <div style={{
           position: 'fixed', inset: 0, zIndex: 999999,

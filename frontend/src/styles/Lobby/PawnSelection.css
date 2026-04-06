@@ -14,7 +14,7 @@
   padding: 20px 10px; /* Padding pour éviter que ça touche les bords */
 }
 
-/* --- TITRE --- */
+/* TITRE */
 .selection-title {
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
@@ -27,7 +27,7 @@
   text-shadow: 2px 2px 0 #fff;
 }
 
-/* --- DÉCORATIONS D'ANGLES --- */
+/* DÉCORATIONS D'ANGLES */
 .corner-stripe {
   position: absolute;
   width: 100px;
@@ -63,14 +63,14 @@
   transform: rotate(15deg);
 }
 
-/* --- GRILLE DES PIONS (RESPONSIVE) --- */
+/* GRILLE DES PIONS (RESPONSIVE) */
 .pawns-row {
   display: flex;
   justify-content: center;
   align-items: flex-start;
   gap: 15px;
   z-index: 10;
-  flex-wrap: wrap; /* ✅ C'est ça qui rend le tout responsive */
+  flex-wrap: wrap; /* C'est ça qui rend le tout responsive */
   width: 100%;
   max-width: 600px; /* Largeur max sur PC pour ne pas trop s'étaler */
 }
@@ -93,7 +93,7 @@
   transform: scale(0.95);
 }
 
-/* --- IMAGES DES PIONS --- */
+/* IMAGES DES PIONS */
 .pawn-image-wrapper {
   margin-bottom: 10px;
   transition: transform 0.3s ease, filter 0.3s ease;
@@ -108,7 +108,7 @@
   filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3));
 }
 
-/* --- ÉTAT SÉLECTIONNÉ --- */
+/* ÉTAT SÉLECTIONNÉ */
 .pawn-card.active {
   background-color: rgba(239, 125, 0, 0.15); /* Fond orange léger */
   transform: scale(1.1);
@@ -125,7 +125,7 @@
   font-weight: 900;
 }
 
-/* --- ÉTAT DÉSACTIVÉ (PRIS) --- */
+/* ÉTAT DÉSACTIVÉ (PRIS) */
 .pawn-card.disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -145,7 +145,7 @@
   z-index: 20;
 }
 
-/* --- TEXTE SOUS LE PION --- */
+/* TEXTE SOUS LE PION */
 .pawn-label {
   font-family: 'Montserrat', sans-serif;
   font-weight: 800;
@@ -156,7 +156,7 @@
   white-space: nowrap;
 }
 
-/* --- RESPONSIVE MOBILE SPÉCIFIQUE --- */
+/* RESPONSIVE MOBILE SPÉCIFIQUE */
 @media (max-width: 480px) {
   .pawn-selection-container {
     padding: 30px 10px;

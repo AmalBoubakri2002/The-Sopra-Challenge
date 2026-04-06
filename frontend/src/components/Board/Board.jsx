@@ -1,4 +1,3 @@
-// src/components/Board/Board.jsx
 import React from "react";
 import "../../styles/Board/Board.css";
 import boardSvg from "../../assets/plateau.svg";

@@ -8,7 +8,7 @@
   
   background: var(--bg-gradient);
   
-  /* MODIFICATION MAJEURE ICI : on remplace hidden par auto pour permettre le scroll */
+  /*on remplace hidden par auto pour permettre le scroll */
   overflow-y: auto; 
   
   display: flex;
@@ -41,7 +41,6 @@
   width: 90%;
   max-width: 1600px;
   /* On enlève la limite de hauteur stricte pour permettre au contenu de grandir */
-  /* max-height: 85vh;  <-- Supprimé ou augmenté pour éviter que ça coupe */
   height: auto; 
   
   box-shadow: 0 15px 35px rgba(0,0,0,0.3);
@@ -51,8 +50,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  
-  /* Plus besoin d'overflow hidden ici, on veut que ça pousse le conteneur */
   overflow: visible; 
   
   /* Marge de sécurité pour le scroll */
@@ -77,7 +74,7 @@
   min-height: 0; 
 }
 
-/* --- COLONNE GAUCHE (QR + CODE) --- */
+/* COLONNE GAUCHE (QR + CODE) */
 .info-column {
   display: flex;
   flex-direction: row;
@@ -124,7 +121,7 @@
   display: flex;
 }
 
-/* --- COLONNE DROITE (JOUEURS) --- */
+/* COLONNE DROITE (JOUEURS) */
 .players-column {
   flex: 1;
   max-width: 500px;
@@ -155,8 +152,6 @@
   display: flex;
   flex-direction: column;
   gap: 1.5vh;
-  /* On enlève l'overflow interne pour laisser la page entière scroller sur mobile */
-  /* overflow-y: auto; */
   padding-right: 10px; 
 }
 
@@ -191,7 +186,7 @@
   border: 3px dashed rgba(255,255,255,0.2);
 }
 
-/* --- DECORATIONS D'ANGLE --- */
+/* DECORATIONS D'ANGLE */
 .corner-decoration {
   position: absolute;
   width: 20vw;
@@ -214,7 +209,7 @@
   border: 5px solid rgba(0,0,0,0.1);
 }
 
-/* --- RESPONSIVE MOBILE : Juste une adaptation simple --- */
+/* RESPONSIVE MOBILE : Juste une adaptation simple */
 @media (max-width: 1000px) {
   /* Si l'écran est petit, on aligne en haut au lieu de centrer pour pouvoir scroller sans couper le haut */
   .lobby-container {

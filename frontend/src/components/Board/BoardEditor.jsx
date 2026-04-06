@@ -34,9 +34,8 @@ export default function BoardEditor() {
         h: +c.h.toFixed(2),
       }));
 
-    console.log("✅ Remplace boardCells par ceci :");
     console.log(out);
-    alert("Export fait dans la console (F12) ✅");
+    alert("Export fait dans la console (F12) ");
   }
 
   return (

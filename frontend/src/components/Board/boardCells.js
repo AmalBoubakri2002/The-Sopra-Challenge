@@ -1,4 +1,3 @@
-// src/components/Board/boardCells.js
 export const boardCells = [
   { id: 0, x: 18.47, y: 55.86, w: 8.31, h: 8.23 },
   { id: 1, x: 19.04, y: 71.95, w: 7.17, h: 8.31 },

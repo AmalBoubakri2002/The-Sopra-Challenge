@@ -4,7 +4,7 @@ import { socket } from "../../socket";
 export default function AnimatorQuestionDisplay({ gameCode }) {
   const [currentQuestionData, setCurrentQuestionData] = useState(null);
   const [playerAnswer, setPlayerAnswer] = useState(null);
-  const [isMinimized, setIsMinimized] = useState(false); // ✅ Nouvel état pour gérer la réduction
+  const [isMinimized, setIsMinimized] = useState(false); // Nouvel état pour gérer la réduction
 
   useEffect(() => {
     if (!gameCode) return;
@@ -12,7 +12,7 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
     const handleQuestionSelected = (data) => {
       setCurrentQuestionData(data);
       setPlayerAnswer(null);
-      setIsMinimized(false); // ✅ On affiche la fenêtre en grand à chaque nouvelle question
+      setIsMinimized(false); // On affiche la fenêtre en grand à chaque nouvelle question
     };
 
     const handlePlayerAnswer = (data) => {
@@ -30,7 +30,7 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
 
   if (!currentQuestionData) return null;
 
-  // ✅ Si la fenêtre est réduite, on affiche un bouton flottant pour la rouvrir
+  // Si la fenêtre est réduite, on affiche un bouton flottant pour la rouvrir
   if (isMinimized) {
     return (
       <button 
@@ -57,7 +57,7 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
     );
   }
 
-  const { question, playerName } = currentQuestionData; // ✅ Récupération du nom du joueur
+  const { question, playerName } = currentQuestionData; // Récupération du nom du joueur
   const options = Array.isArray(question.options) ? question.options : [];
   const letters = ["A", "B", "C", "D", "E"];
 
@@ -96,11 +96,11 @@ export default function AnimatorQuestionDisplay({ gameCode }) {
         animation: "fadeIn 0.3s ease-in-out"
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }}>
-          {/* ✅ Affichage dynamique du nom du joueur */}
+          {/* Affichage dynamique du nom du joueur */}
           <h3 style={{ margin: 0 }}>En cours : Question {playerName ? `de ${playerName}` : "du joueur"}</h3>
           
           <button 
-            onClick={() => setIsMinimized(true)} // ✅ On réduit au lieu de mettre à null
+            onClick={() => setIsMinimized(true)} // On réduit au lieu de mettre à null
             style={{ background: "transparent", color: "white", border: "1px solid white", padding: "5px 10px", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}
           >
             ➖ Réduire

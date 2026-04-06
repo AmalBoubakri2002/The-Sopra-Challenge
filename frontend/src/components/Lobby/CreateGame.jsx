@@ -46,7 +46,7 @@ const CreateGame = () => {
     setSubmitting(true);
 
     try {
-      // 1️⃣ Créer le contexte en base via l'API REST
+      // Créer le contexte en base via l'API REST
       const res = await fetch(`${API_URL}/contexte`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -66,7 +66,7 @@ const CreateGame = () => {
 
       const contexte = await res.json();
 
-      // 2️⃣ Créer la salle avec l'id du contexte et du manager
+      // Créer la salle avec l'id du contexte et du manager
       socket.emit('create_room', {
         maxPlayers: playerCount,
         contexteId: contexte.id,
@@ -112,7 +112,7 @@ const CreateGame = () => {
         </div>
       )}
 
-      {/* ── Formulaire contexte ── */}
+      {/* Formulaire contexte */}
       <div className="contexte-form">
         <p className="contexte-form__title">CONTEXTE DE LA PARTIE</p>
 
@@ -161,7 +161,7 @@ const CreateGame = () => {
         {contexteError && <p className="contexte-form__error">{contexteError}</p>}
       </div>
 
-      {/* ── Bouton + Sélecteur joueurs ── */}
+      {/* Bouton + Sélecteur joueurs */}
       <div className="configuration-area">
 
         <div className="action-side">

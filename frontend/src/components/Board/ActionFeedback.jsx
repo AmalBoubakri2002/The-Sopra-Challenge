@@ -1,4 +1,3 @@
-// src/components/Board/ActionFeedback.jsx
 import React, { useState, useEffect } from 'react';
 import '../../styles/Board/ActionFeedback.css';
 
@@ -29,7 +28,7 @@ export default function ActionFeedback({ playerName, steps, playerColor, onCompl
 
   const bgColor = colorMap[playerColor] || '#3498db';
   
-  // ✅ MODIFICATION DE LA LOGIQUE D'AFFICHAGE (Gère 3 états)
+  // MODIFICATION DE LA LOGIQUE D'AFFICHAGE (Gère 3 états)
   let displaySteps;
   let feedbackIcon;
   let mainStatusColor; // Couleur pour le texte et la bordure de l'icone
@@ -45,7 +44,7 @@ export default function ActionFeedback({ playerName, steps, playerColor, onCompl
     feedbackIcon = '📉';
     mainStatusColor = '#e74c3c'; // Rouge recul
   } else {
-    // ✅ NOUVEAU CAS : Cas Mauvaise réponse / Reste sur place (0 point)
+    // NOUVEAU CAS : Cas Mauvaise réponse / Reste sur place (0 point)
     displaySteps = '0';
     feedbackIcon = '❌'; // Icone d'échec
     mainStatusColor = '#e74c3c'; // Rouge échec (ou gris #757575 si tu préfères)

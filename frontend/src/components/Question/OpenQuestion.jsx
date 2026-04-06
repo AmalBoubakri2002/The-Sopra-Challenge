@@ -35,7 +35,7 @@ export default function OpenQuestion({ question, onBack, onTimeUp, isSpectator =
   const handleSubmitted = () => {
     setSpectatorSubmitted(true);
 
-    // 🛑 STOP le timer chez les spectateurs
+    // STOP le timer chez les spectateurs
     clearInterval(intervalRef.current);
   };
 

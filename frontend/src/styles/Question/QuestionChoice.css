@@ -147,7 +147,7 @@ body, html {
 }
 
 
-/* ── TABLETTE ── */
+/* TABLETTE */
 @media (max-width: 1024px) {
   .choice-screen::before {
     left: 20px;
@@ -186,7 +186,7 @@ body, html {
   }
 }
 
-/* ── MOBILE ── */
+/* MOBILE */
 @media (max-width: 768px) {
 
   .choice-screen {
@@ -252,7 +252,7 @@ body, html {
   }
 }
 
-/* ── TRÈS PETIT MOBILE ── */
+/* TRÈS PETIT MOBILE */
 @media (max-width: 400px) {
 
   .choice-container {
@@ -278,11 +278,11 @@ body, html {
   }
 }
 
-/* ── ORIENTATION: PORTRAIT ── */
+/* ORIENTATION: PORTRAIT */
 @media (orientation: portrait) {
   /* Ajustements pour le mode portrait sur mobile */
   .choice-container {
-    padding: 100px 20px 40px 20px; /* Augmenter le padding latéral pour éviter les bords */
+    padding: 100px 20px 40px 20px;
   }
 
   .theme-title {
@@ -296,19 +296,19 @@ body, html {
   }
 
   .levels-grid {
-    gap: 15px; /* Augmenter l'écart entre les cartes */
+    gap: 15px; /* l'écart entre les cartes */
     flex-wrap: wrap; /* Permettre le wrapping si nécessaire */
     justify-content: center;
   }
 
   .level-card {
-    width: calc((100vw - 120px) / 5); /* Réduire la largeur pour laisser plus de marge */
+    width: calc((100vw - 120px) / 5); 
     height: 110px;
     font-size: 1.8rem;
     min-width: 50px; /* Assurer une taille minimale */
   }
 }
-/* ── ORIENTATION: LANDSCAPE (FIX MOBILE) ── */
+/* ORIENTATION: LANDSCAPE (FIX MOBILE) */
 @media (orientation: landscape) and (max-width: 900px) {
 
   .choice-screen {
@@ -361,7 +361,7 @@ body, html {
 
 }
 
-/* ── Carte de niveau épuisée ── */
+/* Carte de niveau épuisée */
 .level-card--exhausted {
   background: #c8c8c8;
   color: #888;

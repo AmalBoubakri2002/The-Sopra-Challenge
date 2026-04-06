@@ -1,4 +1,3 @@
-// src/components/Question/GameFlow.jsx
 import React, { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { socket } from "../../socket";
@@ -27,7 +26,7 @@ const THEME_BACKGROUNDS = {
 };
 
 export default function GameFlow({
-  // --- Joueur actif ---
+  // Joueur actif 
   forcedCarteId = null,       // caseNum (numéro de case) pour fetch la carte
   forcedTheme = null,
   onAnswered,
@@ -37,10 +36,10 @@ export default function GameFlow({
   joueurNom,
   partieId,
   tour = 1,
-  // --- Commun ---
+  // Commun 
   isSpectator = false,
   activePlayerName = null,
-  // --- Spectateur : données initiales déjà connues au montage ---
+  // Spectateur : données initiales déjà connues au montage 
   spectatorInitTheme = null,  // theme déjà reçu via open_gameflow
   spectatorInitCarteId = null, // carteId déjà reçu via open_gameflow
   spectatorInitPartieId = null,
@@ -62,7 +61,7 @@ export default function GameFlow({
   const questionsVuesRef = useRef(new Set());
   const { gameCode } = useParams();
 
-  // ─── RÉINITIALISATION à chaque nouveau tour ───────────────────────────────
+  // RÉINITIALISATION à chaque nouveau tour 
   // Quand forcedCarteId change (nouveau tour joueur actif) ou quand le spectateur
   // reçoit de nouvelles données initiales, on repart de zéro
   useEffect(() => {
@@ -90,7 +89,7 @@ export default function GameFlow({
     }).catch((err) => console.error("Erreur POST question_posee:", err));
   };
 
-  // ─── SPECTATEUR : initialisation immédiate depuis les données open_gameflow ──
+  // SPECTATEUR : initialisation immédiate depuis les données open_gameflow 
   useEffect(() => {
     if (!isSpectator) return;
     if (!spectatorInitTheme || !spectatorInitCarteId) return;
@@ -111,7 +110,7 @@ export default function GameFlow({
     }
   }, [spectatorInitCarteId, spectatorInitTheme]);
 
-  // ─── JOUEUR ACTIF : chargement de la carte ───────────────────────────────
+  // JOUEUR ACTIF : chargement de la carte 
   useEffect(() => {
     if (!forcedCarteId || isSpectator) return;
 
@@ -171,7 +170,7 @@ export default function GameFlow({
       .catch((err) => console.error("Erreur fetch carte:", err));
   }, [forcedCarteId]);
 
-  // ─── SPECTATEUR : écoute question_selected ───────────────────────────────
+  //  SPECTATEUR : écoute question_selected 
   useEffect(() => {
     if (!isSpectator) return;
 
@@ -192,7 +191,7 @@ export default function GameFlow({
     return () => socket.off("question_selected", handleQuestionSelected);
   }, [isSpectator, theme]);
 
-  // ─── SPECTATEUR : écoute player_answered pour afficher le résultat ────────
+  // SPECTATEUR : écoute player_answered pour afficher le résultat 
   useEffect(() => {
     if (!isSpectator) return;
 
@@ -205,7 +204,7 @@ export default function GameFlow({
     return () => socket.off("player_answered", handlePlayerAnswered);
   }, [isSpectator]);
 
-  // ─── JOUEUR ACTIF + SPECTATEUR : Boost évalué par animateur ───────────────
+  // JOUEUR ACTIF + SPECTATEUR : Boost évalué par animateur 
   useEffect(() => {
     const handleBoostEvaluated = (data) => {
       if (gameCode && !isSpectator)
@@ -226,7 +225,7 @@ export default function GameFlow({
     return () => socket.off("boost_evaluated", handleBoostEvaluated);
   }, [gameCode, question, partieId, joueurId, isSpectator]);
 
-  // ─── CHARGEMENT (écran intermédiaire) ─────────────────────────────────────
+  // CHARGEMENT (écran intermédiaire) 
   if (!screen || screen === "waiting_question") {
     const bgColor = theme ? theme.color : "#1a0533";
     const bgImg = theme ? theme.background : null;
@@ -282,7 +281,7 @@ export default function GameFlow({
     );
   }
 
-  // ─── HANDLERS (joueur actif) ──────────────────────────────────────────────
+  // HANDLERS (joueur actif) 
   const goChoice = (steps = 0, reponseData = {}) => {
     const stepsToMove = typeof steps === "number" ? steps : 0;
     if (gameCode) socket.emit("question_closed", { gameCode });
@@ -378,7 +377,6 @@ export default function GameFlow({
     }
   };
 
-  // ─── RENDU ─────────────────────────────────────────────────────────────────
   return (
     <>
       {/* Bandeau spectateur */}

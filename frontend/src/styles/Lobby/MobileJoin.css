@@ -1,4 +1,3 @@
-/* src/styles/Lobby/MobileJoin.css */
 @import url('https://fonts.googleapis.com/css2?family=Titan+One&display=swap'); 
 
 .mobile-container {
@@ -25,7 +24,7 @@
   color: white;
 }
 
-/* --- LE WRAPPER QUI FAIT LA MAGIE --- */
+/* LE WRAPPER QUI FAIT LA MAGIE */
 .scroll-wrapper {
   /* margin: auto va centrer verticalement et horizontalement si ça rentre.
      Si ça dépasse (Etape 2), le navigateur bascule naturellement en scroll. */
@@ -43,14 +42,14 @@
   padding-bottom: 20px;
 }
 
-/* --- DÉCORATIONS (Restent fixes derrière) --- */
+/* DÉCORATIONS (Restent fixes derrière) */
 .decor {
   position: fixed; /* Reste fixe même quand .mobile-container scrolle */
   z-index: -1; 
   pointer-events: none;
 }
 
-/* ... Styles inchangés pour les triangles ... */
+/* Styles inchangés pour les triangles */
 .triangle-top-left {
   top: 0; left: 0; width: 150px; height: 150px;
   background: #1a1a1a; transform: rotate(45deg) translate(-30%, -30%);
@@ -73,7 +72,7 @@
   border-bottom: 100px solid rgba(255, 100, 150, 0.2);
 }
 
-/* --- ELEMENTS UI --- */
+/* ELEMENTS UI */
 .mobile-header {
   margin-bottom: 20px;
   text-align: center;
@@ -188,7 +187,6 @@
 
 /* Responsive tweaks */
 @media (max-width: 600px) {
-  /* Le margin: auto fait déjà tout le travail, mais on peut ajuster l'espace */
   .scroll-wrapper {
      max-width: 100%;
   }

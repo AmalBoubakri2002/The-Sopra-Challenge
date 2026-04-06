@@ -67,7 +67,7 @@
   100% { transform: scale(1); }
 }
 
-/* ─── LANDSCAPE MOBILE (hauteur limitee) ─── */
+/* LANDSCAPE MOBILE (hauteur limitee) */
 @media (orientation: landscape) and (max-height: 500px) {
   .result-content {
     flex-direction: row;

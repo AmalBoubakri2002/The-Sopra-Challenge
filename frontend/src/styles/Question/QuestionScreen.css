@@ -224,7 +224,7 @@ body, html {
 }
 
 
-/* ─── Tablette (≤ 850px) ─── */
+/* Tablette (≤ 850px) */
 @media (max-width: 850px) {
   .qs-screen::before {
     left: 20px;
@@ -286,7 +286,7 @@ body, html {
   }
 }
 
-/* ─── Mobile (≤ 480px) ─── */
+/* Mobile (≤ 480px) */
 @media (max-width: 480px) {
   .qs-screen::before {
     display: none; /* cercle caché sur très petit écran */
@@ -382,7 +382,7 @@ body, html {
   }
 }
 
-/* ─── LANDSCAPE MOBILE FIX ─── */
+/* LANDSCAPE MOBILE FIX */
 @media (orientation: landscape) and (max-width: 900px) {
 
   .qs-screen {
@@ -448,7 +448,7 @@ body, html {
 
 }
 
-/* ── ORIENTATION: PORTRAIT ── */
+/* ORIENTATION: PORTRAIT */
 @media (orientation: portrait) {
   .theme-logo {
     top: 10px;
@@ -464,7 +464,7 @@ body, html {
   }
 }
 
-/* ── ORIENTATION: LANDSCAPE ── */
+/* ORIENTATION: LANDSCAPE */
 @media (orientation: landscape) {
   .theme-logo {
     top: 10px;
@@ -472,7 +472,7 @@ body, html {
   }
 
   .theme-logo img {
-    width: 80px; /* Légèrement plus grand en paysage pour profiter de l'espace */
+    width: 80px; /* plus grand en paysage pour profiter de l'espace */
   }
 
   .qs-content {
@@ -480,7 +480,7 @@ body, html {
   }
 }
 
-/* ── Bouton retour au choix de niveau (dans les écrans de question) ── */
+/* Bouton retour au choix de niveau (dans les écrans de question) */
 .back-circle {
   position: fixed;
   top: 36px;

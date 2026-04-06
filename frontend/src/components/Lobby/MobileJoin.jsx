@@ -10,7 +10,7 @@ const MobileJoin = () => {
 
   const [step, setStep] = useState(1);
   const [takenColors, setTakenColors] = useState([]);
-  const [takenNicknames, setTakenNicknames] = useState([]); // ✅ Liste des pseudos pris
+  const [takenNicknames, setTakenNicknames] = useState([]); // Liste des pseudos pris
 
   const [formData, setFormData] = useState({
     gameCode: '',
@@ -26,7 +26,7 @@ const MobileJoin = () => {
       socket.emit('check_room_availability', codeFromUrl);
     }
 
-    // --- ÉCOUTEURS ---
+    // ÉCOUTEURS 
     socket.on('join_success', () => setStep(3));
     
     socket.on('error_message', (msg) => alert("Erreur : " + msg));
@@ -81,7 +81,7 @@ const MobileJoin = () => {
     }
     
     if (formData.nickname && formData.avatarColor) {
-      // ✅ Store player info in sessionStorage for feedback display
+      // Store player info in sessionStorage for feedback display
       sessionStorage.setItem('playerNickname', formData.nickname);
       sessionStorage.setItem('playerColor', formData.avatarColor);
       
@@ -93,7 +93,7 @@ const MobileJoin = () => {
     }
   };
 
-  // ✅ Calcul dynamique : Le pseudo est-il pris ?
+  // Calcul dynamique : Le pseudo est-il pris ?
   const isNicknameTaken = takenNicknames.some(
     name => name.toLowerCase() === formData.nickname.trim().toLowerCase()
   );

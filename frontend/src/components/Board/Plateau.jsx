@@ -1,4 +1,3 @@
-// src/components/Board/Plateau.jsx
 import React, { useState, useEffect } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { socket } from "../../socket";
@@ -30,7 +29,7 @@ export default function Plateau({ isMobileView = false }) {
     socket.emit('end_game', gameCode);
   };
 
-  // ✅ Toggle pause handler
+  // Toggle pause handler
   const handleTogglePause = () => {
     socket.emit('toggle_pause', { gameCode });
   };
@@ -59,7 +58,7 @@ export default function Plateau({ isMobileView = false }) {
       });
     });
 
-    // ✅ Listen to pause status changes
+    // Listen to pause status changes
     socket.on('pause_status_changed', (data) => {
       setIsPaused(data.isPaused);
     });
@@ -79,7 +78,7 @@ export default function Plateau({ isMobileView = false }) {
     location.state?.players ? formatPlayers(location.state.players) : []
   );
   const [showRollAnimation, setShowRollAnimation] = useState(false);
-  const [isPaused, setIsPaused] = useState(false); // ✅ Pause state
+  const [isPaused, setIsPaused] = useState(false); // Pause state
   const [currentRollPlayer, setCurrentRollPlayer] = useState(null);
   const [actionFeedbacks, setActionFeedbacks] = useState([]);
 
@@ -103,7 +102,6 @@ export default function Plateau({ isMobileView = false }) {
     });
 
     socket.on("player_answered", (data) => {
-      // ✅ MODIFICATION : On a supprimé la condition "if (data.steps !== 0)"
       // L'icone apparaîtra donc pour +X, -X, et aussi pour 0.
       const feedbackId = `${data.joueurId}-${data.timestamp || Date.now()}`;
       setActionFeedbacks(prev => [...prev, {

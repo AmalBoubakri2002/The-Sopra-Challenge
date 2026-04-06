@@ -1,4 +1,3 @@
-// src/App.jsx
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
@@ -20,21 +19,21 @@ function App() {
     <Router>
       <div className="App">
         <Routes>
-          {/* ── Animateur : Login en point d'entrée ── */}
+          {/* Animateur : Login en point d'entrée  */}
           <Route path="/" element={<Login />} />
           <Route path="/create" element={<CreateGame />} />
           <Route path="/lobby" element={<GameLobby />} />
 
-          {/* ── Joueur : Connexion mobile ── */}
+          {/* Joueur : Connexion mobile */}
           <Route path="/join" element={<MobileJoin />} />
 
-          {/* ── Joueur : Le jeu unifié (Plateau <-> Question) ── */}
+          {/* Joueur : Le jeu unifié (Plateau <-> Question) */}
           <Route path="/mobile/game/:gameCode" element={<MobileGame />} />
 
-          {/* ── Animateur : Le Plateau Géant ── */}
+          {/* Animateur : Le Plateau Géant */}
           <Route path="/plateau/:gameCode" element={<Plateau />} />
 
-          {/* ── Route de test questions ── */}
+          {/* Route de test questions */}
           <Route path="/question" element={<GameFlow />} />
 
           <Route path="/editor" element={<BoardEditor />} />
